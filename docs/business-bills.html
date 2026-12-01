@@ -148,6 +148,38 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Xendit Payments - sql/supabase_business_bill_xendit_payments.sql, Edge Function xendit-bill-payout -->
+      <div class="section-divider"></div>
+
+      <div class="toolbar">
+        <h2 style="margin:0;">Xendit Payments</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="muted" id="xenditPayoutsMsg" style="font-size:12.5px;"></span>
+          <button class="btn btn-secondary btn-sm" id="refreshXenditBtn" type="button">Refresh Status</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:0 0 8px; font-size:12.5px;">Bills sent through Xendit (Pay &gt; Pay via Xendit). A payment is recorded above as paid once Xendit says it arrived; a failed or stopped one leaves the bill unpaid.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sent</th>
+              <th>Bill</th>
+              <th>For Due Date</th>
+              <th style="text-align:right;">Amount</th>
+              <th>Paid To</th>
+              <th>Status</th>
+              <th>By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="xenditPayoutTableBody">
+            <tr><td colspan="8" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -239,6 +271,43 @@
       <div style="margin-top:16px; text-align:right;">
         <button class="btn btn-success" id="saveBillBtn" type="button">Save Bill</button>
       </div>
+
+      <!-- Xendit Payout Account - sql/supabase_business_bill_xendit_payments.sql -->
+      <div class="section-divider"></div>
+      <div class="toolbar">
+        <h3 style="margin:0; font-size:15px;">Xendit Payout Account</h3>
+        <span class="muted" id="billPayoutStatus" style="font-size:12.5px;"></span>
+      </div>
+      <p class="muted" id="billPayoutNewNote" style="margin:0; font-size:12.5px;">Save the bill first, then open Edit to add where Xendit pays it.</p>
+      <div id="billPayoutBox">
+        <p class="muted" style="margin:0 0 10px; font-size:12.5px;">Where Pay via Xendit sends this bill's money - only for payees you pay by transfer (e.g. the landlord's bank or GCash). Meralco, water, BIR, SSS etc. can't be paid this way. Every change is alerted on Telegram.</p>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="billPayoutChannel">Pay To</label>
+            <select id="billPayoutChannel"><option value="">(none)</option></select>
+          </div>
+          <div class="form-row">
+            <label for="billPayoutNumber" id="billPayoutNumberLabel">Account Number</label>
+            <input type="text" id="billPayoutNumber" autocomplete="off" />
+          </div>
+          <div class="form-row">
+            <label for="billPayoutName">Account Name</label>
+            <input type="text" id="billPayoutName" autocomplete="off" placeholder="Exactly as on the account" />
+          </div>
+          <div class="form-row">
+            <label for="billPayoutEmail">Payee Email (proof of payment)</label>
+            <input type="email" id="billPayoutEmail" autocomplete="off" placeholder="Optional" />
+          </div>
+          <div class="form-row">
+            <label for="billPayoutEmailCc">CC (also gets the proof)</label>
+            <input type="text" id="billPayoutEmailCc" autocomplete="off" placeholder="Optional - separate several with commas" />
+          </div>
+        </div>
+        <div id="billPayoutError" class="error-text hidden"></div>
+        <div style="margin-top:12px; text-align:right;">
+          <button class="btn btn-success" id="saveBillPayoutBtn" type="button">Save Payout Account</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -250,12 +319,27 @@
         <button class="btn btn-secondary btn-sm" id="closePayModalBtn" type="button">Close</button>
       </div>
 
+      <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:6px; margin:0;">
+          <input type="radio" name="payHow" id="payHowRecord" value="record" style="width:auto;" checked />
+          <span>Record a payment made elsewhere</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; margin:0;">
+          <input type="radio" name="payHow" id="payHowXendit" value="xendit" style="width:auto;" />
+          <span>Pay via Xendit now</span>
+        </label>
+      </div>
+      <div id="payXenditBox" class="hidden" style="margin-bottom:12px; padding:10px 12px; border:1px solid var(--border, #d0d7de); border-radius:8px;">
+        <div id="payXenditAccount" style="font-size:13.5px;"></div>
+        <div class="muted" id="payXenditFee" style="font-size:12.5px; margin-top:4px;"></div>
+      </div>
+
       <div class="form-grid">
         <div class="form-row">
           <label for="payDueDate">For Due Date</label>
           <input type="date" id="payDueDate" />
         </div>
-        <div class="form-row">
+        <div class="form-row pay-record-only">
           <label for="payPaidDate">Paid Date</label>
           <input type="date" id="payPaidDate" />
         </div>
@@ -263,7 +347,7 @@
           <label for="payAmount">Amount</label>
           <input type="number" id="payAmount" min="0" step="0.01" />
         </div>
-        <div class="form-row">
+        <div class="form-row pay-record-only">
           <label for="payPaidBy">Paid By</label>
           <select id="payPaidBy">
             <option value="Business">Business funds</option>
@@ -271,12 +355,12 @@
             <option value="Owner Loan">Owner's own money - loan (business pays it back)</option>
           </select>
         </div>
-        <div class="form-row">
+        <div class="form-row pay-record-only">
           <label for="payMethod">Method</label>
           <input type="text" id="payMethod" list="payMethodOptions" placeholder="e.g. Cash, GCash, Bank Transfer" />
           <datalist id="payMethodOptions"></datalist>
         </div>
-        <div class="form-row">
+        <div class="form-row pay-record-only">
           <label for="payReference">Reference No.</label>
           <input type="text" id="payReference" />
         </div>
@@ -333,8 +417,8 @@
   <script src="js/config.js"></script>
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
-  <script src="js/nav.js?v=livestock4"></script>
-  <script src="js/businessBills.js?v=sortdue1"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
+  <script src="js/businessBills.js?v=billxendit1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

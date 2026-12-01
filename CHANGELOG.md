@@ -2,6 +2,14 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-01
+
+- Bills & Dues Xendit payout account: per-bill CC email(s) (BusinessBills.PayoutEmailCc, sent alongside the records CC). Set Yonnie Bago's rent (Amaya Rent 15th + 30th) payout account (PNB) with payee email + CC - one-off local script supabase_bill_amaya_rent_payout_setup.sql (not committed: holds account details), run on live.
+
+- Bills & Dues: pay a bill through Xendit (e.g. rent to the landlord's bank/GCash). Edit Bill has a Xendit Payout Account (+ payee email, Telegram alert on change); Pay has "Pay via Xendit now" with the Xendit fee and balance; a new Xendit Payments section lists them with Refresh Status / Send again / Stop. When Xendit confirms, a trigger records the period as paid (Method Xendit) and logs the expense; REVERSED voids it; a period being sent or paid can't also be recorded by hand. [supabase_business_bill_xendit_payments.sql](sql/supabase_business_bill_xendit_payments.sql) (run on live), new Edge Function [xendit-bill-payout](supabase/functions/xendit-bill-payout/index.ts), [businessBills.js](docs/js/businessBills.js) ?v=billxendit1.
+
+- Vendor V007 Marie De Leon set up for Xendit PO payments (email + BDO payout account). One-off local script supabase_vendor_v007_payout_setup.sql (not committed: holds account details), run on live.
+
 ## 2026-11-27
 
 - **Online Orders: Sales Manager can change line Quantity at To Ship.** Before, Quantity locked at To Ship for everyone; now a Sales Manager / Super User can still change it there (portal orders, not a SET or serial item, not below what was already released). Packing and later stay locked. Each change is logged in Edit History as before ([supabase_online_order_line_qty_to_ship_sales_manager.sql](sql/supabase_online_order_line_qty_to_ship_sales_manager.sql), [onlineOrders.js](docs/js/onlineOrders.js) `?v=qtysm1`).
