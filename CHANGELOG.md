@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-02
+
+- Advance Orders: new "Recalculate" link on custom aquarium / stand lines opens the real calculator. The line keeps its item and price and gets the new build's description. The P150 change fee + price difference goes on a linked COD add-on order as one SERVICES line with a full description (was/now, old/new price, fee + gap). The confirm prompt says "Order change - this will charge 150 pesos" (`sql/supabase_advance_order_recalculate_custom_line.sql`, js/onlineOrders.js ?v=advrecalc1).
+
 ## 2026-12-01
 
 - Bills & Dues Xendit payout account: per-bill CC email(s) (BusinessBills.PayoutEmailCc, sent alongside the records CC). Set Yonnie Bago's rent (Amaya Rent 15th + 30th) payout account (PNB) with payee email + CC - one-off local script supabase_bill_amaya_rent_payout_setup.sql (not committed: holds account details), run on live.

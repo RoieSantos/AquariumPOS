@@ -6220,6 +6220,12 @@ function wireChangeItemDialog() {
   document.getElementById('orderCardLinesBody').addEventListener('click', onOnlineChangeClick);
   document.getElementById('orderCardLineCards').addEventListener('click', onOnlineChangeClick); // phone line cards
   document.getElementById('advanceCardLinesBody').addEventListener('click', (e) => {
+    const recalcBtn = e.target.closest('[data-recalc-line]');
+    if (recalcBtn) {
+      const rl = advanceCardLines.find((x) => String(x.line_no) === recalcBtn.dataset.recalcLine);
+      if (rl && openAdvanceNo) openAdvRecalc(openAdvanceNo, rl);
+      return;
+    }
     const btn = e.target.closest('[data-change-line]');
     const l = btn && advanceCardLines.find((x) => String(x.line_no) === btn.dataset.changeLine);
     if (!l || !openAdvanceNo) return;
@@ -9474,12 +9480,20 @@ function advCalcSendInit() {
   }
 }
 
-function openAdvCalc(kind) {
+// 'cod' = Add COD Items' custom build; 'recalc' = Recalculate on an advance order's custom line (advCalcRecalc).
+let advCalcMode = 'cod';
+let advCalcRecalc = null; // { no, lineNo, quantity, description, currentAmount, fee, clientKey }
+
+function openAdvCalc(kind, mode = 'cod') {
   const cfg = ADV_CALC_KINDS[kind];
   advCalcKind = kind;
+  advCalcMode = mode;
+  if (mode !== 'recalc') advCalcRecalc = null;
   advCalcSnapshot = null;
   advCalcOpenedAt = Date.now();
-  document.getElementById('advCalcTitle').textContent = cfg.title;
+  document.getElementById('advCalcTitle').textContent = mode === 'recalc'
+    ? `Recalculate line ${advCalcRecalc.lineNo} · ${cfg.title}` : cfg.title;
+  document.getElementById('advCalcAddBtn').textContent = mode === 'recalc' ? 'Use this build' : 'Add to list';
   const frame = document.getElementById('advCalcFrame');
   frame.onload = advCalcSendInit;
   frame.src = cfg.src;
@@ -9496,6 +9510,8 @@ function closeAdvCalc() {
   clearInterval(advCalcTimer);
   advCalcTimer = null;
   advCalcKind = null;
+  advCalcMode = 'cod';
+  advCalcRecalc = null;
   document.getElementById('advCalcFrame').src = 'about:blank';
   document.getElementById('advCalcModal').classList.add('hidden');
 }
@@ -9525,6 +9541,7 @@ function readAdvCalcState() {
 
 function renderAdvCalcFooter() {
   if (!advCalcKind) return;
+  if (advCalcMode === 'recalc') return renderAdvRecalcFooter();
   const { lines, problem } = readAdvCalcState();
   const btn = document.getElementById('advCalcAddBtn');
   btn.disabled = !lines.length;
@@ -9535,7 +9552,106 @@ function renderAdvCalcFooter() {
     ? money(lines.reduce((sum, l) => sum + l.price * l.quantity, 0)) : '-';
 }
 
+// ---- Recalculate (advance order custom aquarium / stand line): per "i want to change description or recalculate
+// the new custom aquarium" / "the description only then we will be adding new line for Service 150 pesos + the gap".
+// The line keeps its item and price and only gets the new build's description. The P150 change fee + the price gap
+// goes on a linked COD add-on order as one SERVICES line (sql/supabase_advance_order_recalculate_custom_line.sql).
+async function openAdvRecalc(no, line) {
+  const { data, error } = await advanceRpc('staff_get_advance_order_line_build_price', { p_no: no, p_line_no: String(line.line_no) });
+  if (error) {
+    alert(/could not find the function|schema cache/i.test(error.message)
+      ? `${error.message} - run sql/supabase_advance_order_recalculate_custom_line.sql.` : error.message);
+    return;
+  }
+  advCalcRecalc = {
+    no,
+    lineNo: String(line.line_no),
+    quantity: Math.abs(Number(line.quantity) || 1),
+    description: line.description || '',
+    currentAmount: Number(data?.current_amount) || 0,
+    fee: Number(data?.fee) || 0,
+    clientKey: `${no}-${line.line_no}-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  };
+  openAdvCalc(line.part === 'stand' ? 'stand' : 'aquarium', 'recalc');
+}
+
+// The calculator's quote -> the line's new description / price, or what's still missing.
+function readAdvRecalcBuild() {
+  const { lines, problem } = readAdvCalcState();
+  if (!lines.length) return { problem };
+  const priced = lines.filter((l) => Number(l.price) > 0);
+  const main = priced[0] || lines[0];
+  const want = advCalcRecalc.quantity;
+  if (Number(main.quantity) !== want) {
+    return { problem: `Set the calculator's quantity to ${want} - the same as the order line.` };
+  }
+  const amount = Math.round(priced.reduce((sum, l) => sum + l.price * l.quantity, 0) * 100) / 100;
+  const description = priced.map((l) => l.item_name).join(' + ');
+  const note = priced.map((l) => l.note).filter(Boolean).join('\n\n');
+  const gap = Math.round((amount - advCalcRecalc.currentAmount) * 100) / 100;
+  const charge = Math.round((advCalcRecalc.fee + gap) * 100) / 100;
+  return { description, amount, note, gap, charge, problem: '' };
+}
+
+function renderAdvRecalcFooter() {
+  const b = readAdvRecalcBuild();
+  document.getElementById('advCalcAddBtn').disabled = !!b.problem;
+  document.getElementById('advCalcLines').textContent = b.problem
+    || (hidePrices() ? `New: ${b.description}`
+      : `New: ${b.description} · was ${money(advCalcRecalc.currentAmount)} · charge = ${money(advCalcRecalc.fee)} fee ${b.gap < 0 ? '−' : '+'} ${money(Math.abs(b.gap))} difference`);
+  document.getElementById('advCalcTotal').textContent = b.problem || hidePrices() ? '-'
+    : (b.charge > 0 ? `Charge ${money(b.charge)}` : `Owed back ${money(-b.charge)}`);
+}
+
+async function saveAdvRecalc() {
+  const r = advCalcRecalc;
+  const b = readAdvRecalcBuild();
+  if (!r || b.problem) return;
+  const priceLines = `Change fee: ${money(r.fee)}\n`
+    + `Price difference: ${b.gap < 0 ? '−' : '+'}${money(Math.abs(b.gap))} (was ${money(r.currentAmount)}, new build ${money(b.amount)})\n`;
+  const message = `Order change - this will charge ${money(r.fee)} pesos for the change.\n\n`
+    + `Line ${r.lineNo}\nFrom: ${r.description.trim()}\nTo: ${b.description}\n\n`
+    + priceLines
+    + (b.charge > 0
+      ? `Total to charge: ${money(b.charge)}\n\nIt goes on a new linked COD order (SERVICES line), collected with the delivery or at pickup. `
+        + 'The advance order\'s own price and balance stay the same.'
+      : `Nothing to charge - the customer is owed ${money(-b.charge)} back (refund it by hand).`)
+    + '\n\nContinue?';
+  if (!confirm(message)) return;
+
+  const btn = document.getElementById('advCalcAddBtn');
+  btn.disabled = true;
+  const { data, error } = await advanceRpc('staff_recalculate_advance_order_line', {
+    p_no: r.no,
+    p_line_no: r.lineNo,
+    p_new_description: b.description,
+    p_new_amount: b.amount,
+    p_build_note: b.note || null,
+    p_client_key: r.clientKey
+  });
+  btn.disabled = false;
+  if (error) {
+    alert(/could not find the function|schema cache/i.test(error.message)
+      ? `${error.message} - run sql/supabase_advance_order_recalculate_custom_line.sql.` : error.message);
+    return;
+  }
+  closeAdvCalc();
+  if (openAdvanceNo === r.no) {
+    loadAdvanceCardLines(r.no);
+    loadAdvanceCardAddOns(r.no);
+  }
+  alert(`Line ${r.lineNo} changed:\n${data?.old_description?.trim() || '-'}\n→ ${data?.new_description || '-'}\n\n`
+    + (data?.order_id
+      ? `Charged ${money(data.charge)} (${money(data.fee)} change fee ${Number(data.gap) < 0 ? '−' : '+'} ${money(Math.abs(Number(data.gap)))} difference) `
+        + `on COD order ${data.order_id}.\n`
+        + (data.fulfillment === 'Delivery'
+          ? 'Put it on the same delivery date as the advance order so both go as one drop.'
+          : 'No delivery address on file, so it\'s set to Pickup - the cashier collects it with Online Pay on the POS.')
+      : `Nothing charged - the customer is owed ${money(-Number(data?.charge || 0))} back.`));
+}
+
 function addAdvCalcLines() {
+  if (advCalcMode === 'recalc') return saveAdvRecalc();
   const { lines } = readAdvCalcState();
   if (!lines.length) return;
   lines.forEach((l) => advCodLines.push({
@@ -10055,7 +10171,8 @@ async function loadAdvanceCardLines(transactionNo) {
       <td>${escapeHtml(l.line_no ?? '')}</td>
       <td>${escapeHtml(l.type || '')}</td>
       <td${l.category && l.category !== l.item_no ? ` title="POS category: ${escapeHtml(l.category)}"` : ''}>${escapeHtml(l.item_no || '')}</td>
-      <td style="white-space:normal;">${escapeHtml(l.description || '')}${l.part ? ` <span class="badge badge-neutral" title="Suggested maker">${l.part === 'tank' ? 'Tank' : 'Stand'}</span>` : ''}${serialTagHtml(l.line_no)}${changedTagHtml(l.line_no)}${canChange && (l.type || '').toUpperCase() === 'ITEM' ? changeItemLinkHtml(l.line_no) : ''}</td>
+      <td style="white-space:normal;">${escapeHtml(l.description || '')}${l.part ? ` <span class="badge badge-neutral" title="Suggested maker">${l.part === 'tank' ? 'Tank' : 'Stand'}</span>` : ''}${serialTagHtml(l.line_no)}${changedTagHtml(l.line_no)}${canChange && (l.type || '').toUpperCase() === 'ITEM' ? changeItemLinkHtml(l.line_no) : ''}${canChange && l.part && (l.type || '').toUpperCase() === 'ITEM'
+        ? ` <button type="button" class="bc-link" data-recalc-line="${escapeHtml(String(l.line_no))}" title="Rebuild this custom ${l.part === 'stand' ? 'stand' : 'aquarium'} in the calculator - new description; change fee + price difference goes on a COD order">Recalculate</button>` : ''}</td>
       <td class="num">${l.quantity ?? ''}</td>
       <td class="num">${formatAdvanceMoney(l.price)}</td>
       <td class="num">${formatAdvanceMoney(l.discount)}</td>
