@@ -10103,12 +10103,15 @@ async function loadAdvanceCardLines(transactionNo) {
   document.getElementById('advanceExchangeBtn').classList.add('hidden');
   ItemStockFactbox.clear(document.getElementById('advanceCardStockPart'), 'Loading...');
 
-  const [{ data, error }, serialStatus, lineChanges] = await Promise.all([
+  const [{ data, error }, serialStatus, lineChanges, addOnLines] = await Promise.all([
     advanceRpc('staff_list_advance_order_lines', { p_no: transactionNo }),
     advanceRpc('staff_get_advance_order_line_serial_status', { p_no: transactionNo }),
     // Change Item history -> "Changed" badge (sql/supabase_advance_order_change_item_description_fix.sql;
     // quiet until it's run).
-    advanceRpc('staff_list_advance_order_line_changes', { p_no: transactionNo })
+    advanceRpc('staff_list_advance_order_line_changes', { p_no: transactionNo }),
+    // Linked COD add-on orders' lines (Recalculate's service charge, + Add COD Items) shown under this order's
+    // lines (sql/supabase_advance_order_addon_lines.sql; quiet until it's run).
+    advanceRpc('staff_list_advance_order_addon_lines', { p_no: transactionNo })
   ]);
   if (myGeneration !== advanceCardLoadGeneration) return; // closed or another order opened meanwhile
 
@@ -10178,6 +10181,20 @@ async function loadAdvanceCardLines(transactionNo) {
       <td class="num">${formatAdvanceMoney(l.discount)}</td>
       <td class="num">${formatAdvanceMoney(l.gross_amount)}</td>
       <td class="num">${formatAdvanceMoney(l.net_amount)}</td>
+    </tr>`).join('')
+    // COD add-on lines - on their own AO- order, so not in this order's totals below.
+    + (addOnLines.error ? [] : addOnLines.data || []).map((a) => `
+    <tr style="background:var(--row-alt, rgba(0,0,0,0.03));" title="On COD order ${escapeHtml(a.order_id)} (${escapeHtml(a.order_status || '')}) - collected separately, not in this order's total">
+      <td>${escapeHtml(a.order_id)}</td>
+      <td><span class="badge badge-warning">COD</span></td>
+      <td>${escapeHtml(a.item_code || '')}</td>
+      <td style="white-space:normal;">${escapeHtml(a.description || '')}
+        <div class="muted" style="font-size:12px;">On COD order ${escapeHtml(a.order_id)} · ${escapeHtml(a.order_status || '')}${hidePrices() ? '' : ` · order balance ${formatAdvanceMoney(a.order_balance)}`} · not in this order's total</div></td>
+      <td class="num">${a.quantity ?? ''}</td>
+      <td class="num">${formatAdvanceMoney(a.price)}</td>
+      <td class="num">${formatAdvanceMoney(0)}</td>
+      <td class="num">${formatAdvanceMoney(a.net_amount)}</td>
+      <td class="num">${formatAdvanceMoney(a.net_amount)}</td>
     </tr>`).join('');
 
   const goodsLines = lines.filter((l) => !isPaymentLine(l));
