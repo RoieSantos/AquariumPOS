@@ -4183,6 +4183,10 @@ ORDER BY [RunningSerialNo]", connection);
             if (string.IsNullOrWhiteSpace(lineEndpoint))
                 throw new InvalidOperationException("AdvanceOrderLinesSupabaseEndpoint is not configured.");
 
+            // Portal line changes (Recalculate / Change Item) onto the local lines first, so this push sends them back
+            // up unchanged instead of the old text.
+            await PullAdvanceOrderLineChangesFromPortalAsync().ConfigureAwait(false);
+
             var headerRows = LoadAdvanceOrderHeaderRows();
             ApplyCurrentWarehouseToHeaderRows(headerRows);
             var (headerInserted, headerUpdated) = await UpsertAdvanceOrderHeaderRowsAsync(headerEndpoint, headerRows, timeout.Value).ConfigureAwait(false);
@@ -4347,6 +4351,90 @@ ORDER BY [RunningSerialNo]", connection);
                 AdvanceOrderRpcUrl("pos_ack_advance_order_portal_payments"),
                 JsonSerializer.Serialize(new { p_transaction_no = (transactionNo ?? string.Empty).Trim(), p_payment_ids = paymentIds.ToArray() }),
                 timeout.Value).ConfigureAwait(false);
+        }
+
+        // Line changes made on the portal (Recalculate a custom aquarium, Change Item) written onto this POS's own
+        // dbo.AdvanceOrderLines - new Description and VariationId - so the POS screens and reprints match the portal
+        // (pos_get_advance_order_line_changes / pos_ack_advance_order_line_changes,
+        // supabase_advance_order_pos_pull_line_changes.sql). Only lines this POS has are acked, so another branch's
+        // POS still gets its own. Quantity / price are never touched - the POS keeps its own totals and balance.
+        // Best-effort: returns how many lines changed; any failure (offline, SQL not run yet) is swallowed so the
+        // push that follows still runs.
+        public static async Task<int> PullAdvanceOrderLineChangesFromPortalAsync(TimeSpan? timeout = null)
+        {
+            timeout ??= TimeSpan.FromSeconds(15);
+            try
+            {
+                string respText = await PostJsonWithHeadersAsync(
+                    AdvanceOrderRpcUrl("pos_get_advance_order_line_changes"), "{}", timeout.Value).ConfigureAwait(false);
+                using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(respText) ? "[]" : respText);
+                if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() == 0)
+                    return 0;
+
+                string Str(JsonElement row, string name) =>
+                    row.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() ?? string.Empty : string.Empty;
+
+                var applied = new List<object>();
+                using (var connection = new SqlConnection(GlobalSettings.ConnectionString))
+                {
+                    connection.Open();
+                    var columns = LoadTableColumnNames(connection, "AdvanceOrderLines");
+                    if (!columns.Contains("TransactionNo") || !columns.Contains("LineNo") || !columns.Contains("Description"))
+                        return 0;
+                    bool hasVariation = columns.Contains("VariationId");
+
+                    // nvarchar(max) = -1; otherwise characters = bytes / 2 (nvarchar) or bytes (varchar).
+                    int descMax = 0;
+                    using (var lenCmd = new SqlCommand(@"
+SELECT CASE WHEN c.max_length = -1 THEN 0
+            WHEN t.name IN ('nvarchar', 'nchar') THEN c.max_length / 2 ELSE c.max_length END
+FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id
+WHERE c.object_id = OBJECT_ID('dbo.AdvanceOrderLines') AND c.name = 'Description'", connection))
+                    {
+                        var len = lenCmd.ExecuteScalar();
+                        if (len != null && len != DBNull.Value)
+                            descMax = Convert.ToInt32(len, CultureInfo.InvariantCulture);
+                    }
+
+                    foreach (var row in doc.RootElement.EnumerateArray())
+                    {
+                        string transactionNo = Str(row, "transaction_no").Trim();
+                        string lineNo = Str(row, "line_no").Trim();
+                        string description = Str(row, "description").Trim();
+                        string variationId = Str(row, "variation_id").Trim();
+                        string changedAt = Str(row, "changed_at");
+                        if (transactionNo.Length == 0 || lineNo.Length == 0 || description.Length == 0)
+                            continue;
+                        if (descMax > 0 && description.Length > descMax)
+                            description = description.Substring(0, descMax);
+
+                        string sql = "UPDATE dbo.AdvanceOrderLines SET Description = @desc"
+                            + (hasVariation && variationId.Length > 0 ? ", VariationId = @var" : string.Empty)
+                            + " WHERE TransactionNo = @tn AND CAST([LineNo] AS NVARCHAR(50)) = @ln";
+                        using var cmd = new SqlCommand(sql, connection);
+                        cmd.Parameters.AddWithValue("@desc", description);
+                        if (hasVariation && variationId.Length > 0)
+                            cmd.Parameters.AddWithValue("@var", variationId);
+                        cmd.Parameters.AddWithValue("@tn", transactionNo);
+                        cmd.Parameters.AddWithValue("@ln", lineNo);
+                        if (cmd.ExecuteNonQuery() > 0)
+                            applied.Add(new { transaction_no = transactionNo, line_no = lineNo, changed_at = changedAt });
+                    }
+                }
+
+                if (applied.Count > 0)
+                {
+                    await PostJsonWithHeadersAsync(
+                        AdvanceOrderRpcUrl("pos_ack_advance_order_line_changes"),
+                        JsonSerializer.Serialize(new { p_rows = applied }),
+                        timeout.Value).ConfigureAwait(false);
+                }
+                return applied.Count;
+            }
+            catch
+            {
+                return 0;
+            }
         }
 
         private static string AdvanceOrderRpcUrl(string functionName)

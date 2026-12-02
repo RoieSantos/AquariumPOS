@@ -4,6 +4,8 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-02
 
+- POS: advance order line changes made on the portal (Recalculate, Change Item) now flow down to the desktop POS. The 5-minute sync pulls the new Description / VariationId onto the local dbo.AdvanceOrderLines and acks them. Quantity and price stay the POS's (`sql/supabase_advance_order_pos_pull_line_changes.sql`, OnlinefunctionsEvents.cs `PullAdvanceOrderLineChangesFromPortalAsync`; needs the new POS build).
+
 - Advance Orders: new "Recalculate" link on custom aquarium / stand lines opens the real calculator. The line keeps its item and price and gets the new build's description. The P150 change fee + price difference goes on a linked COD add-on order as one SERVICES line with a full description (was/now, old/new price, fee + gap). The confirm prompt says "Order change - this will charge 150 pesos" (`sql/supabase_advance_order_recalculate_custom_line.sql`, js/onlineOrders.js ?v=advrecalc1).
 
 ## 2026-12-01
