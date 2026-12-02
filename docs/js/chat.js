@@ -47,7 +47,16 @@ let chatMentionHighlightIndex = 0;
 // Photo attachments (sql/supabase_portal_chat_alice_purchase_orders.sql) - e.g. a supplier price list
 // sent to Alice to build a Purchase Order. One photo per message; compressed in the browser first.
 const CHAT_PHOTO_PLACEHOLDER = '📷 Photo'; // Body of a photo sent with no caption (Body is NOT NULL)
-let chatPendingPhoto = null; // { blob, previewUrl } while a photo is attached but not sent yet
+let chatPendingPhoto = null; // { blob, previewUrl, pdfName } while a photo/PDF is attached but not sent yet
+// PDF attachments (sql/supabase_portal_chat_pdf_attachments.sql) - e.g. a Sales Quotation for Alice to
+// turn into an order. Same bucket/RPC as photos, uploaded as-is (no compression), max 10 MB.
+const CHAT_PDF_PLACEHOLDER = '📄 PDF'; // Body of a PDF sent with no caption
+const CHAT_PDF_MAX_BYTES = 10 * 1024 * 1024;
+function chatIsPdfUrl(url) { return /\.pdf(\?|$)/i.test(String(url || '')); }
+function chatPdfNameFromUrl(url) {
+  const last = decodeURIComponent(String(url || '').split('?')[0].split('/').pop() || 'file.pdf');
+  return last.replace(/^[0-9a-f]{32}_/, '');
+}
 let chatSending = false;
 
 function chatOtherDisplayName(username) {
@@ -370,12 +379,13 @@ function chatBuildWidgetShell() {
         <div id="chatThreadReceipt" class="chat-thread-receipt"></div>
         <div id="chatPhotoPreview" class="chat-photo-preview hidden">
           <img id="chatPhotoPreviewImg" alt="Photo to send" />
+          <div id="chatPdfPreview" class="chat-pdf-chip hidden"></div>
           <button id="chatPhotoRemoveBtn" class="chat-photo-remove" type="button" title="Remove photo" aria-label="Remove photo">${CHAT_ICONS.close}</button>
         </div>
         <form id="chatThreadForm" class="chat-thread-input-row chat-composer">
           <div id="chatMentionDropdown" class="chat-mention-dropdown hidden"></div>
-          <button id="chatAttachBtn" class="chat-attach-btn" type="button" title="Attach a photo (or paste one)" aria-label="Attach a photo">${CHAT_ICONS.photo}</button>
-          <input id="chatPhotoInput" type="file" accept="image/*" class="hidden" />
+          <button id="chatAttachBtn" class="chat-attach-btn" type="button" title="Attach a photo or PDF (or paste a photo)" aria-label="Attach a photo or PDF">${CHAT_ICONS.photo}</button>
+          <input id="chatPhotoInput" type="file" accept="image/*,application/pdf,.pdf" class="hidden" />
           <textarea id="chatThreadInput" rows="1" placeholder="Message... (@ to mention)" maxlength="4000" autocomplete="off"></textarea>
           <button id="chatSendBtn" type="submit" class="chat-send-btn" title="Send (Enter)" aria-label="Send" disabled>${CHAT_ICONS.send}</button>
         </form>
@@ -643,6 +653,10 @@ function chatInjectPhotoStyles() {
     .chat-msg-photo { display: block; margin-bottom: 4px; }
     .chat-msg-photo img { display: block; max-width: 220px; max-height: 260px; border-radius: 14px; object-fit: cover; border: 1px solid var(--panel-border); }
     .chat-msg-mine .chat-msg-photo { margin-left: auto; }
+    .chat-pdf-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--panel-border); background: var(--chat-surface-2, #f3f4f6); color: var(--text-main); font-size: 13px; text-decoration: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .chat-pdf-chip.hidden { display: none; }
+    a.chat-pdf-chip { margin-bottom: 4px; }
+    .chat-msg-mine a.chat-pdf-chip { margin-left: auto; }
   `;
   document.head.appendChild(style);
 }
@@ -668,10 +682,23 @@ function chatCompressPhoto(file) {
 
 async function chatAttachPhoto(file) {
   try {
-    const blob = await chatCompressPhoto(file);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    if (isPdf && file.size > CHAT_PDF_MAX_BYTES) throw new Error('That PDF is over 10 MB - send a smaller file or a screenshot.');
+    const blob = isPdf ? file : await chatCompressPhoto(file);
     chatClearPendingPhoto();
-    chatPendingPhoto = { blob, previewUrl: URL.createObjectURL(blob) };
-    document.getElementById('chatPhotoPreviewImg').src = chatPendingPhoto.previewUrl;
+    const imgEl = document.getElementById('chatPhotoPreviewImg');
+    const pdfEl = document.getElementById('chatPdfPreview');
+    if (isPdf) {
+      chatPendingPhoto = { blob, previewUrl: null, pdfName: file.name || 'file.pdf' };
+      imgEl.style.display = 'none';
+      pdfEl.textContent = '📄 ' + chatPendingPhoto.pdfName;
+      pdfEl.classList.remove('hidden');
+    } else {
+      chatPendingPhoto = { blob, previewUrl: URL.createObjectURL(blob) };
+      pdfEl.classList.add('hidden');
+      imgEl.style.display = '';
+      imgEl.src = chatPendingPhoto.previewUrl;
+    }
     document.getElementById('chatPhotoPreview').classList.remove('hidden');
     chatAutosizeComposer();
     document.getElementById('chatThreadInput').focus();
@@ -688,15 +715,18 @@ function chatClearPendingPhoto() {
   if (document.getElementById('chatThreadInput')) chatAutosizeComposer();
 }
 
-async function chatUploadPhoto(blob) {
+async function chatUploadPhoto(blob, pdfName) {
+  // The RPC keeps the file name (sanitized), so a PDF's path ends in .pdf - that is how the chat and
+  // Alice (portal-chat-alice-reply) tell it apart from a photo.
+  const fileName = pdfName ? (String(pdfName).replace(/\.pdf$/i, '').slice(0, 60) || 'file') + '.pdf' : 'photo.jpg';
   const { data, error } = await supabaseClient.rpc('staff_create_portal_chat_photo_upload', {
     p_admin_username: chatSession.username,
     p_admin_password: chatSession.password,
-    p_file_name: 'photo.jpg'
+    p_file_name: fileName
   });
-  if (error || !data || !data[0]) throw new Error('Could not prepare the photo upload: ' + (error ? error.message : 'unknown error'));
+  if (error || !data || !data[0]) throw new Error('Could not prepare the upload: ' + (error ? error.message : 'unknown error'));
   const { storage_path, upload_token, public_url } = data[0];
-  const { error: uploadError } = await supabaseClient.storage.from('portal-chat-photos').uploadToSignedUrl(storage_path, upload_token, blob, { contentType: 'image/jpeg' });
+  const { error: uploadError } = await supabaseClient.storage.from('portal-chat-photos').uploadToSignedUrl(storage_path, upload_token, blob, { contentType: pdfName ? 'application/pdf' : 'image/jpeg' });
   if (uploadError) throw new Error('Photo upload failed: ' + uploadError.message);
   return { path: storage_path, url: public_url };
 }
@@ -1080,10 +1110,13 @@ function chatAppendMessageBubble(message, isGroup) {
     ? `<div class="chat-msg-sender">${chatEscapeHtml(chatOtherDisplayName(message.senderUsername))}</div>`
     : '';
   const photoUrl = message.attachmentUrl && /^https:\/\//.test(message.attachmentUrl) ? message.attachmentUrl : null;
-  const photoHtml = photoUrl
-    ? `<a class="chat-msg-photo" href="${chatEscapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer"><img src="${chatEscapeHtml(photoUrl)}" alt="Photo" loading="lazy" /></a>`
-    : '';
-  const showText = !(photoUrl && message.body === CHAT_PHOTO_PLACEHOLDER) && String(message.body || '').trim() !== '';
+  const isPdf = photoUrl && chatIsPdfUrl(photoUrl);
+  const photoHtml = !photoUrl
+    ? ''
+    : isPdf
+      ? `<a class="chat-pdf-chip" href="${chatEscapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer" title="Open PDF">📄 ${chatEscapeHtml(chatPdfNameFromUrl(photoUrl))}</a>`
+      : `<a class="chat-msg-photo" href="${chatEscapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer"><img src="${chatEscapeHtml(photoUrl)}" alt="Photo" loading="lazy" /></a>`;
+  const showText = !(photoUrl && (message.body === CHAT_PHOTO_PLACEHOLDER || message.body === CHAT_PDF_PLACEHOLDER)) && String(message.body || '').trim() !== '';
   bubble.innerHTML = `
     ${senderLabel}
     ${photoHtml}
@@ -1241,7 +1274,7 @@ async function chatHandleSendMessage(evt) {
   const typed = input.value.trim();
   const photo = chatPendingPhoto;
   if ((!typed && !photo) || !chatOpenConversationId || chatSending) return;
-  const body = typed || CHAT_PHOTO_PLACEHOLDER;
+  const body = typed || (photo?.pdfName ? CHAT_PDF_PLACEHOLDER : CHAT_PHOTO_PLACEHOLDER);
 
   chatSending = true;
   input.value = '';
@@ -1254,7 +1287,7 @@ async function chatHandleSendMessage(evt) {
   let attachment = null;
   let error = null;
   try {
-    if (photo) attachment = await chatUploadPhoto(photo.blob);
+    if (photo) attachment = await chatUploadPhoto(photo.blob, photo.pdfName);
     ({ error } = await supabaseClient.from('ChatMessages').insert({
       ConversationID: conversationId,
       SenderUsername: chatSession.username,

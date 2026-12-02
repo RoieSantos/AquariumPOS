@@ -21,6 +21,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@0.124.0';
 import { trackAiUsage } from '../_shared/ai-usage.ts';
 import { buildCurrentTimeLine, buildOnlinePaymentLine, buildSystemPrompt, runChatbotTurn } from '../_shared/chatbot-engine.ts';
 import { PO_SYSTEM_PROMPT, PO_TOOLS, makePoToolExecutor } from './po-tools.ts';
+import { QUOTE_SYSTEM_PROMPT, QUOTE_TOOLS, makeQuoteToolExecutor } from './quote-tools.ts';
 
 const DEFAULT_MODEL = 'claude-sonnet-5';
 const HISTORY_LIMIT = 20;
@@ -28,6 +29,7 @@ const HISTORY_LIMIT = 20;
 // ones become a "[photo]" note in the text.
 const MAX_IMAGES_IN_HISTORY = 3;
 const PHOTO_PLACEHOLDER = '📷 Photo';
+const PDF_PLACEHOLDER = '📄 PDF';
 const STORE_TIMEZONE = 'Asia/Manila';
 const ALICE_USERNAME = 'alice';
 const ALICE_MENTION_RE = /@alice\b/i;
@@ -163,8 +165,12 @@ Deno.serve(async (req) => {
   const messages: Anthropic.MessageParam[] = orderedHistory.map((row, i) => {
     const isAlice = row.SenderUsername === ALICE_USERNAME;
     const senderLabel = displayNameByUsername.get(row.SenderUsername) || row.SenderUsername;
-    const caption = row.AttachmentUrl && row.Body === PHOTO_PLACEHOLDER ? '' : row.Body;
-    const photoNote = row.AttachmentUrl ? (imageRowIndexes.has(i) ? '[sent a photo]' : '[sent a photo - too old to show again]') : '';
+    // A PDF (docs/js/chat.js, sql/supabase_portal_chat_pdf_attachments.sql - e.g. a Sales Quotation)
+    // shares the photo slot; its storage path ends in .pdf and it goes to Claude as a document.
+    const isPdf = !!row.AttachmentUrl && /\.pdf(\?|$)/i.test(row.AttachmentUrl);
+    const kind = isPdf ? 'PDF' : 'photo';
+    const caption = row.AttachmentUrl && (row.Body === PHOTO_PLACEHOLDER || row.Body === PDF_PLACEHOLDER) ? '' : row.Body;
+    const photoNote = row.AttachmentUrl ? (imageRowIndexes.has(i) ? `[sent a ${kind}]` : `[sent a ${kind} - too old to show again]`) : '';
     const text = [photoNote, caption].filter(Boolean).join(' ') || row.Body;
     // In a group with multiple humans, prefix who said it so Alice can tell speakers apart - a
     // 1:1 DM only ever has one other speaker, so the prefix would just be noise there.
@@ -173,7 +179,9 @@ Deno.serve(async (req) => {
       return {
         role: 'user',
         content: [
-          { type: 'image', source: { type: 'url', url: row.AttachmentUrl! } },
+          isPdf
+            ? { type: 'document', source: { type: 'url', url: row.AttachmentUrl! } }
+            : { type: 'image', source: { type: 'url', url: row.AttachmentUrl! } },
           { type: 'text', text: labelled }
         ]
       } as Anthropic.MessageParam;
@@ -188,6 +196,23 @@ Deno.serve(async (req) => {
     p_admin_password: adminPassword
   });
   const poEnabled = canUsePo === true;
+
+  // Real quote -> order tools (quote-tools.ts) - the same people who can create orders in GMA
+  // Conversations (super users + Conversations staff), checked against the sender.
+  const { data: canUseQuote } = await supabase.rpc('is_conversations_authorized', {
+    p_username: adminUsername,
+    p_password: adminPassword
+  });
+  const quoteEnabled = canUseQuote === true;
+  const realToolsNote = [
+    poEnabled ? 'the po_* Purchase Order tools (see PURCHASE ORDERS below)' : '',
+    quoteEnabled ? 'the quote_* tools that turn a sales quote into an order (see SALES QUOTE -> ORDER below)' : ''
+  ].filter(Boolean).join(' and ');
+  const creds = { username: adminUsername, password: adminPassword };
+  const poExecutor = poEnabled ? makePoToolExecutor(supabase, creds, `portal-chat:${conversationId}`) : null;
+  const quoteExecutor = quoteEnabled ? makeQuoteToolExecutor(supabase, creds) : null;
+  const extraTools = [...(poEnabled ? PO_TOOLS : []), ...(quoteEnabled ? QUOTE_TOOLS : [])];
+  const quoteToolNames = new Set(QUOTE_TOOLS.map((t) => t.name));
 
   const [{ data: storeInfo }, { data: companyInfo }, { data: aiSettings }, { data: followUpSettings }] = await Promise.all([
     supabase.from('ChatbotStoreInfo').select('*').eq('Id', 1).maybeSingle(),
@@ -238,9 +263,10 @@ Deno.serve(async (req) => {
     { type: 'text' as const, text: await buildOnlinePaymentLine(supabase, true) },
     {
       type: 'text' as const,
-      text: `INTERNAL PORTAL TEAM CHAT: you are talking with RS Pet Stop's own staff inside their internal Portal Chat, not a customer.${isGroup ? ' Multiple staff members may be in this conversation - each user message is prefixed with "Name: " so you know who is asking.' : ''} Keep answers short and direct like a quick chat reply, not a full customer-facing script. This is for internal reference/testing only, so no order, escalation, or CRM save you take here is real - it is simulated.${poEnabled ? ' The ONE exception is the po_* Purchase Order tools - those are real (see PURCHASE ORDERS below).' : ' You cannot create Purchase Orders for this staff member - if asked, say only super users and staff with Purchase Order access can have Alice build a PO.'}`
+      text: `INTERNAL PORTAL TEAM CHAT: you are talking with RS Pet Stop's own staff inside their internal Portal Chat, not a customer.${isGroup ? ' Multiple staff members may be in this conversation - each user message is prefixed with "Name: " so you know who is asking.' : ''} Keep answers short and direct like a quick chat reply, not a full customer-facing script. This is for internal reference/testing only, so no order, escalation, or CRM save you take here is real - it is simulated (create_order / modify_order here are NOT real orders).${realToolsNote ? ` The exception: ${realToolsNote} - those are real.` : ''}${poEnabled ? '' : ' You cannot create Purchase Orders for this staff member - if asked, say only super users and staff with Purchase Order access can have Alice build a PO.'}${quoteEnabled ? '' : ' You cannot turn a sales quote into a real order for this staff member - if asked, say only super users and Conversations staff can.'}`
     },
     ...(poEnabled ? [{ type: 'text' as const, text: PO_SYSTEM_PROMPT }] : []),
+    ...(quoteEnabled ? [{ type: 'text' as const, text: QUOTE_SYSTEM_PROMPT }] : []),
     {
       type: 'text' as const,
       text: 'MAKER NAMES (internal Portal Chat only): here, get_order_status production rows include maker_name (and maker_username) for each part - you MAY tell staff who the tank maker / stand maker / dispatcher is on an order (e.g. "Tank: Juan - done ✅, Stand: Pedro - still building"). This overrides the "never name the staff member" rule for this chat only. If maker_name is empty the part is not assigned yet.'
@@ -274,10 +300,11 @@ Deno.serve(async (req) => {
       aiSettings,
       systemBlocks,
       simulate: true,
-      ...(poEnabled
+      ...(extraTools.length
         ? {
-            extraTools: PO_TOOLS,
-            extraToolExecutor: makePoToolExecutor(supabase, { username: adminUsername, password: adminPassword }, `portal-chat:${conversationId}`),
+            extraTools,
+            extraToolExecutor: (name: string, input: Record<string, unknown>) =>
+              quoteToolNames.has(name) ? quoteExecutor!(name, input) : poExecutor!(name, input),
             maxToolIterations: 15,
             maxTokens: 4096
           }

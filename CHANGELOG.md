@@ -4,6 +4,10 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-02
 
+- Portal Chat Alice can turn a Sales Quotation (photo/screenshot) into a real AO order tagged to the GMA customer: she checks the quote's math, finds the customer, matches the bundle to a portal set (else one CUSTOM line), uses the quote's prices (flags catalog differences), shows a draft and saves only after "yes" (status New - staff still Confirm Order). Super users + Conversations staff only; refuses when the customer has no GMA conversation (`supabase/functions/portal-chat-alice-reply/quote-tools.ts`, index.ts; deployed).
+
+- Portal Chat: attach a PDF (up to 10 MB) as well as photos - shown as a 📄 file chip, and Alice reads it as a document (e.g. a Sales Quotation PDF) (`sql/supabase_portal_chat_pdf_attachments.sql`, js/chat.js ?v=chatpdf1, portal-chat-alice-reply deployed).
+
 - Advance Order card: linked COD add-on order lines (e.g. Recalculate's ORDER CHANGE SERVICE charge) now show under the order's own Lines, marked COD + AO number and kept out of the order's total (`sql/supabase_advance_order_addon_lines.sql`, js/onlineOrders.js ?v=advrecalc2).
 
 - POS: advance order line changes made on the portal (Recalculate, Change Item) now flow down to the desktop POS. The 5-minute sync pulls the new Description / VariationId onto the local dbo.AdvanceOrderLines and acks them. Quantity and price stay the POS's (`sql/supabase_advance_order_pos_pull_line_changes.sql`, OnlinefunctionsEvents.cs `PullAdvanceOrderLineChangesFromPortalAsync`; needs the new POS build).
