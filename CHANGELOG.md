@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-03
 
+- **Fix: portal pages freezing on open ("These pages aren't responding").** The sky background blurred each of its ~1,200 cloud puffs separately. Where the browser draws the canvas without the GPU, that blocked the page for ~50s (measured 49s in headless Chrome). It now draws the puffs unblurred and blurs each cloud layer once: 0.2-0.4s, same look. [nightSkyBg.js](docs/js/nightSkyBg.js) `?v=still3` (loaded from [nav.js](docs/js/nav.js)).
 - Advance Order Recalculate keeps the size in the unit staff entered (e.g. `Custom Aquarium (20x50x30cm, 6mm)`) instead of converting CM to inches; new `keepUnit` option in `calcEmbedLines.js` (aquarium / sump / stand), the embed bridge now also posts `sumpUnit`. Other calculator flows (Conversations, Add COD Items) still write inches.
 - Data fix (run on live): advance order 11376 line 1 + its COD add-on AO-00337 description `7.87x19.69x11.81in` -> `20x50x30cm` (`sql/supabase_fix_ao11376_recalc_unit.sql`, preview `sql/supabase_fix_ao11376_recalc_unit_check.sql`). Text only, no amounts changed.
 

@@ -114,7 +114,9 @@
     c.height = Math.round(H * dpr);
     const g = c.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.filter = 'blur(1.2px)'; // softens puff edges (ignored where canvas filters aren't supported)
+    // No blur filter while drawing the ~1,200 puffs: with a filter set, EVERY fill is blurred on
+    // its own, and where Chrome/Edge draws the canvas without the GPU that froze the page for ~50s
+    // ("These pages aren't responding"). The edges are softened with one blur pass at the end.
     const puffs = [];
     for (let b = 0; b < opts.banks; b++) {
       const cx = rand(0, W), cy = H * rand(opts.y0, opts.y1);
@@ -162,7 +164,17 @@
         g.restore();
       });
     });
-    return c;
+    // Soften the puff edges with ONE blur pass over the finished layer (ignored where canvas
+    // filters aren't supported).
+    const out = document.createElement('canvas');
+    out.width = c.width;
+    out.height = c.height;
+    const og = out.getContext('2d');
+    og.filter = 'blur(1.2px)';
+    og.drawImage(c, 0, 0);
+    c.width = 0;
+    c.height = 0;
+    return out;
   }
 
   function ensureClouds(pal) {
