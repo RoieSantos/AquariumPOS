@@ -2,6 +2,11 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-03
+
+- Advance Order Recalculate keeps the size in the unit staff entered (e.g. `Custom Aquarium (20x50x30cm, 6mm)`) instead of converting CM to inches; new `keepUnit` option in `calcEmbedLines.js` (aquarium / sump / stand), the embed bridge now also posts `sumpUnit`. Other calculator flows (Conversations, Add COD Items) still write inches.
+- Data fix (run on live): advance order 11376 line 1 + its COD add-on AO-00337 description `7.87x19.69x11.81in` -> `20x50x30cm` (`sql/supabase_fix_ao11376_recalc_unit.sql`, preview `sql/supabase_fix_ao11376_recalc_unit_check.sql`). Text only, no amounts changed.
+
 ## 2026-12-02
 
 - Portal Chat Alice can turn a Sales Quotation (photo/screenshot) into a real AO order tagged to the GMA customer: she checks the quote's math, finds the customer, matches the bundle to a portal set (else one CUSTOM line), uses the quote's prices (flags catalog differences), shows a draft and saves only after "yes" (status New - staff still Confirm Order). Super users + Conversations staff only; refuses when the customer has no GMA conversation (`supabase/functions/portal-chat-alice-reply/quote-tools.ts`, index.ts; deployed).

@@ -9532,7 +9532,9 @@ function readAdvCalcState() {
   if (r && !r.ok) return { lines: [], problem: r.error || 'The calculator could not price this - check its fields.' };
   if (!r) return { lines: [], problem: 'Waiting for a price - press Calculate in the calculator.' };
   try {
-    const lines = advCalcKind === 'stand' ? buildStandCalcLines(win) : buildAquariumCalcLines(win);
+    // Recalculate keeps the size in the unit staff entered (CM stays CM) - calcEmbedLines.js calcSizeText.
+    const opts = { keepUnit: advCalcMode === 'recalc' };
+    const lines = advCalcKind === 'stand' ? buildStandCalcLines(win, opts) : buildAquariumCalcLines(win, opts);
     return lines.length ? { lines, problem: '' } : { lines: [], problem: 'Waiting for a price - press Calculate in the calculator.' };
   } catch (err) {
     return { lines: [], problem: `Could not read the quote: ${err.message}` };

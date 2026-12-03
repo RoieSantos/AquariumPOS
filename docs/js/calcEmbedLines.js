@@ -11,7 +11,18 @@ function customEnteredSizeText(unit, values) {
   return ` (entered as ${values.map(fmtIn).join(' x ')} ${unit.toLowerCase()})`;
 }
 
-const CALC_TUBULAR_LABELS = { '1x1': '1x1', '1.5x1.5': '1 1/2x1 1/2', '2x2': '2x2' };
+// opts.keepUnit (Advance Order Recalculate): the size in the unit staff typed (e.g. 20x50x30cm), not converted
+// to inches - per "it should not converting from the original inputs". Falls back to inches when the unit is
+// Inches or a field is missing.
+const CALC_UNIT_SUFFIX = { CM: 'cm', MM: 'mm', Ft: 'ft' };
+function calcSizeText(keepUnit, val, ids, unitId, inches) {
+  const suffix = CALC_UNIT_SUFFIX[val(unitId)];
+  const raw = ids.map((id) => Number(val(id)));
+  if (keepUnit && suffix && raw.every((v) => v > 0)) return `${raw.map(fmtIn).join('x')}${suffix}`;
+  return `${inches.map(fmtIn).join('x')}in`;
+}
+
+const CALC_TUBULAR_LABELS ={ '1x1': '1x1', '1.5x1.5': '1 1/2x1 1/2', '2x2': '2x2' };
 
 // The posted snapshot dressed up as the calculator window the line builders below expect
 // (lastResult / computeQuotedTotal / lastDetailRows / document.getElementById(id).value|checked).
@@ -198,7 +209,7 @@ function buildAquariumCalcLines(win, opts = {}) {
     const sumpOnlyLines = [{
       category_code: 'CUSTOM-SUMP',
       item_code: null,
-      item_name: `Custom ${so.type} Sump (${fmtIn(n.lengthInches)}x${fmtIn(n.widthInches)}x${fmtIn(n.heightInches)}in)`,
+      item_name: `Custom ${so.type} Sump (${calcSizeText(opts.keepUnit, val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [n.lengthInches, n.widthInches, n.heightInches])})`,
       price: Math.round(q.sumpUnitPrice * 100) / 100,
       quantity: q.sumpQty,
       note: ['CUSTOM SUMP / FILTRATION', 'Sump only - no aquarium']
@@ -215,7 +226,7 @@ function buildAquariumCalcLines(win, opts = {}) {
   const isSumpRow = (label) => /^(Filtration Sump|Sump )/.test(label);
   const isStandRow = (label) => /^Stand/.test(label);
 
-  const bits = [`${fmtIn(n.lengthInches)}x${fmtIn(n.widthInches)}x${fmtIn(n.heightInches)}in`, n.glassThickness];
+  const bits = [calcSizeText(opts.keepUnit, val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), n.glassThickness];
   if (n.option && n.option !== 'Aquarium only') bits.unshift(n.option);
   if (n.temperedGlass) bits.push('Tempered');
   if (checked('lowIron')) bits.push('Low-Iron');
@@ -275,7 +286,7 @@ function buildAquariumCalcLines(win, opts = {}) {
     lines.push({
       category_code: 'CUSTOM-SUMP',
       item_code: null,
-      item_name: `Custom ${sp.type} Sump (${fmtIn(sp.lengthInches)}x${fmtIn(sp.widthInches)}x${fmtIn(sp.heightInches)}in)`,
+      item_name: `Custom ${sp.type} Sump (${calcSizeText(opts.keepUnit, val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [sp.lengthInches, sp.widthInches, sp.heightInches])})`,
       price: Math.round(q.sumpUnitPrice * 100) / 100,
       quantity: q.sumpQty,
       note: ['CUSTOM SUMP / FILTRATION', `For aquarium: ${size}`]
@@ -288,17 +299,18 @@ function buildAquariumCalcLines(win, opts = {}) {
   return opts.splitParts ? splitCalcAccessoryParts(lines, win, r, sumpSeparate) : lines;
 }
 
-function buildStandCalcLines(win) {
+function buildStandCalcLines(win, opts = {}) {
   const r = win.lastResult;
   if (!r || !r.ok) return [];
   const n = r.normalized;
   const doc = win.document;
+  const val = (id) => doc.getElementById(id)?.value || '';
   const qty = Math.max(1, Math.round(Number(doc.getElementById('qty')?.value) || 1));
   const tubular = CALC_TUBULAR_LABELS[n.tubular] || n.tubular;
   // Black / White paint from the stand calculator (spec only, no price) - not for stainless.
   const paint = n.stainless ? '' : (doc.getElementById('paint')?.value || '');
 
-  const bits = [`${fmtIn(n.lengthInches)}x${fmtIn(n.widthInches)}x${fmtIn(n.heightInches)}in`, `${n.layers}-Layer ${tubular} Tubular${n.stainless ? ' (Stainless)' : ''}`];
+  const bits = [calcSizeText(opts.keepUnit, val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), `${n.layers}-Layer ${tubular} Tubular${n.stainless ? ' (Stainless)' : ''}`];
   if (paint) bits.push(`${paint} Paint`);
   if (n.cabinet) bits.push('Cabinet');
   if (n.canopy) bits.push('Canopy');

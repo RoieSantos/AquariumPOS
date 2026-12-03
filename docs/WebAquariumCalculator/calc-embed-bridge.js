@@ -16,7 +16,7 @@
   var FIELD_IDS = [
     'length', 'width', 'height', 'unit', 'option', 'qty', 'stainless', 'paint',
     'sumpHolder', 'sumpWidth',
-    'sumpEnabled', 'sumpLength', 'sumpHeight', 'sumpDividerCount', 'sumpDividerHeight', 'sumpDrainValves', 'sumpRaisedChamber', 'sumpTopDrawer',
+    'sumpEnabled', 'sumpLength', 'sumpHeight', 'sumpUnit', 'sumpDividerCount', 'sumpDividerHeight', 'sumpDrainValves', 'sumpRaisedChamber', 'sumpTopDrawer',
     'standEnabled', 'standSumpHolder', 'standSumpWidth', 'standPaint', 'standStainless', 'sealant',
     'lowIron', 'highStrip', 'aio', 'enclosure', 'turtleTank', 'aquascape', 'holeCount', 'dividerCount',
     // For the full drawing link (js/calcEmbedLines.js buildAquariumDrawingUrlFrom).
