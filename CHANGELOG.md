@@ -4,6 +4,8 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-03
 
+- **Bot promo: 5ft aquarium with 3 fixed dividers + free filter package (PHP 6,000, was 7,500, 3 pcs at GMA).** New item AQ-044 (AQUARIUM, flyer as picture) and a promo block at the end of the bot's Custom Directions, so Alice offers it when a customer asks about aquariums or promos and sends the flyer with `send_promo_image`. Flyer added at `docs/icons/promo-sale-5ft-divider.jpg` ([supabase_promo_5ft_divider_sale.sql](sql/supabase_promo_5ft_divider_sale.sql), ran on live). Opening stock 3 pcs at GMA posted as PHYS-011226 ([supabase_promo_5ft_divider_stock_gma.sql](sql/supabase_promo_5ft_divider_stock_gma.sql), ran on live).
+
 - **Fix: portal pages freezing on open ("These pages aren't responding").** The sky background blurred each of its ~1,200 cloud puffs separately. Where the browser draws the canvas without the GPU, that blocked the page for ~50s (measured 49s in headless Chrome). It now draws the puffs unblurred and blurs each cloud layer once: 0.2-0.4s, same look. [nightSkyBg.js](docs/js/nightSkyBg.js) `?v=still3` (loaded from [nav.js](docs/js/nav.js)).
 - Advance Order Recalculate keeps the size in the unit staff entered (e.g. `Custom Aquarium (20x50x30cm, 6mm)`) instead of converting CM to inches; new `keepUnit` option in `calcEmbedLines.js` (aquarium / sump / stand), the embed bridge now also posts `sumpUnit`. Other calculator flows (Conversations, Add COD Items) still write inches.
 - Data fix (run on live): advance order 11376 line 1 + its COD add-on AO-00337 description `7.87x19.69x11.81in` -> `20x50x30cm` (`sql/supabase_fix_ao11376_recalc_unit.sql`, preview `sql/supabase_fix_ao11376_recalc_unit_check.sql`). Text only, no amounts changed.
@@ -22,6 +24,16 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-01
 
+- Bills & Dues: Garbage Collector bill now has a Xendit payout account (BDO, Vincent Ashley Solas) with payee email, so it can be paid via Xendit. One-off local script supabase_bill_garbage_collector_payout_setup.sql (not committed: holds account details), run on live.
+
+- Dashboard: "Amount to Receive" card now adds last month's still-unpaid online order balance on top of this month's, with the split shown underneath (new `previous_month_amount_to_receive` in `admin_get_online_order_financial_summary`, `sql/supabase_dashboard_to_receive_carry_over.sql`).
+
+- Data: created PO-0112 for City Lite (V015): Tubular 2x2 x4 at item cost 435 (total 1,740), payment method not set (one-off `sql/supabase_po_city_lite_tubular_2x2_2026_12_01.sql`).
+
+- Data: Randy's 11-25 Nov semi-monthly payroll line was finalized as Digital by mistake. It is now Xendit, and its 12,500 moved from the run's Digital Payroll Payout row to the Xendit one, so it can be sent with Pay via Xendit (one-off `sql/supabase_payroll_randy_digital_to_xendit_fix.sql`).
+
+- Data: created PO-0111 for City Lite (V015), paid in Cash: Tubular 1x1 x7 and Tubular 1 1/2 x 1 1/2 x10 at item cost (one-off `sql/supabase_po_city_lite_tubular_2026_12_01.sql`).
+
 - Bills & Dues Xendit payout account: per-bill CC email(s) (BusinessBills.PayoutEmailCc, sent alongside the records CC). Set Yonnie Bago's rent (Amaya Rent 15th + 30th) payout account (PNB) with payee email + CC - one-off local script supabase_bill_amaya_rent_payout_setup.sql (not committed: holds account details), run on live.
 
 - Bills & Dues: pay a bill through Xendit (e.g. rent to the landlord's bank/GCash). Edit Bill has a Xendit Payout Account (+ payee email, Telegram alert on change); Pay has "Pay via Xendit now" with the Xendit fee and balance; a new Xendit Payments section lists them with Refresh Status / Send again / Stop. When Xendit confirms, a trigger records the period as paid (Method Xendit) and logs the expense; REVERSED voids it; a period being sent or paid can't also be recorded by hand. [supabase_business_bill_xendit_payments.sql](sql/supabase_business_bill_xendit_payments.sql) (run on live), new Edge Function [xendit-bill-payout](supabase/functions/xendit-bill-payout/index.ts), [businessBills.js](docs/js/businessBills.js) ?v=billxendit1.
@@ -30,10 +42,28 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-11-27
 
+- **Sky background per-device off switch** for testing today's browser freezes: any portal page with `?nosky=1` turns the sky off on that browser only (`?nosky=0` back on). [nightSkyBg.js](docs/js/nightSkyBg.js)
+- **Lighter Conversations / Online Orders on low-memory PCs** (laptops at 99% RAM froze opening them). Thread photos lazy-load, thread videos no longer preload a player, photos staff send in Conversations are shrunk to 2048px JPEG before upload (were full size, up to 15 MB), Online Orders attachment/status photos lazy-load. [gmaConversations.js](docs/js/gmaConversations.js), [onlineOrders.js](docs/js/onlineOrders.js); cache `lowmem1`.
+- **New report: Missed Demand** (Reports > Sales, Super User). Top things customers asked Alice for that we couldn't sell: Not carried (no catalog match) or Out of stock (every match at 0), ranked by distinct customers, with closest item, stock now and "ordered anyway". Built from Alice's search_items log. [missed-demand.html](docs/missed-demand.html), [missedDemand.js](docs/js/missedDemand.js), [supabase_missed_demand_report.sql](sql/supabase_missed_demand_report.sql) (ran on live); nav.js cache bumped to `misseddemand1`.
+- **Data fix: removed Philip's 0.5 h timesheet entry on 11/24** (entered by mistake, not in any payroll run). [supabase_delete_timesheet_philip_2026-11-24.sql](sql/supabase_delete_timesheet_philip_2026-11-24.sql), ran on live.
+
 - **Online Orders: Sales Manager can change line Quantity at To Ship.** Before, Quantity locked at To Ship for everyone; now a Sales Manager / Super User can still change it there (portal orders, not a SET or serial item, not below what was already released). Packing and later stay locked. Each change is logged in Edit History as before ([supabase_online_order_line_qty_to_ship_sales_manager.sql](sql/supabase_online_order_line_qty_to_ship_sales_manager.sql), [onlineOrders.js](docs/js/onlineOrders.js) `?v=qtysm1`).
+
 ## 2026-11-26
 
+- **New Arrivals: one-time "Also available" list for the next post.** New `NewArrivalSettings."NextPostNoteAmaya"` / `"NextPostNoteGma"` (one fish per line); [new-arrivals-post](supabase/functions/new-arrivals-post/index.ts) adds it under "Also available at our <branch> branch:" on that Page's next post (and in the preview), skipping names already listed, then clears it after a successful post. Armed with Amaya's 27 available fish ([supabase_new_arrivals_next_post_note.sql](sql/supabase_new_arrivals_next_post_note.sql)).
+
+- **BPI payouts back on Xendit v2.** Jiv's ₱3,000 cash advance (BPI) failed on v3 with "No identifiers were matching for the provided channel", because the v3 SWIFT pair `BPGOPHM1` had never been tested live. BPI is now `v2Only` in `PH_PAYOUT_DESTINATIONS` ([xendit-payouts.ts](supabase/functions/_shared/xendit-payouts.ts)), the route that paid Jiv's salary on Nov 15, until Xendit confirms a working v3 pair.
+
+- **Payroll Officers can now approve and send CA and salary through Xendit.** Approve & Send (Timesheets cash advances), Send (Payroll Run salary) and Unlock Editing were super-user only. They now show for Payroll Officers too, and [xendit-payroll-payout](supabase/functions/xendit-payroll-payout/index.ts) no longer refuses them. [payrollTimesheets.js](docs/js/payrollTimesheets.js) and [payrollRun.js](docs/js/payrollRun.js) `?v=officerapprove1`.
+
 - **Sky background uses ~90% less memory.** It is now drawn at 1x pixel density, and the 3 full-screen scratch canvases (2 cloud layers and the comet tail) are freed once the still is drawn. That's about 75 MB down to about 8 MB per page at 1080p, with no visible change. [nightSkyBg.js](docs/js/nightSkyBg.js) `?v=still2` (loaded from [nav.js](docs/js/nav.js)).
+
+## 2026-11-25
+
+- **New 13th Month Pay page (Super User only).** Per employee: basic pay for the year / 12, due by Dec 24. Uses actual Base Pay from finalized runs (optionally + Paid Rest Day, - Absent/Half day deductions). It estimates the months before payroll moved to the portal (from the hire date, or Jan 1 when there's none) and projects the rest of the year at the salary on file or the average actual pay. Missing hire dates and missing salaries are flagged; CSV export. New read-only RPC `admin_get_thirteenth_month` ([supabase_payroll_thirteenth_month.sql](sql/supabase_payroll_thirteenth_month.sql), ran on live). [thirteenth-month.html](docs/thirteenth-month.html) / [thirteenthMonth.js](docs/js/thirteenthMonth.js); Finance > Payroll menu link in [nav.js](docs/js/nav.js) (ships with the pending `?v=saleskpi1` bump).
+- Changed: 13th Month Pay is now salary-based only, per Roie: monthly rate x months worked (hire date or Jan 1 to Dec 31, part months by days) / 12. The actual-pay, rest-day and absence parts were removed. [thirteenthMonth.js](docs/js/thirteenthMonth.js) `?v=tm2`.
+- **Salary changes for 13th month.** New `PayrollSalaryChanges` table plus list/save/delete RPCs ([supabase_payroll_salary_changes.sql](sql/supabase_payroll_salary_changes.sql), ran on live). A Salary Changes card on the 13th Month page splits the year at each raise, so the months before it count at the old salary. It doesn't touch pay runs. Randy entered as 15,000 -> 25,000 from 2026-09-01 ([supabase_randy_salary_change_sep2026.sql](sql/supabase_randy_salary_change_sep2026.sql), ran on live). `?v=tm3`.
 
 ## 2026-11-24
 
