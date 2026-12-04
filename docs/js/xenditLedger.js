@@ -180,6 +180,93 @@ async function loadLedger() {
   }
 }
 
+// ---------------------------------------------------------------- settlement forecast
+// "How much lands this week / next week" for budgeting. Asked from Xendit separately from the grid (last 30
+// days up to now, so the Period filter doesn't hide a payment that's still waiting), then every Success payment
+// not settled yet is bucketed by Xendit's estimated settlement time into Mon-Sun weeks. Net of fees = what
+// actually reaches the Available Balance. Overdue (estimate already passed) counts as this week.
+let forecastToken = 0;
+
+function weekStart(d) {
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); // back to Monday
+  return s;
+}
+
+function shortDay(d) {
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function renderForecast(rows, error) {
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  if (!rows) {
+    set('cueWeek', '-');
+    set('cueNextWeek', '-');
+    set('cueWeekNote', error ? 'Could not load' : 'Loading...');
+    set('cueNextWeekNote', '');
+    return;
+  }
+  const now = new Date();
+  const thisStart = weekStart(now);
+  const nextStart = new Date(thisStart); nextStart.setDate(nextStart.getDate() + 7);
+  const nextEnd = new Date(thisStart); nextEnd.setDate(nextEnd.getDate() + 14);
+  const lastDay = (end) => { const d = new Date(end); d.setDate(d.getDate() - 1); return d; };
+
+  let week = 0, weekCount = 0, next = 0, nextCount = 0, noDate = 0, settledThisWeek = 0;
+  rows.forEach((r) => {
+    if (r.status !== 'SUCCESS' || isOut(r) || !r.settlement_status) return;
+    const net = signedNet(r);
+    const due = r.estimated_settlement ? new Date(r.estimated_settlement) : null;
+    if (r.settlement_status === 'SETTLED' || r.settlement_status === 'EARLY_SETTLED') {
+      if (due && due >= thisStart && due <= now) settledThisWeek += net;
+      return;
+    }
+    if (!due) { noDate += 1; return; }
+    if (due < nextStart) { week += net; weekCount += 1; }
+    else if (due < nextEnd) { next += net; nextCount += 1; }
+  });
+
+  set('cueWeek', peso(week));
+  set('cueWeekNote', [
+    `${weekCount} payment${weekCount === 1 ? '' : 's'} by ${shortDay(lastDay(nextStart))}`,
+    settledThisWeek ? `${peso(settledThisWeek)} already in` : '',
+    noDate ? `${noDate} no date yet` : ''
+  ].filter(Boolean).join(' · '));
+  set('cueNextWeek', peso(next));
+  set('cueNextWeekNote', `${nextCount} payment${nextCount === 1 ? '' : 's'}, ${shortDay(nextStart)} - ${shortDay(lastDay(nextEnd))}`);
+}
+
+async function loadForecast() {
+  const token = ++forecastToken;
+  renderForecast(null);
+  const to = new Date();
+  const from = new Date(to); from.setDate(from.getDate() - 30);
+  try {
+    const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/xendit-ledger`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${window.APP_CONFIG.SUPABASE_ANON_KEY}`,
+        'apikey': window.APP_CONFIG.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({
+        username: currentSession.username,
+        password: currentSession.password,
+        mode: modeValue(),
+        from: from.toISOString(),
+        to: to.toISOString()
+      })
+    });
+    const data = await response.json().catch(() => null);
+    if (token !== forecastToken) return;
+    if (!response.ok || !data?.transactions) throw new Error(data?.error || `HTTP ${response.status}`);
+    renderForecast(data.transactions.map((r) => (r.status === 'SUCCESSFUL' ? { ...r, status: 'SUCCESS' } : r)));
+  } catch (err) {
+    if (token !== forecastToken) return;
+    renderForecast(null, err);
+  }
+}
+
 // Entry Type / Channel options from what's loaded, keeping the current pick.
 function fillFilterOptions() {
   const fill = (id, values, label) => {
@@ -750,13 +837,14 @@ async function stopOwnerWithdrawal(payoutId) {
   applyPeriod();
 
   // Asked from Xendit again: mode, period, dates, Refresh.
-  document.querySelectorAll('input[name="xlMode"]').forEach((el) => el.addEventListener('change', loadLedger));
+  // The settlement forecast follows Mode and Refresh only (its window is always the last 30 days).
+  document.querySelectorAll('input[name="xlMode"]').forEach((el) => el.addEventListener('change', () => { loadLedger(); loadForecast(); }));
   document.getElementById('xlPeriod').addEventListener('change', () => { applyPeriod(); loadLedger(); });
   ['xlFromDate', 'xlToDate'].forEach((id) => document.getElementById(id).addEventListener('change', () => {
     document.getElementById('xlPeriod').value = 'custom';
     loadLedger();
   }));
-  document.getElementById('xlRefreshBtn').addEventListener('click', loadLedger);
+  document.getElementById('xlRefreshBtn').addEventListener('click', () => { loadLedger(); loadForecast(); });
 
   // Work on what's loaded.
   ['xlTypeFilter', 'xlStatusFilter', 'xlChannelFilter', 'xlSourceFilter'].forEach((id) =>
@@ -833,5 +921,6 @@ async function stopOwnerWithdrawal(payoutId) {
 
   updateBodyLayout();
   updateActionState();
+  loadForecast();
   await loadLedger();
 })();

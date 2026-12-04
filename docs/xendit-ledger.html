@@ -105,6 +105,18 @@
           <span class="bc-cue-value" id="cuePending">-</span>
           <span class="bc-cue-note">Paid, not settled yet</span>
         </div>
+        <!-- Settlement forecast (xenditLedger.js loadForecast): payments of the last 30 days not settled yet, by the
+             week Xendit says they settle (Mon-Sun), net of fees - whatever Period is picked below. -->
+        <div class="bc-cue bc-cue-static bc-cue-in" id="cueWeekBox" title="Payments Xendit will still settle this week (by Sunday), after fees. Overdue ones are counted here too.">
+          <span class="bc-cue-caption">Settles This Week</span>
+          <span class="bc-cue-value" id="cueWeek">-</span>
+          <span class="bc-cue-note" id="cueWeekNote"></span>
+        </div>
+        <div class="bc-cue bc-cue-static bc-cue-in" id="cueNextWeekBox" title="Payments Xendit will settle next week (Monday to Sunday), after fees">
+          <span class="bc-cue-caption">Settles Next Week</span>
+          <span class="bc-cue-value" id="cueNextWeek">-</span>
+          <span class="bc-cue-note" id="cueNextWeekNote"></span>
+        </div>
         <button class="bc-cue bc-cue-in" type="button" data-cue-view="in" title="Show only money in">
           <span class="bc-cue-caption">Money In</span>
           <span class="bc-cue-value" id="cueIn">-</span>
@@ -321,11 +333,11 @@
   <script src="js/config.js"></script>
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
-  <script src="js/nav.js?v=saleskpi1"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
   <script src="js/pagination.js"></script>
   <script src="js/bcFilterPane.js?v=1"></script>
   <script src="js/bcColumnResize.js?v=1"></script>
-  <script src="js/xenditLedger.js?v=ownerfee1"></script>
+  <script src="js/xenditLedger.js?v=settleweek1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

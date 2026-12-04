@@ -2,6 +2,12 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-04
+
+- Xendit Ledger: new "Settles This Week" / "Settles Next Week" cues - unsettled payments of the last 30 days, net of fees, grouped by Xendit's estimated settlement date into Mon-Sun weeks (overdue counts as this week), for weekly budgeting. Independent of the Period filter ([xenditLedger.js](docs/js/xenditLedger.js), [xendit-ledger.html](docs/xendit-ledger.html)). Same two figures added to the Xendit phone app's balance card ([xenditMobile.js](docs/js/xenditMobile.js), [xendit-mobile.html](docs/xendit-mobile.html)).
+
+- Data (ran on live): vendor TQMP (V001) Xendit payout account set to BDO Unibank 003900422251, "TQMP Glass and Aluminum Supply" ([supabase_vendor_tqmp_bdo_payout.sql](sql/supabase_vendor_tqmp_bdo_payout.sql)).
+
 ## 2026-12-03
 
 - **Bot promo: 5ft aquarium with 3 fixed dividers + free filter package (PHP 6,000, was 7,500, 3 pcs at GMA).** New item AQ-044 (AQUARIUM, flyer as picture) and a promo block at the end of the bot's Custom Directions, so Alice offers it when a customer asks about aquariums or promos and sends the flyer with `send_promo_image`. Flyer added at `docs/icons/promo-sale-5ft-divider.jpg` ([supabase_promo_5ft_divider_sale.sql](sql/supabase_promo_5ft_divider_sale.sql), ran on live). Opening stock 3 pcs at GMA posted as PHYS-011226 ([supabase_promo_5ft_divider_stock_gma.sql](sql/supabase_promo_5ft_divider_stock_gma.sql), ran on live).

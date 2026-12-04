@@ -57,6 +57,8 @@
     .xm-balance .big { font-size: 32px; font-weight: 700; margin: 2px 0 10px; font-variant-numeric: tabular-nums; }
     .xm-balance .row { display: flex; justify-content: space-between; font-size: 14px; border-top: 1px solid var(--panel-border); padding-top: 10px; }
     .xm-balance .row b { font-variant-numeric: tabular-nums; }
+    .xm-balance .row + .row { margin-top: 8px; padding-top: 8px; }
+    .xm-balance .row small { display: block; font-size: 11px; color: var(--text-muted); }
     .xm-test-note { margin-top: 8px; font-size: 12px; color: #8a6100; background: #fff4d1; border-radius: 8px; padding: 6px 8px; }
     :root[data-theme="dark"] .xm-test-note { color: #f6c343; background: #2d250f; }
 
@@ -166,6 +168,9 @@
         <div class="lbl">Available balance</div>
         <div class="big" id="xmAvailable">-</div>
         <div class="row"><span>Pending settlement</span><b id="xmPending">-</b></div>
+        <!-- Settlement forecast (xenditMobile.js loadForecast): unsettled payments of the last 30 days, net of fees, by Mon-Sun week. -->
+        <div class="row"><span>Settles this week<small id="xmWeekNote"></small></span><b id="xmWeek" style="color:var(--xm-in)">-</b></div>
+        <div class="row"><span>Settles next week<small id="xmNextWeekNote"></small></span><b id="xmNextWeek" style="color:var(--xm-in)">-</b></div>
         <div class="xm-test-note hidden" id="xmTestNote">TEST mode - test payments only, no real money.</div>
       </section>
 
@@ -205,7 +210,7 @@
   <script src="js/config.js"></script>
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
-  <script src="js/xenditMobile.js?v=xsettle1"></script>
+  <script src="js/xenditMobile.js?v=settleweek1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

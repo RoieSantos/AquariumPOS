@@ -134,6 +134,85 @@ async function load() {
   }
 }
 
+// ---------------------------------------------------------------- settlement forecast
+// Same as Xendit Ledger Entries (xenditLedger.js loadForecast): the last 30 days asked separately from the period,
+// every Success payment not settled yet bucketed by Xendit's estimated settlement time into Mon-Sun weeks, net of
+// fees. Overdue counts as this week.
+let forecastToken = 0;
+
+function weekStart(d) {
+  const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); // back to Monday
+  return s;
+}
+
+function shortDay(d) {
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function renderForecast(rows, error) {
+  if (!rows) {
+    $('xmWeek').textContent = '-';
+    $('xmNextWeek').textContent = '-';
+    $('xmWeekNote').textContent = error ? 'Could not load' : 'Loading...';
+    $('xmNextWeekNote').textContent = '';
+    return;
+  }
+  const now = new Date();
+  const thisStart = weekStart(now);
+  const nextStart = new Date(thisStart); nextStart.setDate(nextStart.getDate() + 7);
+  const nextEnd = new Date(thisStart); nextEnd.setDate(nextEnd.getDate() + 14);
+  const lastDay = (end) => { const d = new Date(end); d.setDate(d.getDate() - 1); return d; };
+
+  let week = 0, weekCount = 0, next = 0, nextCount = 0, noDate = 0, settledThisWeek = 0;
+  rows.forEach((r) => {
+    if (!isOk(r) || isOut(r) || !r.settlement_status) return;
+    const net = netOf(r);
+    const due = r.estimated_settlement ? new Date(r.estimated_settlement) : null;
+    if (r.settlement_status === 'SETTLED' || r.settlement_status === 'EARLY_SETTLED') {
+      if (due && due >= thisStart && due <= now) settledThisWeek += net;
+      return;
+    }
+    if (!due) { noDate += 1; return; }
+    if (due < nextStart) { week += net; weekCount += 1; }
+    else if (due < nextEnd) { next += net; nextCount += 1; }
+  });
+
+  $('xmWeek').textContent = peso(week);
+  $('xmWeekNote').textContent = [
+    `${weekCount} payment${weekCount === 1 ? '' : 's'} by ${shortDay(lastDay(nextStart))}`,
+    settledThisWeek ? `${peso(settledThisWeek)} already in` : '',
+    noDate ? `${noDate} no date yet` : ''
+  ].filter(Boolean).join(' · ');
+  $('xmNextWeek').textContent = peso(next);
+  $('xmNextWeekNote').textContent = `${nextCount} payment${nextCount === 1 ? '' : 's'}, ${shortDay(nextStart)} - ${shortDay(lastDay(nextEnd))}`;
+}
+
+async function loadForecast() {
+  const token = ++forecastToken;
+  renderForecast(null);
+  const to = new Date();
+  const from = new Date(to); from.setDate(from.getDate() - 30);
+  try {
+    const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/xendit-ledger`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${window.APP_CONFIG.SUPABASE_ANON_KEY}`,
+        'apikey': window.APP_CONFIG.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ username: session.username, password: session.password, mode, from: from.toISOString(), to: to.toISOString() })
+    });
+    const data = await response.json().catch(() => null);
+    if (token !== forecastToken) return;
+    if (!response.ok || !data?.transactions) throw new Error(data?.error || `HTTP ${response.status}`);
+    renderForecast(data.transactions.map((r) => (r.status === 'SUCCESSFUL' ? { ...r, status: 'SUCCESS' } : r)));
+  } catch (err) {
+    if (token !== forecastToken) return;
+    renderForecast(null, err);
+  }
+}
+
 // ---------------------------------------------------------------- render
 
 function matches(r, q) {
@@ -290,6 +369,7 @@ function gate(text) {
     document.querySelectorAll('#xmMode button').forEach((x) => x.classList.toggle('on', x === b));
     allRows = [];
     load();
+    loadForecast();
   });
   $('xmPeriods').addEventListener('click', (e) => {
     const b = e.target.closest('[data-period]');
@@ -300,7 +380,7 @@ function gate(text) {
     allRows = [];
     load();
   });
-  $('xmRefresh').addEventListener('click', load);
+  $('xmRefresh').addEventListener('click', () => { load(); loadForecast(); });
 
   const setView = (v) => { view = v; shown = PAGE; render(); };
   $('xmTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
@@ -322,8 +402,9 @@ function gate(text) {
 
   // Coming back to the app (switching from another app / unlocking the phone) refreshes if it's been a minute.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastLoaded > 60000) load();
+    if (document.visibilityState === 'visible' && Date.now() - lastLoaded > 60000) { load(); loadForecast(); }
   });
 
+  loadForecast();
   load();
 })();
