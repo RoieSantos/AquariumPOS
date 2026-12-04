@@ -3371,6 +3371,7 @@ let deliveryEstimateGoogleMapsApiKey = null;
 let deliveryEstimateBaseFee = null;
 let deliveryEstimateRatePerKm = null;
 let deliveryEstimateTollFee = 0;
+let deliveryEstimateMinFee = 0; // DELIVERY_MIN_FEE - floor on base + distance, before toll
 let deliveryEstimateGoogleMapsReadyPromise = null;
 const deliveryEstimateOriginGeocodeCache = {}; // origin key -> {lat, lng} (each fixed address only needs geocoding once)
 let resolvedDeliveryEstimateDestination = null; // {lat, lng, address} from Places Autocomplete
@@ -3405,6 +3406,7 @@ function loadDeliveryEstimateSettings() {
     deliveryEstimateBaseFee = byKey.DELIVERY_BASE_FEE != null && byKey.DELIVERY_BASE_FEE !== '' ? Number(byKey.DELIVERY_BASE_FEE) : null;
     deliveryEstimateRatePerKm = byKey.DELIVERY_RATE_PER_KM != null && byKey.DELIVERY_RATE_PER_KM !== '' ? Number(byKey.DELIVERY_RATE_PER_KM) : null;
     deliveryEstimateTollFee = byKey.DELIVERY_TOLL_FEE != null && byKey.DELIVERY_TOLL_FEE !== '' ? Number(byKey.DELIVERY_TOLL_FEE) : 0;
+    deliveryEstimateMinFee = Number(byKey.DELIVERY_MIN_FEE) || 0;
   });
 
   return deliveryEstimateSettingsPromise;
@@ -3782,7 +3784,9 @@ async function runDeliveryEstimateInHouse(from, to, seq) {
   if (seq !== deliveryEstimateSeq) return; // superseded, e.g. by a method switch mid-estimate
 
   const distanceKm = distanceMeters / 1000;
-  const price = deliveryEstimateBaseFee + deliveryEstimateRatePerKm * distanceKm + toll.amount;
+  const distanceFee = deliveryEstimateBaseFee + deliveryEstimateRatePerKm * distanceKm;
+  const minApplied = distanceFee < deliveryEstimateMinFee;
+  const price = Math.max(distanceFee, deliveryEstimateMinFee) + toll.amount;
 
   document.getElementById('deliveryEstimateDistance').textContent = distanceText;
   document.getElementById('deliveryEstimateDuration').textContent = durationText;
@@ -3794,8 +3798,9 @@ async function runDeliveryEstimateInHouse(from, to, seq) {
   } else if (toll.detected === false) {
     tollPart = ' (no toll road detected on this route)';
   }
+  const minPart = minApplied ? ` (minimum delivery fee ${formatDeliveryEstimateCurrency(deliveryEstimateMinFee)} applies)` : '';
   document.getElementById('deliveryEstimateBreakdown').textContent =
-    `${formatDeliveryEstimateCurrency(deliveryEstimateBaseFee)} base fee + ${formatDeliveryEstimateCurrency(deliveryEstimateRatePerKm)}/km x ${distanceKm.toFixed(2)} km${tollPart}, from ${from.label} to your address.`;
+    `${formatDeliveryEstimateCurrency(deliveryEstimateBaseFee)} base fee + ${formatDeliveryEstimateCurrency(deliveryEstimateRatePerKm)}/km x ${distanceKm.toFixed(2)} km${minPart}${tollPart}, from ${from.label} to your address.`;
 }
 
 // Lalamove pricing path - calls their real Quotation API (via the signing proxy) instead of the

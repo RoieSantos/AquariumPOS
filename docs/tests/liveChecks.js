@@ -428,7 +428,7 @@
     kind: 'live',
     description: 'Delivery fee to a fixed map pin from each branch, as staff and Alice quote it. Uses one Google Routes call per branch.'
   }, (t) => {
-    t.test('Fee = base fee + rate per km x distance + toll, from both branches', async (a) => {
+    t.test('Fee = max(base fee + rate per km x distance, minimum fee) + toll, from both branches', async (a) => {
       const { data: settingsRows, error } = await supabaseClient.rpc('public_get_delivery_quote_settings');
       a.ok(!error, error && error.message);
       const settings = Object.fromEntries((settingsRows || []).map((r) => [r.setting_key, Number(r.setting_value)]));
@@ -439,7 +439,8 @@
       for (const branch of ['GMA', 'Amaya']) {
         const q = body.quotes[branch];
         a.ok(q && q.ok, `${branch}: ${q && q.error}`);
-        const expected = settings.DELIVERY_BASE_FEE + settings.DELIVERY_RATE_PER_KM * q.distanceKm + Number(q.tollAmount || 0);
+        const expected = Math.max(settings.DELIVERY_BASE_FEE + settings.DELIVERY_RATE_PER_KM * q.distanceKm, settings.DELIVERY_MIN_FEE || 0)
+          + Number(q.tollAmount || 0);
         // distanceKm comes back rounded to 0.1 km, so allow half of that in pesos (+1 for rounding).
         a.near(q.estimatedFee, expected, `${branch} fee vs formula`, settings.DELIVERY_RATE_PER_KM * 0.05 + 1);
         a.ok(q.estimatedFee > 0 && q.estimatedFee < 20000, `${branch} fee looks wrong: ${q.estimatedFee}`);

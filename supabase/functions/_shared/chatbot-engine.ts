@@ -2550,6 +2550,8 @@ export async function computeDeliveryQuote(supabase: SupabaseClient, input: Reco
   const baseFee = Number(settings.DELIVERY_BASE_FEE ?? 0);
   const ratePerKm = Number(settings.DELIVERY_RATE_PER_KM ?? 0);
   const flatTollFee = Number(settings.DELIVERY_TOLL_FEE ?? 0);
+  // Floor on base + distance (before toll) - same rule as docs/js/deliveryQuote.js and orderNow.js.
+  const minFee = Number(settings.DELIVERY_MIN_FEE ?? 0) || 0;
 
   const routesApiKey = Deno.env.get('GOOGLE_ROUTES_API_KEY');
   if (!routesApiKey) {
@@ -2598,7 +2600,7 @@ export async function computeDeliveryQuote(supabase: SupabaseClient, input: Reco
   const tollAmount = googleToll ?? (tollInfo ? flatTollFee : 0);
   const tollSource = googleToll !== null ? 'google' : tollInfo ? 'flat' : 'none';
 
-  const estimatedFee = baseFee + ratePerKm * distanceKm + tollAmount;
+  const estimatedFee = Math.max(baseFee + ratePerKm * distanceKm, minFee) + tollAmount;
 
   return {
     ok: true,

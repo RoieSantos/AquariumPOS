@@ -23,6 +23,9 @@ let googleMapsApiKey = null;
 let deliveryBaseFee = null;
 let deliveryRatePerKm = null;
 let deliveryTollFee = 0; // optional - defaults to 0 (no surcharge) if DELIVERY_TOLL_FEE isn't set
+// DELIVERY_MIN_FEE - floor on base + distance (before markup and toll); 0 = no minimum. Same rule
+// as orderNow.js and the AI bot's computeDeliveryQuote (chatbot-engine.ts).
+let deliveryMinFee = 0;
 // Per "if its multiple location can you add a 50% markup?" - applied to the base fee + distance
 // subtotal (not the toll, a pass-through actual cost) whenever a quote has more than one "To"
 // stop. Configurable like the other delivery pricing settings (General Setup, "Visible to all
@@ -47,7 +50,7 @@ async function loadGoogleMapsApiKey() {
 }
 
 async function loadDeliveryPricingSettings() {
-  const [baseFeeResult, ratePerKmResult, tollFeeResult, multiStopMarkupResult] = await Promise.all([
+  const [baseFeeResult, ratePerKmResult, tollFeeResult, multiStopMarkupResult, minFeeResult] = await Promise.all([
     supabaseClient.rpc('admin_get_public_portal_setting', {
       p_admin_username: currentSession.username,
       p_admin_password: currentSession.password,
@@ -67,6 +70,11 @@ async function loadDeliveryPricingSettings() {
       p_admin_username: currentSession.username,
       p_admin_password: currentSession.password,
       p_setting_key: 'DELIVERY_MULTI_STOP_MARKUP_PERCENT'
+    }),
+    supabaseClient.rpc('admin_get_public_portal_setting', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password,
+      p_setting_key: 'DELIVERY_MIN_FEE'
     })
   ]);
 
@@ -79,6 +87,8 @@ async function loadDeliveryPricingSettings() {
   deliveryRatePerKm = ratePerKmResult.data != null && ratePerKmResult.data !== '' ? Number(ratePerKmResult.data) : null;
   deliveryTollFee = tollFeeResult.data != null && tollFeeResult.data !== '' ? Number(tollFeeResult.data) : 0;
   deliveryMultiStopMarkupPercent = multiStopMarkupResult.data != null && multiStopMarkupResult.data !== '' ? Number(multiStopMarkupResult.data) : 50;
+  if (minFeeResult.error) console.error('admin_get_public_portal_setting (DELIVERY_MIN_FEE) failed:', minFeeResult.error);
+  deliveryMinFee = Number(minFeeResult.data) || 0;
 }
 
 function loadGoogleMapsScript() {
@@ -705,7 +715,9 @@ async function runInHouseQuote(from, stops, seq) {
   const distanceMeters = sumRouteLegs(route, 'distance');
   const durationSeconds = sumRouteLegs(route, 'duration');
   const distanceKm = distanceMeters / 1000;
-  const subtotal = deliveryBaseFee + deliveryRatePerKm * distanceKm;
+  const distanceFee = deliveryBaseFee + deliveryRatePerKm * distanceKm;
+  const minApplied = distanceFee < deliveryMinFee;
+  const subtotal = Math.max(distanceFee, deliveryMinFee);
 
   // Per "if its multiple location can you add a 50% markup?" - applied to the base fee + distance
   // subtotal only, not the toll (a pass-through actual cost, not delivery service pricing).
@@ -729,8 +741,9 @@ async function runInHouseQuote(from, stops, seq) {
   }
   const markupPart = isMultiStop ? ` + ${deliveryMultiStopMarkupPercent}% multi-stop markup (${formatCurrency(markupAmount)})` : '';
   const routeLabel = [from.label, ...stops.map((s) => s.label)].join(' → ');
+  const minPart = minApplied ? ` (raised to the ${formatCurrency(deliveryMinFee)} minimum)` : '';
   document.getElementById('resultBreakdown').textContent =
-    `${formatCurrency(deliveryBaseFee)} base fee + ${formatCurrency(deliveryRatePerKm)}/km x ${distanceKm.toFixed(2)} km${markupPart}${tollPart}, route: ${routeLabel}.`;
+    `${formatCurrency(deliveryBaseFee)} base fee + ${formatCurrency(deliveryRatePerKm)}/km x ${distanceKm.toFixed(2)} km${minPart}${markupPart}${tollPart}, route: ${routeLabel}.`;
 
   await renderRoutePolyline(routeResult);
 }

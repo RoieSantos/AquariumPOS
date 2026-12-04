@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-04
 
+- Delivery fee increase ("Option C"): own-truck fee is now ₱300 base + ₱75/km (was ₱56 + ₱56/km), with a new ₱600 minimum (DELIVERY_MIN_FEE, applied before toll), because November deliveries cost ~₱2,070 per stop but collected ~₱540. Settings + public settings RPC in [supabase_delivery_fee_option_c_min_fee.sql](sql/supabase_delivery_fee_option_c_min_fee.sql) (run on live); minimum applied in the staff Delivery Quote ([deliveryQuote.js](docs/js/deliveryQuote.js)), Order Now estimate ([orderNow.js](docs/js/orderNow.js)) and Alice / pin booking ([chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts)); live check updated ([liveChecks.js](docs/tests/liveChecks.js)).
 - Xendit Ledger: new "Settles This Week" / "Settles Next Week" cues - unsettled payments of the last 30 days, net of fees, grouped by Xendit's estimated settlement date into Mon-Sun weeks (overdue counts as this week), for weekly budgeting. Independent of the Period filter ([xenditLedger.js](docs/js/xenditLedger.js), [xendit-ledger.html](docs/xendit-ledger.html)). Same two figures added to the Xendit phone app's balance card ([xenditMobile.js](docs/js/xenditMobile.js), [xendit-mobile.html](docs/xendit-mobile.html)).
 
 - Data (ran on live): vendor TQMP (V001) Xendit payout account set to BDO Unibank 003900422251, "TQMP Glass and Aluminum Supply" ([supabase_vendor_tqmp_bdo_payout.sql](sql/supabase_vendor_tqmp_bdo_payout.sql)).
