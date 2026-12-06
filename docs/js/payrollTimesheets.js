@@ -113,7 +113,8 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
           const existing = existingByKey[key];
           const value = existing ? existing.hours_worked : '';
           const locked = !!existing;
-          return `<td class="qty-cell-wrap num"><input type="number" class="bulk-hours bc-qty-cell" data-date="${toDateInputValue(d)}" min="0" max="24" step="0.5" value="${value}" style="width:64px;" ${locked ? 'disabled title="Saved - correct it in All Entries below"' : ''} /></td>`;
+          // data-saved-id: lets Save All delete a saved day whose cell was cleared after Reopen.
+          return `<td class="qty-cell-wrap num"><input type="number" class="bulk-hours bc-qty-cell" data-date="${toDateInputValue(d)}" min="0" max="24" step="0.5" value="${value}" style="width:64px;" ${locked ? `data-saved-id="${existing.timesheet_id}" disabled title="Saved - press Reopen on this row to change it"` : ''} /></td>`;
         })
         .join('');
       const advance = advanceByUsername[e.username];
@@ -128,9 +129,14 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
         : advancePayoutLocked(payout) ? 'data-applied="1" title="Already sent through Xendit"' : '';
       const showXendit = flags.has_account || caMethod === 'Xendit';
       const weeklyPay = e.pay_cycle === 'Weekly' ? perfectAttendanceWeeklyPay(e, dates) : null;
+      // Reopen: shown once the employee has anything saved this week - unlocks just this row.
+      const hasSaved = dates.some((d) => existingByKey[`${e.username}|${toDateInputValue(d)}`]) || (caLocked && !caApplied);
+      const reopenBtn = hasSaved
+        ? ` <button class="bc-link" type="button" data-reopen-row title="Unlock this employee's saved hours for this week so they can be changed, then press Save All">Reopen</button>`
+        : '';
       return `
         <tr data-username="${e.username}"${weeklyPay != null ? ` data-weekly-pay="${weeklyPay}"` : ''}>
-          <td>${e.display_name || e.username}</td>
+          <td style="white-space:nowrap;">${e.display_name || e.username}${reopenBtn}</td>
           ${cells}
           <td class="row-total num" style="font-weight:600;">0.00</td>
           <td class="row-weekly-pay num">${weeklyPay != null
@@ -590,15 +596,26 @@ async function loadWeekGrid() {
   refreshWeeklyProjectedFunding();
 }
 
-// Super User only - client-side re-enable of every locked cell in the grid as currently shown, so
+// Super users + payroll officers - client-side re-enable of every locked cell in the grid as currently shown, so
 // a mistake can be corrected and re-saved without going through the All Entries list / Payroll
 // Setup's Cash Advances journal. Nothing is changed in the database until Save All is clicked again.
 function unlockEditing() {
-  document.querySelectorAll('#bulkEntryTableBody .bulk-hours:disabled, #bulkEntryTableBody .bulk-ca:disabled:not([data-applied]), #bulkEntryTableBody .bulk-ca-method:disabled:not([data-applied])').forEach((input) => {
+  document.querySelectorAll('#bulkEntryTableBody tr[data-username]').forEach(reopenRow);
+}
+
+// Reopen one employee's week (super users + payroll officers - the only roles that reach this page):
+// unlocks that row's saved hours and its not-yet-deducted / not-yet-sent cash advance. Nothing changes
+// in the database until Save All; clearing a reopened day deletes that saved entry on save.
+function reopenRow(row) {
+  row.querySelectorAll('.bulk-hours:disabled, .bulk-ca:disabled:not([data-applied]), .bulk-ca-method:disabled:not([data-applied])').forEach((input) => {
     input.disabled = false;
     input.style.background = '';
     input.style.color = '';
+    if (input.classList.contains('bulk-hours')) input.title = 'Reopened - change the hours, or clear the cell to remove this day, then press Save All';
   });
+  row.style.background = '#fff8e1';
+  const btn = row.querySelector('[data-reopen-row]');
+  if (btn) btn.remove();
 }
 
 async function saveBulkEntry() {
@@ -607,11 +624,15 @@ async function saveBulkEntry() {
 
   const entries = [];
   const caEntries = [];
+  const deleteIds = []; // reopened saved days that were cleared back to blank / 0
   document.querySelectorAll('#bulkEntryTableBody tr[data-username]').forEach((row) => {
     const username = row.getAttribute('data-username');
     row.querySelectorAll('.bulk-hours:not(:disabled)').forEach((input) => {
       const hours = Number(input.value);
-      if (!input.value || !(hours > 0)) return;
+      if (!input.value || !(hours > 0)) {
+        if (input.dataset.savedId) deleteIds.push(input.dataset.savedId);
+        return;
+      }
       entries.push({ username, work_date: input.getAttribute('data-date'), hours_worked: hours });
     });
     const caInput = row.querySelector('.bulk-ca:not(:disabled)');
@@ -619,19 +640,35 @@ async function saveBulkEntry() {
     if (caInput) caEntries.push({ username, amount: Number(caInput.value) || 0, method: caMethodInput ? caMethodInput.value : 'Cash' });
   });
 
-  if (entries.length === 0 && caEntries.every((c) => !(c.amount > 0))) {
+  if (entries.length === 0 && deleteIds.length === 0 && caEntries.every((c) => !(c.amount > 0))) {
     errorEl.textContent = 'Nothing entered - fill in at least one hours or cash advance cell.';
     errorEl.classList.remove('hidden');
     return;
   }
 
-  // Cells with data lock (gray out) once saved - see renderWeekGrid - so this is the one chance to
-  // change what's about to be submitted.
-  if (!confirm('Once saved this entry cannot be modified, continue saving?')) return;
+  // Cells with data lock (gray out) once saved - see renderWeekGrid; Reopen on the row unlocks them again.
+  const deleteNote = deleteIds.length ? `\n\n${deleteIds.length} cleared day${deleteIds.length === 1 ? '' : 's'} will be removed.` : '';
+  if (!confirm(`Save these entries? Saved cells lock - use Reopen on the employee's row to change them later.${deleteNote}\n\nA Draft payroll run covering these days updates automatically. A Finalized run does not.`)) return;
 
   const saveBtn = document.getElementById('saveBulkEntryBtn');
   saveBtn.disabled = true;
   saveBtn.textContent = 'Saving...';
+
+  for (const id of deleteIds) {
+    const { data: delData, error: delError } = await supabaseClient.rpc('admin_delete_timesheet_entry', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password,
+      p_timesheet_id: id
+    });
+    const delResult = Array.isArray(delData) ? delData[0] : delData;
+    if (delError || !delResult || !delResult.success) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save All';
+      errorEl.textContent = delError?.message || delResult?.message || 'Failed to remove a cleared timesheet day.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+  }
 
   if (entries.length > 0) {
     const { data, error } = await supabaseClient.rpc('admin_upsert_timesheet_entries_bulk', {
@@ -1118,7 +1155,7 @@ async function saveNewRun() {
   }
 
   document.getElementById('timesheetsContent').classList.remove('hidden');
-  document.getElementById('unlockEditingBtn').classList.toggle('hidden', !session.isSuperUser);
+  document.getElementById('unlockEditingBtn').classList.toggle('hidden', !(session.isSuperUser || session.isPayrollOfficer));
   loadXenditBalanceBar();
   document.getElementById('xenditBalanceBar').addEventListener('click', (e) => {
     if (e.target.closest('[data-refresh-xendit-balance]')) loadXenditBalanceBar(true);
@@ -1166,6 +1203,10 @@ async function saveNewRun() {
   document.getElementById('bulkEntryTableBody').addEventListener('input', (e) => {
     if (e.target.classList.contains('bulk-hours')) updateRowTotals();
     if (e.target.classList.contains('bulk-ca')) updateCashAdvanceTotal();
+  });
+  document.getElementById('bulkEntryTableBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-reopen-row]');
+    if (btn) reopenRow(btn.closest('tr[data-username]'));
   });
   document.getElementById('bulkEntryTableBody').addEventListener('change', (e) => {
     if (e.target.classList.contains('bulk-ca-method')) updateCashAdvanceTotal();

@@ -58,7 +58,7 @@
         <button class="bc-cmd bc-cmd-accent" id="saveBulkEntryBtn" type="button">Save All</button>
         <!-- Super User only - re-enables every locked cell in the currently-shown week so it can be
              corrected and re-saved, without going through the All Entries list below. -->
-        <button class="bc-cmd hidden" id="unlockEditingBtn" type="button">Unlock Editing (Super User)</button>
+        <button class="bc-cmd hidden" id="unlockEditingBtn" type="button">Reopen All Rows</button>
         <span class="bc-cmd-sep"></span>
         <!-- Xendit cash advances (sql/supabase_xendit_cash_advance_payouts.sql) - shown while any is pending or in this week. -->
         <button class="bc-cmd hidden" id="sendAdvancesBtn" type="button" title="Submit this week's Xendit cash advances for approval; super users approve and send them to GCash / bank"><svg class="bc-ico"><use href="#ico-send"/></svg>Xendit Advances</button>
@@ -74,7 +74,7 @@
         <button class="bc-btn" id="prevWeekBtn" type="button">&laquo; Prev</button>
         <strong id="weekRangeLabel" style="min-width:190px; text-align:center;"></strong>
         <button class="bc-btn" id="nextWeekBtn" type="button">Next &raquo;</button>
-        <span class="bc-batch-progress">Type hours per day (e.g. 8); blank = not worked. Saved cells lock - correct them in All Entries below. Cash Advance is one amount per employee for the week, deducted from their next payroll run.</span>
+        <span class="bc-batch-progress">Type hours per day (e.g. 8); blank = not worked. Saved cells lock - press Reopen next to an employee's name to change their week (clear a cell to remove that day), then Save All. Cash Advance is one amount per employee for the week, deducted from their next payroll run.</span>
       </div>
 
       <div id="weeklyProjectedFundingBox" class="bc-infobar hidden">
@@ -301,7 +301,7 @@
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=livestock4"></script>
   <script src="js/pagination.js"></script>
-  <script src="js/payrollTimesheets.js?v=payoutv3a"></script>
+  <script src="js/payrollTimesheets.js?v=reopenrow1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

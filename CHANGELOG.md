@@ -2,6 +2,11 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-06
+
+- Timesheets: each employee row now has a **Reopen** button (payroll officers + super users) that unlocks just that employee's saved hours/cash advance for the week; clearing a reopened day deletes it on Save All. "Unlock Editing" renamed "Reopen All Rows"; save prompt says Draft runs update automatically, Finalized don't.
+- Added `sql/supabase_payroll_draft_run_auto_recalc.sql` (run on live): trigger on timesheet entries recalculates the employee's line in any Draft payroll run covering the changed day (Base Pay, auto Overtime, auto Paid Rest Day; cash advances + hand-added items kept). Pay math moved into shared `payroll_apply_timesheet_pay`, used by `admin_create_payroll_run` too; new `IsAuto` flag on run line items.
+
 ## 2026-12-04
 
 - Delivery fee increase ("Option C"): own-truck fee is now ₱300 base + ₱75/km (was ₱56 + ₱56/km), with a new ₱600 minimum (DELIVERY_MIN_FEE, applied before toll), because November deliveries cost ~₱2,070 per stop but collected ~₱540. Settings + public settings RPC in [supabase_delivery_fee_option_c_min_fee.sql](sql/supabase_delivery_fee_option_c_min_fee.sql) (run on live); minimum applied in the staff Delivery Quote ([deliveryQuote.js](docs/js/deliveryQuote.js)), Order Now estimate ([orderNow.js](docs/js/orderNow.js)) and Alice / pin booking ([chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts)); live check updated ([liveChecks.js](docs/tests/liveChecks.js)).
