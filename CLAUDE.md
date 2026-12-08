@@ -35,6 +35,10 @@ npx --no-install supabase db query --remote=hymcmesqgpliyyeghpgq --yes -f sql/<f
 
 Whenever you make a code change (any edit/add/delete to a tracked file - SQL, JS, HTML, Edge Functions, etc.), append a dated entry to [CHANGELOG.md](CHANGELOG.md) summarizing what changed and why, in the same session as the change itself - don't wait to be asked. Newest entries go at the top, under a `## YYYY-MM-DD` heading (reuse today's heading if one already exists from earlier in the day). Keep each entry to 1-2 lines per change; this is a running log for the user, not a detailed diff.
 
+## Facebook Reels: the reel maker writes the caption
+
+Whenever you make a Reel to publish (a folder in `marketing/reels/outbox/<name>/` with `reel.mp4`, optional `cover.jpg` and `post.json`), write the final Facebook caption into `post.json` yourself, because you know the Reel's script and topic. Nothing rewrites it at publish time; the `publish-reel` GitHub Action posts it exactly as written. Follow "Writing the caption" in [marketing/reels/README.md](marketing/reels/README.md): 2-3 short lines about this Reel (facts only from what you were given), then the standing footer word for word. Read the footer first with the read-only [supabase_check_facebook_caption_directions.sql](sql/supabase_check_facebook_caption_directions.sql), because it can change in AI Bot Setup. Show Roie the caption with the folder before pushing it.
+
 ## Keep the AI bot ("Alice") in sync
 
 Whenever you add, change, or remove a customer-facing feature, price, policy, or business rule - a new pricing setup, a new product option, a new safety/delivery/cancellation rule, a new page or ordering flow, etc. - check whether the AI bot needs to know about it too, and update it in the same session rather than leaving it to drift:

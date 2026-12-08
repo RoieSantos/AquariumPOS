@@ -26,6 +26,46 @@ marketing/reels/outbox/2026-12-12-tank-tips/
 - Folder names: letters, numbers, `.`, `-`, `_` only.
 - Only folders with a `post.json` are picked up, so commit `post.json` last or in the same commit.
 
+## Writing the caption
+
+The caption is posted exactly as written in `post.json`. Nothing rewrites it at publish time, so
+whoever makes the Reel (you, a Claude session, Video Ad Builder, the stickman generator) writes the
+final caption, because they know what the Reel is about.
+
+1. **Opening, 2-3 short lines about THIS Reel.** Say what it shows or teaches in a few words, using
+   its script or topic. Friendly and upbeat, like a local shop, not an ad agency. English with light,
+   casual Taglish is fine. A few relevant emojis, not one per line.
+2. **Facts only from what you were given.** Never invent a price, discount, size, stock count or
+   promo.
+3. **Then the standing footer, word for word.** It comes from AI Bot Setup > Facebook Posts and may
+   change, so read the current version first (read-only):
+   `npx --no-install supabase db query --remote=hymcmesqgpliyyeghpgq --read-only -f sql/supabase_check_facebook_caption_directions.sql`
+   As of 2026-12-08 it is:
+
+   ```
+   📩 PM Us to Order Yours
+   🕗 Open Daily: 8 AM – 8 PM
+   📍 RS PetStop GMA Branch — Blk 2 Lot 53, Brgy. Granados, Gen. Mariano Alvarez, Cavite
+   📞 0997‑189‑1662
+   📍 RS PetStop Tanza Branch — Amaya II, Antero Soriano Hwy, Tanza, Cavite
+   📞 0945‑518‑4066
+
+   💳 VISA • MasterCard • BancNet • JCB
+   📱 QRPH & E‑wallets • Cash • GCash • ShopeePay • Alipay+
+
+   🐠 From aquariums to pet‑care essentials, we've got everything to make your space a sanctuary.
+   💬 Follow us for the next wave of promos and product drops!
+
+   #RSPetStop #CustomAquarium #AquariumPH #FishKeepingPH #CavitePetShop #AquariumSetup
+   ```
+
+In JSON, write line breaks as `\n`, e.g.
+`"caption": "Alam mo ba? 🐟 ...\n\n📩 PM Us to Order Yours\n🕗 Open Daily: 8 AM – 8 PM\n..."`.
+Check it with `jq -r .caption post.json` before pushing. To change a caption after it's posted, edit
+it in Meta Business Suite.
+
+## After posting
+
 After the Reel is published or scheduled, the Action deletes the folder in a follow-up commit, so
 `git pull` afterwards. A failed folder stays and the run goes red. Fix it and push again, or re-run the
 workflow. A re-run never posts the same folder + files twice. The queue and links to the live Reels
