@@ -738,7 +738,7 @@ async function logAdvance() {
   logBtn.disabled = true;
   logBtn.textContent = 'Logging...';
 
-  const { data, error } = await supabaseClient.rpc('admin_add_cash_advance', {
+  const advanceArgs = {
     p_admin_username: currentSession.username,
     p_admin_password: currentSession.password,
     p_username: username,
@@ -746,7 +746,16 @@ async function logAdvance() {
     p_amount: amount,
     p_notes: notes || null,
     p_method: method
-  });
+  };
+  let { data, error } = await supabaseClient.rpc('admin_add_cash_advance', advanceArgs);
+  // Above the employee's Max CA (earned, not yet paid): refused; a super user can approve it anyway
+  // (sql/supabase_payroll_cash_advance_earned_limit.sql).
+  if (error && /Cash advance limit:/.test(error.message) && currentSession.isSuperUser
+      && confirm(`${error.message.replace(/ Log their days.*$/, '')}
+
+You are a super user. Approve this cash advance above the limit anyway?`)) {
+    ({ data, error } = await supabaseClient.rpc('admin_add_cash_advance_override', advanceArgs));
+  }
 
   logBtn.disabled = false;
   logBtn.textContent = 'Log Cash Advance';

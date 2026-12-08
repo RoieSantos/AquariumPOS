@@ -17,6 +17,7 @@ let payoutFlags = {}; // username -> { pay_via_xendit, has_account }
 let advancePayouts = [];
 let advancePayoutBusy = false;
 let advanceBalanceInfo = null;
+let caLimits = {}; // username -> { earned, days_logged, undeducted, max_advance } (supabase_payroll_cash_advance_earned_limit.sql)
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -114,7 +115,7 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
           const value = existing ? existing.hours_worked : '';
           const locked = !!existing;
           // data-saved-id: lets Save All delete a saved day whose cell was cleared after Reopen.
-          return `<td class="qty-cell-wrap num"><input type="number" class="bulk-hours bc-qty-cell" data-date="${toDateInputValue(d)}" min="0" max="24" step="0.5" value="${value}" style="width:64px;" ${locked ? `data-saved-id="${existing.timesheet_id}" disabled title="Saved - press Reopen on this row to change it"` : ''} /></td>`;
+          return `<td class="qty-cell-wrap num"><input type="number" class="bulk-hours bc-qty-cell" data-date="${toDateInputValue(d)}" data-orig="${value}" min="0" max="24" step="0.5" value="${value}" style="width:64px;" ${locked ? `data-saved-id="${existing.timesheet_id}" disabled title="Saved - press Reopen on this row to change it"` : ''} /></td>`;
         })
         .join('');
       const advance = advanceByUsername[e.username];
@@ -135,14 +136,14 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
         ? ` <button class="bc-link" type="button" data-reopen-row title="Unlock this employee's saved hours for this week so they can be changed, then press Save All">Reopen</button>`
         : '';
       return `
-        <tr data-username="${e.username}"${weeklyPay != null ? ` data-weekly-pay="${weeklyPay}"` : ''}>
+        <tr data-username="${e.username}"${weeklyPay != null ? ` data-weekly-pay="${weeklyPay}"` : ''} data-ca-saved="${advance && advance.status !== 'Applied' ? Number(advance.amount) || 0 : 0}">
           <td style="white-space:nowrap;">${e.display_name || e.username}${reopenBtn}</td>
           ${cells}
           <td class="row-total num" style="font-weight:600;">0.00</td>
           <td class="row-weekly-pay num">${weeklyPay != null
             ? weeklyPay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
             : '<span class="muted">-</span>'}</td>
-          <td class="qty-cell-wrap num"><input type="number" class="bulk-ca bc-qty-cell" min="0" step="0.01" value="${caValue}" style="width:90px;" placeholder="0.00" ${caLocked ? 'disabled' : ''} ${caApplied} /></td>
+          <td class="qty-cell-wrap num"><input type="number" class="bulk-ca bc-qty-cell" min="0" step="0.01" value="${caValue}" style="width:90px;" placeholder="0.00" ${caLocked ? 'disabled' : ''} ${caApplied} /><div class="ca-max" style="font-size:11px; white-space:nowrap;"></div></td>
           <td class="qty-cell-wrap">
             <select class="bulk-ca-method bc-cell-select" ${caLocked ? 'disabled' : ''} ${caApplied}>
               <option value="Cash" ${caMethod === 'Cash' ? 'selected' : ''}>Cash</option>
@@ -195,7 +196,60 @@ function updateCashAdvanceTotal() {
   document.getElementById('toPayTotalCell').textContent = fmt(toPayTotal);
   document.getElementById('budgetToCloseCell').textContent = fmt(toPayTotal);
   totalCell.textContent = fmt(cash + digital + xendit);
+  updateCashAdvanceLimits();
   document.getElementById('caTotalByMethodCell').textContent = `Cash ${fmt(cash)} / GCash ${fmt(digital)}${xendit ? ` / Xendit ${fmt(xendit)}` : ''}`;
+}
+
+// Max CA per row: what the employee has earned and not been paid yet (logged days) minus advances not yet
+// deducted - the server's figure (payroll_cash_advance_limit), plus this row's own saved advance (it's being
+// replaced) and the pay for hours typed / changed on screen but not saved yet. The server re-checks on Save All.
+function caDayPay(employee, dateStr, hours) {
+  const h = Number(hours) || 0;
+  if (h <= 0) return 0;
+  const stdHours = Number(cutoffSettings?.standard_hours_per_day) || 8;
+  const stdDays = Number(cutoffSettings?.standard_work_days_per_month) || 26;
+  const ot = Number(cutoffSettings?.overtime_multiplier) || 1.25;
+  let rate;
+  if (employee.pay_type === 'Hourly') rate = Number(employee.daily_rate) || 0;
+  else if (employee.pay_cycle === 'SemiMonthly') rate = (Number(employee.monthly_salary) || 0) / stdDays;
+  else {
+    const d = new Date(dateStr + 'T00:00:00');
+    rate = (Number(employee.monthly_salary) || 0) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  }
+  return Math.min(h, stdHours) / stdHours * rate + Math.max(h - stdHours, 0) * (rate / stdHours) * ot;
+}
+
+function caRowMax(row) {
+  const lim = caLimits[row.getAttribute('data-username')];
+  if (!lim) return null;
+  const employee = employeeOptions.find((e) => e.username === row.getAttribute('data-username')) || {};
+  let unsaved = 0;
+  row.querySelectorAll('.bulk-hours:not(:disabled)').forEach((input) => {
+    unsaved += caDayPay(employee, input.dataset.date, input.value) - caDayPay(employee, input.dataset.date, input.dataset.orig);
+  });
+  const max = (Number(lim.earned) || 0) - (Number(lim.undeducted) || 0) + (Number(row.dataset.caSaved) || 0) + unsaved;
+  return Math.max(Math.floor(max * 100) / 100, 0);
+}
+
+function updateCashAdvanceLimits() {
+  const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.querySelectorAll('#bulkEntryTableBody tr[data-username]').forEach((row) => {
+    const input = row.querySelector('.bulk-ca');
+    const hint = row.querySelector('.ca-max');
+    if (!input || !hint) return;
+    const max = caRowMax(row);
+    if (max == null || input.disabled) {
+      hint.textContent = '';
+      input.style.borderColor = '';
+      return;
+    }
+    const over = (Number(input.value) || 0) > max + 0.004;
+    hint.textContent = `Max ${fmt(max)}`;
+    hint.style.color = over ? 'var(--danger)' : '';
+    hint.className = over ? 'ca-max' : 'ca-max muted';
+    hint.title = 'Pay already earned (days logged, not yet paid) minus cash advances not yet deducted';
+    input.style.borderColor = over ? 'var(--danger)' : '';
+  });
 }
 
 function updateRowTotals() {
@@ -561,6 +615,13 @@ async function loadWeekGrid() {
       p_admin_password: currentSession.password,
       p_week_start: toDateInputValue(dates[0]),
       p_week_end: toDateInputValue(dates[6])
+    }),
+    supabaseClient.rpc('admin_list_cash_advance_limits', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password
+    }).then((res) => {
+      caLimits = {};
+      (res.data || []).forEach((l) => { caLimits[l.username] = l; }); // SQL not run yet: no Max shown
     })
   ]);
   advancePayouts = payoutResult?.error ? [] : (payoutResult?.data || []);
@@ -614,6 +675,7 @@ function reopenRow(row) {
     if (input.classList.contains('bulk-hours')) input.title = 'Reopened - change the hours, or clear the cell to remove this day, then press Save All';
   });
   row.style.background = '#fff8e1';
+  updateCashAdvanceLimits();
   const btn = row.querySelector('[data-reopen-row]');
   if (btn) btn.remove();
 }
@@ -690,15 +752,21 @@ async function saveBulkEntry() {
   // Cash Advance is a per-week amount, not per-day - a Thursday release date is assigned to any
   // brand-new advance; an existing Outstanding advance already dated inside this week is updated
   // (or removed, if its cell was cleared back to blank/0) instead of creating a duplicate.
+  // Above an employee's Max CA (earned, not yet paid): the server refuses it; a super user can approve it anyway.
   const dates = weekDates(weekStart);
-  const { data: caData, error: caError } = await supabaseClient.rpc('admin_upsert_cash_advances_bulk', {
+  const caArgs = {
     p_admin_username: currentSession.username,
     p_admin_password: currentSession.password,
     p_advance_date: toDateInputValue(dates[3]),
     p_week_start: toDateInputValue(dates[0]),
     p_week_end: toDateInputValue(dates[6]),
     p_entries: caEntries
-  });
+  };
+  let { data: caData, error: caError } = await supabaseClient.rpc('admin_upsert_cash_advances_bulk', caArgs);
+  if (caError && /Cash advance limit:/.test(caError.message) && currentSession.isSuperUser
+      && confirm(`${caError.message.replace(/ Log their days.*$/, '')}\n\nYou are a super user. Approve this cash advance above the limit anyway?`)) {
+    ({ data: caData, error: caError } = await supabaseClient.rpc('admin_upsert_cash_advances_bulk_override', caArgs));
+  }
 
   saveBtn.disabled = false;
   saveBtn.textContent = 'Save All';
@@ -707,6 +775,14 @@ async function saveBulkEntry() {
   if (caError || !caResult || !caResult.success) {
     errorEl.textContent = caError?.message || caResult?.message || 'Failed to save cash advances.';
     errorEl.classList.remove('hidden');
+    // The hours did save: refresh the Max CA from the server so they aren't counted twice.
+    document.querySelectorAll('#bulkEntryTableBody .bulk-hours:not(:disabled)').forEach((i) => { i.dataset.orig = i.value; });
+    const { data: limData } = await supabaseClient.rpc('admin_list_cash_advance_limits', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password
+    });
+    if (limData) { caLimits = {}; limData.forEach((l) => { caLimits[l.username] = l; }); }
+    updateCashAdvanceLimits();
     return;
   }
 
@@ -1201,7 +1277,7 @@ async function saveNewRun() {
   document.getElementById('newRunPeriodEnd').addEventListener('change', refreshProjectedFunding);
   document.getElementById('newRunPayDate').addEventListener('change', refreshProjectedFunding);
   document.getElementById('bulkEntryTableBody').addEventListener('input', (e) => {
-    if (e.target.classList.contains('bulk-hours')) updateRowTotals();
+    if (e.target.classList.contains('bulk-hours')) { updateRowTotals(); updateCashAdvanceLimits(); }
     if (e.target.classList.contains('bulk-ca')) updateCashAdvanceTotal();
   });
   document.getElementById('bulkEntryTableBody').addEventListener('click', (e) => {
