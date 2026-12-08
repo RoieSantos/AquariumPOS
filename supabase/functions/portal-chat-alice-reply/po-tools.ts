@@ -55,6 +55,19 @@ export const PO_TOOLS: Anthropic.Tool[] = [
     }
   },
   {
+    name: 'po_add_item_unit',
+    description: 'Purchase Orders (Super Users only): give an item a pack/box unit so it can be ordered in packs while stock is counted in pieces - e.g. unit_code PACK, qty_per_unit 20 = one pack holds 20 pcs. Sets the item\'s base unit to PCS if it has none, adds the unit and makes it the item\'s buy unit. Call when a receipt/list buys an item by the pack (e.g. "20pcs", "pack of 12", "box of 6") and po_item_options has no matching unit. Then use that unit_code + qty_per_unit on the PO line.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        item_code: { type: 'string' },
+        unit_code: { type: 'string', description: 'PACK, BOX, BAG, CTN, DOZ, SET... (PACK when unsure).' },
+        qty_per_unit: { type: 'number', description: 'How many pieces are in one unit (e.g. 20).' }
+      },
+      required: ['item_code', 'unit_code', 'qty_per_unit']
+    }
+  },
+  {
     name: CREATE_TOOL,
     description: 'Purchase Orders (staff only): CREATE a real, open (unposted) Purchase Order. ONLY call this after you have shown the full draft (vendor, deliver-to location, every line with qty, unit, cost and total) and the staff member has replied confirming it in a LATER message (e.g. "yes", "go", "create it"). Never call it in the same turn you first show the draft. Returns the PO number and a link.',
     input_schema: {
@@ -96,6 +109,7 @@ export const PO_SYSTEM_PROMPT = [
   '1. Vendor: find it with po_search_vendors. If it is not stated or several match, ask.',
   '2. Deliver-to location: use po_list_locations. If not stated, ask (do not guess).',
   '3. Match every line with po_search_items (pass vendor_code). Try a different keyword before giving up. If an item has variants or the request says case/box/pack, call po_item_options and pick the matching variant / unit - ask if it is ambiguous.',
+  'PACKS -> PIECES (important - stock must count pieces): when a line is bought by the pack/box/bag (the receipt name or line says e.g. "20pcs", "12pcs", "pack of 10", "box of 6", "per dozen"), NEVER put the packs on the PO as pieces. Call po_item_options; if the item has a matching unit (e.g. PACK with qty_per_uom 20) use it on the line (uom_code + qty_per_uom, quantity = number of packs, unit_cost = price per pack). If it has no such unit, call po_add_item_unit (e.g. PACK, 20) first - Super Users only; if that is refused, flag the line "needs a PACK unit in Item Setup" and do not create the PO until it is sorted. In the draft show the line as "2 PACK (40 pcs) x PHP 140.00 = PHP 280.00" so the piece count is visible.',
   '4. Cost: use last_cost from po_search_items unless the staff member or the photo gives a price - then use that price and say so. If last_cost is empty or 0, flag the line "no cost yet". last_cost is per base unit (pcs) - for a line ordered in a bigger unit, its cost is last_cost x qty_per_uom (e.g. BOX of 12 at 50/pc = 600/box), and unit_cost you pass is per that unit.',
   '5. Show the DRAFT as plain text (this chat does not render markdown tables): "Vendor: ...", "Deliver to: ...", then one numbered line per item like "1. AQ-043 Seachem Prime 250ml - 10 pcs x PHP 450.00 = PHP 4,500.00", then "Total: PHP ...". List separately: lines you could not match (with your best 2-3 candidates) and anything you read from a photo but are unsure of. End with "Reply yes to create the PO, or tell me what to change."',
   '6. Only after they confirm in a later message, call po_create_purchase_order with exactly the confirmed lines and user_confirmed true. Then reply with the PO number and the link from the tool result. If they change something, show the updated draft and wait for a new yes.',
@@ -119,6 +133,43 @@ function num(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// Gives an item a pack unit (e.g. PACK = 20 PCS) via the same Super-User RPCs as Item Setup > Units
+// of Measure: base PCS if the item has no base unit yet, the pack unit, and the pack as buy unit.
+// Shared with item-tools.ts (new items bought in packs). Returns a short result line.
+export async function ensurePackUnit(
+  supabase: SupabaseClient,
+  auth: { p_admin_username: string; p_admin_password: string },
+  itemCode: string,
+  unitCode: string,
+  qtyPerUnit: number
+): Promise<{ ok: boolean; message: string }> {
+  const unit = unitCode.trim().toUpperCase();
+  if (!unit) return { ok: false, message: 'unit_code is required.' };
+  if (!(qtyPerUnit > 1)) return { ok: false, message: 'qty_per_unit must be more than 1 (pieces in one pack).' };
+
+  const { data: item, error: itemErr } = await supabase
+    .from('Items')
+    .select('Code, BaseUnitOfMeasure')
+    .eq('Code', itemCode)
+    .maybeSingle();
+  if (itemErr) return { ok: false, message: itemErr.message };
+  if (!item) return { ok: false, message: `Item ${itemCode} not found.` };
+
+  let base = (item.BaseUnitOfMeasure as string | null) || '';
+  if (!base) {
+    const { error } = await supabase.rpc('admin_set_item_units_of_measure', { ...auth, p_item_code: itemCode, p_base_unit_of_measure: 'PCS', p_purch_unit_of_measure: null });
+    if (error) return { ok: false, message: error.message };
+    base = 'PCS';
+  }
+  if (unit === base) return { ok: false, message: `${unit} is already the item's base unit - pick another unit code (e.g. PACK).` };
+
+  const { error: upErr } = await supabase.rpc('admin_upsert_item_unit_of_measure', { ...auth, p_item_code: itemCode, p_unit_of_measure_code: unit, p_qty_per_unit_of_measure: qtyPerUnit, p_description: null });
+  if (upErr) return { ok: false, message: upErr.message };
+  const { error: purchErr } = await supabase.rpc('admin_set_item_units_of_measure', { ...auth, p_item_code: itemCode, p_base_unit_of_measure: base, p_purch_unit_of_measure: unit });
+  if (purchErr) return { ok: false, message: `unit added but not set as buy unit (${purchErr.message})` };
+  return { ok: true, message: `${itemCode}: 1 ${unit} = ${qtyPerUnit} ${base} (buy unit ${unit})` };
+}
+
 type PoLineInput = {
   item_code?: string;
   item_name?: string;
@@ -138,7 +189,7 @@ function linesKey(vendor: string, warehouse: string, lines: PoLineInput[]): stri
   return JSON.stringify([vendor, warehouse, norm]);
 }
 
-export function makePoToolExecutor(supabase: SupabaseClient, creds: Creds, psid: string) {
+export function makePoToolExecutor(supabase: SupabaseClient, creds: Creds, psid: string, isSuperUser = false) {
   const auth = { p_admin_username: creds.username, p_admin_password: creds.password };
 
   return async function execute(name: string, input: Record<string, unknown>): Promise<string> {
@@ -213,6 +264,14 @@ export function makePoToolExecutor(supabase: SupabaseClient, creds: Creds, psid:
         });
       }
 
+      case 'po_add_item_unit': {
+        if (!isSuperUser) return 'NOT ADDED - only Super Users can add units of measure. Ask a Super User to add the pack unit in Item Setup > Units of Measure.';
+        const itemCode = str(input.item_code);
+        if (!itemCode) return 'item_code is required.';
+        const res = await ensurePackUnit(supabase, auth, itemCode, str(input.unit_code), num(input.qty_per_unit) ?? 0);
+        return res.ok ? `ADDED - ${res.message}. Use uom_code ${str(input.unit_code).toUpperCase()} with qty_per_uom ${num(input.qty_per_unit)} on the PO line.` : `NOT ADDED - ${res.message}`;
+      }
+
       case CREATE_TOOL: {
         if (input.user_confirmed !== true) {
           return 'NOT CREATED - show the draft and wait for the staff member to confirm it first.';
@@ -275,7 +334,7 @@ export function makePoToolExecutor(supabase: SupabaseClient, creds: Creds, psid:
           const baseQty = qty * perUom;
           if (baseCost !== null) total += baseCost * baseQty;
           const name = str(l.item_name) || item.Name;
-          summary.push(`${i + 1}. ${code} ${name}${str(l.variant_name) ? ` (${str(l.variant_name)})` : ''} - ${qty} ${uom || 'pcs'}${baseCost !== null ? ` = PHP ${fmt(baseCost * baseQty)}` : ' (no cost)'}`);
+          summary.push(`${i + 1}. ${code} ${name}${str(l.variant_name) ? ` (${str(l.variant_name)})` : ''} - ${qty} ${uom || 'pcs'}${uom ? ` (${baseQty} pcs)` : ''}${baseCost !== null ? ` = PHP ${fmt(baseCost * baseQty)}` : ' (no cost)'}`);
           return {
             item_code: code,
             item_name: name,

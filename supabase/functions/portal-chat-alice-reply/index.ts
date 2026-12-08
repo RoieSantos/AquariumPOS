@@ -22,6 +22,7 @@ import { trackAiUsage } from '../_shared/ai-usage.ts';
 import { buildCurrentTimeLine, buildOnlinePaymentLine, buildSystemPrompt, runChatbotTurn } from '../_shared/chatbot-engine.ts';
 import { PO_SYSTEM_PROMPT, PO_TOOLS, makePoToolExecutor } from './po-tools.ts';
 import { QUOTE_SYSTEM_PROMPT, QUOTE_TOOLS, makeQuoteToolExecutor } from './quote-tools.ts';
+import { ITEM_TOOLS, itemSystemPrompt, makeItemToolExecutor } from './item-tools.ts';
 
 const DEFAULT_MODEL = 'claude-sonnet-5';
 const HISTORY_LIMIT = 20;
@@ -204,15 +205,28 @@ Deno.serve(async (req) => {
     p_password: adminPassword
   });
   const quoteEnabled = canUseQuote === true;
+
+  // Real "create new item" tools (item-tools.ts) - the same people who can use Item Setup's New Item
+  // (Super Users + Catalog Editors); cost / wholesale / vendor only for Super Users.
+  const [{ data: canUseItems }, { data: senderIsSuperUser }] = await Promise.all([
+    supabase.rpc('is_item_catalog_authorized', { p_username: adminUsername, p_password: adminPassword }),
+    supabase.rpc('is_admin_authorized', { p_username: adminUsername, p_password: adminPassword })
+  ]);
+  const itemsEnabled = canUseItems === true;
   const realToolsNote = [
     poEnabled ? 'the po_* Purchase Order tools (see PURCHASE ORDERS below)' : '',
-    quoteEnabled ? 'the quote_* tools that turn a sales quote into an order (see SALES QUOTE -> ORDER below)' : ''
+    quoteEnabled ? 'the quote_* tools that turn a sales quote into an order (see SALES QUOTE -> ORDER below)' : '',
+    itemsEnabled ? 'the item_* tools that create new catalog items (see NEW ITEMS below)' : ''
   ].filter(Boolean).join(' and ');
   const creds = { username: adminUsername, password: adminPassword };
-  const poExecutor = poEnabled ? makePoToolExecutor(supabase, creds, `portal-chat:${conversationId}`) : null;
+  const poExecutor = poEnabled ? makePoToolExecutor(supabase, creds, `portal-chat:${conversationId}`, senderIsSuperUser === true) : null;
   const quoteExecutor = quoteEnabled ? makeQuoteToolExecutor(supabase, creds) : null;
-  const extraTools = [...(poEnabled ? PO_TOOLS : []), ...(quoteEnabled ? QUOTE_TOOLS : [])];
+  const itemExecutor = itemsEnabled
+    ? makeItemToolExecutor(supabase, creds, conversationId, `portal-chat:${conversationId}`, senderIsSuperUser === true)
+    : null;
+  const extraTools = [...(poEnabled ? PO_TOOLS : []), ...(quoteEnabled ? QUOTE_TOOLS : []), ...(itemsEnabled ? ITEM_TOOLS : [])];
   const quoteToolNames = new Set(QUOTE_TOOLS.map((t) => t.name));
+  const itemToolNames = new Set(ITEM_TOOLS.map((t) => t.name));
 
   const [{ data: storeInfo }, { data: companyInfo }, { data: aiSettings }, { data: followUpSettings }] = await Promise.all([
     supabase.from('ChatbotStoreInfo').select('*').eq('Id', 1).maybeSingle(),
@@ -263,10 +277,11 @@ Deno.serve(async (req) => {
     { type: 'text' as const, text: await buildOnlinePaymentLine(supabase, true) },
     {
       type: 'text' as const,
-      text: `INTERNAL PORTAL TEAM CHAT: you are talking with RS Pet Stop's own staff inside their internal Portal Chat, not a customer.${isGroup ? ' Multiple staff members may be in this conversation - each user message is prefixed with "Name: " so you know who is asking.' : ''} Keep answers short and direct like a quick chat reply, not a full customer-facing script. This is for internal reference/testing only, so no order, escalation, or CRM save you take here is real - it is simulated (create_order / modify_order here are NOT real orders).${realToolsNote ? ` The exception: ${realToolsNote} - those are real.` : ''}${poEnabled ? '' : ' You cannot create Purchase Orders for this staff member - if asked, say only super users and staff with Purchase Order access can have Alice build a PO.'}${quoteEnabled ? '' : ' You cannot turn a sales quote into a real order for this staff member - if asked, say only super users and Conversations staff can.'}`
+      text: `INTERNAL PORTAL TEAM CHAT: you are talking with RS Pet Stop's own staff inside their internal Portal Chat, not a customer.${isGroup ? ' Multiple staff members may be in this conversation - each user message is prefixed with "Name: " so you know who is asking.' : ''} Keep answers short and direct like a quick chat reply, not a full customer-facing script. This is for internal reference/testing only, so no order, escalation, or CRM save you take here is real - it is simulated (create_order / modify_order here are NOT real orders).${realToolsNote ? ` The exception: ${realToolsNote} - those are real.` : ''}${poEnabled ? '' : ' You cannot create Purchase Orders for this staff member - if asked, say only super users and staff with Purchase Order access can have Alice build a PO.'}${quoteEnabled ? '' : ' You cannot turn a sales quote into a real order for this staff member - if asked, say only super users and Conversations staff can.'}${itemsEnabled ? '' : ' You cannot create new items for this staff member - if asked, say only super users and Catalog Editors can have Alice create items (or use Item Setup > New Item).'}`
     },
     ...(poEnabled ? [{ type: 'text' as const, text: PO_SYSTEM_PROMPT }] : []),
     ...(quoteEnabled ? [{ type: 'text' as const, text: QUOTE_SYSTEM_PROMPT }] : []),
+    ...(itemsEnabled ? [{ type: 'text' as const, text: itemSystemPrompt(senderIsSuperUser === true) }] : []),
     {
       type: 'text' as const,
       text: 'MAKER NAMES (internal Portal Chat only): here, get_order_status production rows include maker_name (and maker_username) for each part - you MAY tell staff who the tank maker / stand maker / dispatcher is on an order (e.g. "Tank: Juan - done ✅, Stand: Pedro - still building"). This overrides the "never name the staff member" rule for this chat only. If maker_name is empty the part is not assigned yet.'
@@ -304,7 +319,11 @@ Deno.serve(async (req) => {
         ? {
             extraTools,
             extraToolExecutor: (name: string, input: Record<string, unknown>) =>
-              quoteToolNames.has(name) ? quoteExecutor!(name, input) : poExecutor!(name, input),
+              quoteToolNames.has(name)
+                ? quoteExecutor!(name, input)
+                : itemToolNames.has(name)
+                  ? itemExecutor!(name, input)
+                  : poExecutor!(name, input),
             maxToolIterations: 15,
             maxTokens: 4096
           }

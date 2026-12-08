@@ -2429,5 +2429,14 @@ function wireFactbox() {
     loadItemCategoriesForEditing()
   ]);
   populateVendorFilterOptions();
+
+  // ?search=CODE (e.g. the link Alice sends after creating an item in Portal Chat) opens that item.
+  const linkedSearch = (new URLSearchParams(window.location.search).get('search') || '').trim();
+  if (linkedSearch) {
+    document.getElementById('itemSearchInput').value = linkedSearch;
+    currentSearch = linkedSearch;
+    selectedItemCode = linkedSearch;
+  }
   await loadItems();
+  if (linkedSearch) openFactbox(linkedSearch);
 })();
