@@ -2,6 +2,12 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-08
+
+- Online / Walk-in orders: a stock stand whose serial is already reserved for (or sold to) the order no longer needs a Stand Maker when the order has tank work (AO-00339 waited on a Stand Maker for a built DUALSTAND-75G). Custom stand / top cover lines still always need one. [supabase_online_order_reserved_stand_no_maker.sql](sql/supabase_online_order_reserved_stand_no_maker.sql) (`_online_order_production_roles`, run on live; AO-00339 now needs Tank only and may go To Ship); the sticker file's header now says to re-run this after it.
+
+- Added read-only [supabase_check_order_AO-00339_maker.sql](sql/supabase_check_order_AO-00339_maker.sql): shows AO-00339's lines, assigned makers and the live maker rule functions (why it still wants a Stand Maker), and [supabase_check_order_AO-00339_serials.sql](sql/supabase_check_order_AO-00339_serials.sql): serials reserved for it and the Production Orders that built them.
+
 ## 2026-12-06
 
 - Timesheets: each employee row now has a **Reopen** button (payroll officers + super users) that unlocks just that employee's saved hours/cash advance for the week; clearing a reopened day deletes it on Save All. "Unlock Editing" renamed "Reopen All Rows"; save prompt says Draft runs update automatically, Finalized don't.

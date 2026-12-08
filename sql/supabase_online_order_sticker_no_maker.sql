@@ -38,6 +38,8 @@
 -- Functions only - safe to re-run (re-run it if you ran the earlier version without step 3). If
 -- supabase_walkin_order_portal_status.sql or supabase_online_order_thick_glass_tank_maker.sql is ever
 -- re-run, run this one again afterwards. Check: supabase_check_order_AO-00047_maker.sql.
+-- NOTE: re-running THIS file puts back the old stand rule - run
+-- supabase_online_order_reserved_stand_no_maker.sql again right after it.
 
 -- ---------------------------------------------------------------------------
 -- 1. Sticker line
