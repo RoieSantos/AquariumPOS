@@ -1,0 +1,167 @@
+# Automatic Facebook Reel publishing - no laptop needed at publish time.
+#
+# Push a folder to marketing/reels/outbox/<name>/ containing:
+#   reel.mp4    the Reel (9:16, 3-90 s, under 50 MB - the video-ad-media bucket's limit)
+#   cover.jpg   optional cover image (set as the Reel's thumbnail)
+#   post.json   { "page": "GMA" | "RSPETSTOP" | "both",
+#                 "caption": "...",
+#                 "publish": "now"                       <- publish right away, OR
+#                 "scheduled_at_unix": 1765432100        <- schedule (10 min to 29 days ahead), OR
+#                 "scheduled_at": "2026-12-12T18:00:00+08:00"  (same, as a date/time) }
+# Only folders with a post.json are picked up, so add post.json LAST (or in the same commit).
+#
+# For each folder this calls the facebook-page-post Edge Function: queue_reel (ReelQueue row + signed
+# upload URLs), uploads the files into video-ad-media, then post_reel, which publishes or schedules
+# the Reel and records its Facebook URL. A published/scheduled folder is deleted in a follow-up
+# commit; a failed one stays (the run goes red) - fix it and push again, or re-run this workflow.
+# Re-running is safe: the same folder + same files maps to the same ReelQueue row, and each Page is
+# posted at most once.
+#
+# GitHub secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL         https://<project-ref>.supabase.co
+#   SUPABASE_ANON_KEY    the portal's publishable key (docs/js/config.js)
+#   REEL_PUBLISH_TOKEN   same value as the REEL_PUBLISH_TOKEN Edge Function secret in Supabase
+# See sql/supabase_reel_queue.sql and reel-queue.html.
+
+name: Publish Reel
+
+on:
+  push:
+    paths:
+      - 'marketing/reels/outbox/**/post.json'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-reel-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish Reels in the outbox
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          REEL_PUBLISH_TOKEN: ${{ secrets.REEL_PUBLISH_TOKEN }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          for v in SUPABASE_URL SUPABASE_ANON_KEY REEL_PUBLISH_TOKEN; do
+            if [ -z "${!v}" ]; then echo "::error::Missing the $v GitHub Actions secret."; exit 1; fi
+          done
+          FN="${SUPABASE_URL%/}/functions/v1/facebook-page-post"
+          OUTBOX="marketing/reels/outbox"
+          : > done-folders.txt
+          failures=0
+
+          # POST JSON (stdin) to the Edge Function; prints the body, returns non-zero unless HTTP 200.
+          call_fn() {
+            local out code
+            out=$(curl -sS --max-time "${1:-120}" -X POST "$FN" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY" -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "x-reel-service-token: $REEL_PUBLISH_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @- -w $'\n%{http_code}') || { echo "{\"error\":\"curl failed\"}"; return 1; }
+            code="${out##*$'\n'}"
+            printf '%s\n' "${out%$'\n'*}"
+            [ "$code" = "200" ]
+          }
+
+          fail() { echo "::error title=Reel $1::$2"; echo "| \`$1\` | failed | $2 |" >> "$GITHUB_STEP_SUMMARY"; failures=$((failures + 1)); }
+
+          echo "| Folder | Status | Facebook |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          for dir in "$OUTBOX"/*/; do
+            dir="${dir%/}"
+            folder="$(basename "$dir")"
+            [ -f "$dir/post.json" ] || { echo "Skipping $folder (no post.json yet)."; continue; }
+            echo "::group::$folder"
+
+            if [ ! -f "$dir/reel.mp4" ]; then fail "$folder" "reel.mp4 is missing."; echo "::endgroup::"; continue; fi
+            if ! jq -e . "$dir/post.json" > /dev/null 2>&1; then fail "$folder" "post.json is not valid JSON."; echo "::endgroup::"; continue; fi
+            size=$(stat -c%s "$dir/reel.mp4")
+            if [ "$size" -gt 52428800 ]; then fail "$folder" "reel.mp4 is $((size / 1048576)) MB - the limit is 50 MB."; echo "::endgroup::"; continue; fi
+
+            # "scheduled_at" (a date/time) is turned into scheduled_at_unix here.
+            sched=$(jq -r '.scheduled_at_unix // empty' "$dir/post.json")
+            iso=$(jq -r '.scheduled_at // empty' "$dir/post.json")
+            if [ -z "$sched" ] && [ -n "$iso" ]; then
+              sched=$(date -d "$iso" +%s 2>/dev/null) || { fail "$folder" "scheduled_at '$iso' is not a valid date/time."; echo "::endgroup::"; continue; }
+            fi
+            has_cover=false; [ -f "$dir/cover.jpg" ] && has_cover=true
+            files=("$dir/reel.mp4" "$dir/post.json"); $has_cover && files+=("$dir/cover.jpg")
+            hash=$(cat "${files[@]}" | sha256sum | cut -c1-64)
+
+            queue=$(jq -n --arg folder "$folder" --arg hash "$hash" --arg commit "$COMMIT_SHA" \
+                         --argjson has_cover "$has_cover" --arg sched "$sched" --slurpfile post "$dir/post.json" '
+              $post[0] as $p
+              | { action: "queue_reel", folder: $folder, content_hash: $hash, commit: $commit,
+                  page: $p.page, caption: $p.caption, has_cover: $has_cover }
+              + (if $sched != "" then { scheduled_at_unix: ($sched | tonumber) } else { publish: $p.publish } end)')
+            if ! qres=$(printf '%s' "$queue" | call_fn 60); then
+              fail "$folder" "queue_reel: $(jq -r '.error // .' <<< "$qres" 2>/dev/null || echo "$qres")"; echo "::endgroup::"; continue
+            fi
+            queue_id=$(jq -r '.queue_id' <<< "$qres")
+            echo "ReelQueue #$queue_id ($(jq -r '.status' <<< "$qres"))"
+
+            if [ "$(jq -r '.already // false' <<< "$qres")" = "true" ]; then
+              url=$(jq -r '.facebook_url // ""' <<< "$qres")
+              echo "Already $(jq -r '.status' <<< "$qres") - nothing to post."
+              echo "| \`$folder\` | already $(jq -r '.status' <<< "$qres") | $url |" >> "$GITHUB_STEP_SUMMARY"
+              echo "$dir" >> done-folders.txt
+              echo "::endgroup::"; continue
+            fi
+
+            upload() {  # $1 file, $2 content type, $3 signed upload URL
+              local code
+              code=$(curl -sS --max-time 600 -X PUT -H "Content-Type: $2" -H "x-upsert: true" \
+                --data-binary @"$1" -o upload-response.txt -w '%{http_code}' "$3") || code=000
+              [ "$code" = "200" ] || { echo "Upload of $1 failed (HTTP $code): $(cat upload-response.txt 2>/dev/null)"; return 1; }
+            }
+            if ! upload "$dir/reel.mp4" video/mp4 "$(jq -r '.upload_urls.video' <<< "$qres")"; then
+              fail "$folder" "Could not upload reel.mp4 to Supabase."; echo "::endgroup::"; continue
+            fi
+            if $has_cover && ! upload "$dir/cover.jpg" image/jpeg "$(jq -r '.upload_urls.cover' <<< "$qres")"; then
+              fail "$folder" "Could not upload cover.jpg to Supabase."; echo "::endgroup::"; continue
+            fi
+
+            pres=$(jq -n --argjson id "$queue_id" '{ action: "post_reel", queue_id: $id }' | call_fn 400)
+            ok=$?
+            echo "$pres" | jq . 2>/dev/null || echo "$pres"
+            if [ $ok -ne 0 ]; then
+              fail "$folder" "$(jq -r '.error // "post_reel failed"' <<< "$pres" 2>/dev/null || echo "$pres")"; echo "::endgroup::"; continue
+            fi
+            status=$(jq -r '.status' <<< "$pres")
+            urls=$(jq -r '[.results[] | select(.url) | "\(.page): \(.url)"] | join("<br>")' <<< "$pres")
+            cover_note=$(jq -r '[.results[] | select(.cover_set == false) | "cover not set on \(.page): \(.cover_error)"] | join("; ")' <<< "$pres")
+            [ -n "$cover_note" ] && echo "::warning title=Reel $folder::$cover_note"
+            echo "| \`$folder\` | $status | $urls |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$dir" >> done-folders.txt
+            echo "::endgroup::"
+          done
+
+          # Remove the folders that went out, in one follow-up commit (GITHUB_TOKEN pushes don't
+          # start another workflow run).
+          if [ -s done-folders.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            while IFS= read -r d; do git rm -r -q --ignore-unmatch -- "$d"; done < done-folders.txt
+            if ! git diff --cached --quiet; then
+              git commit -q -m "chore: remove published reel folder(s) from the outbox" \
+                -m "$(sed 's#^#- #' done-folders.txt)"
+              for attempt in 1 2 3; do
+                git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
+                echo "Push attempt $attempt failed, retrying..."; sleep 5
+              done
+            fi
+          fi
+
+          [ "$failures" -eq 0 ] || { echo "$failures reel(s) failed - see the errors above."; exit 1; }

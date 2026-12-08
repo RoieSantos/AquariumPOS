@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reel Queue - RS Pet Stop Portal</title>
+  <link rel="stylesheet" href="css/styles.css?v=navgroups1" />
+  <script src="js/theme.js?v=auto1"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4f91" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Pet Stop" />
+</head>
+<body>
+  <div id="topnav"></div>
+
+  <div class="page">
+    <h1>Reel Queue</h1>
+    <p class="muted">
+      Facebook Reels published automatically from the GitHub outbox
+      (<code>marketing/reels/outbox/&lt;name&gt;/</code> with <code>reel.mp4</code>, an optional
+      <code>cover.jpg</code> and <code>post.json</code>). Each Reel is posted to each Page at most once.
+      Use Check to ask Facebook for the latest status - processing can still fail after a Reel is sent.
+      Only visible to super users.
+    </p>
+
+    <div id="notAuthorizedBox" class="hidden">
+      <p class="error-text">You do not have access to this page. Ask a super user to grant you access.</p>
+    </div>
+
+    <div id="unlockBox" class="hidden">
+      <p class="error-text" id="unlockError"></p>
+      <button class="btn btn-primary" id="unlockBtn" type="button">Log Out and Log Back In</button>
+    </div>
+
+    <div id="setupContent" class="hidden">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All</option>
+            <option value="queued">Queued</option>
+            <option value="publishing">Publishing</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="published">Published</option>
+            <option value="failed">Failed</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" type="button" id="refreshBtn">Refresh</button>
+          <span class="muted" id="countNote"></span>
+        </div>
+      </div>
+      <div id="loadError" class="error-text hidden"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Added</th>
+              <th>Folder</th>
+              <th>Page</th>
+              <th>Caption</th>
+              <th>Goes out</th>
+              <th>Status</th>
+              <th>Facebook</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="queueTableBody"><tr><td colspan="9" class="muted">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js?v=livestock4"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
+  <script src="js/reelQueue.js?v=1"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

@@ -653,6 +653,7 @@ function renderTopNavLinks(activeLabel) {
     marketing.push({ section: 'Facebook', href: 'quick-post.html', label: 'Quick Post' });
     marketing.push({ section: 'Facebook', href: 'new-arrivals.html', label: 'New Arrivals' });
     marketing.push({ section: 'Facebook', href: 'video-ad-builder.html', label: 'Video Ad Builder' });
+    marketing.push({ section: 'Facebook', href: 'reel-queue.html', label: 'Reel Queue' });
     marketing.push({ section: 'Facebook', href: 'facebook-post-test.html', label: 'Facebook Post Test' });
     marketing.push({ section: 'AI Bot', href: 'ai-bot-setup.html', label: 'AI Bot Setup' });
     marketing.push({ section: 'AI Bot', href: 'ai-bot-sandbox.html', label: 'AI Bot Sandbox' });
@@ -862,6 +863,7 @@ const TELL_ME_KEYWORDS = {
   'quick-post.html': 'facebook fb photo social',
   'new-arrivals.html': 'new arrivals fish plants announcement facebook auto post transfer received',
   'video-ad-builder.html': 'video ad reels marketing facebook instagram mp4 promo',
+  'reel-queue.html': 'reel reels queue facebook publish schedule github outbox video',
   'pricing-setup.html': 'prices rates',
   'size-pricing.html': 'fish size inch bigger price tier scale',
   'price-increase.html': 'price change raise markup wholesale percent',

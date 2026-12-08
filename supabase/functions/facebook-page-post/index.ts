@@ -34,8 +34,26 @@
 //       (supabase_advance_order_ship_post.sql): its branch is AdvanceOrders."Warehouse", and a
 //       Production Manager (who marks advance orders Shipped) may post it too.
 //
-// Facebook is only ever called by 'post', 'post_stop' and 'post_ship', once per request, with no
-// automatic retry - and nothing calls this function on a timer; every call is a staff tap.
+//   Automatic Reels (sql/supabase_reel_queue.sql, .github/workflows/publish-reel.yml, reel-queue.html):
+//   { action: 'queue_reel', folder, content_hash?, commit?, page, caption, publish: 'now' | scheduled_at_unix, has_cover? }
+//       Adds a ReelQueue row (the same folder + content_hash returns the existing row, so a re-run
+//       never queues twice) and returns signed upload URLs into video-ad-media for reel.mp4 / cover.jpg.
+//   { action: 'post_reel', queue_id }   or   { action: 'post_reel', video_path, cover_path?, caption, page, publish | scheduled_at_unix }
+//       Publishes the MP4 (already in video-ad-media) to the Page(s) with the Page Reels API: start ->
+//       rupload with file_url = a signed URL (falls back to sending the bytes if Facebook can't fetch
+//       it) -> cover as the preferred thumbnail (POST /{video-id}/thumbnails; a failure there doesn't
+//       stop the post) -> finish with video_state PUBLISHED or SCHEDULED. Each Page is claimed ONCE
+//       (service_reel_claim_page) before Facebook is called; the video id is saved right after start
+//       so a retry first checks whether that video already went out.
+//   { action: 'reel_status', queue_id }
+//       Asks Facebook for each Page's video status (processing can still fail after finish) and
+//       updates the queue.
+//   page: 'GMA' | 'RSPETSTOP' | 'both'. Super Users, or the GitHub Action with the
+//   x-reel-service-token header = the REEL_PUBLISH_TOKEN secret (Reel actions only).
+//
+// Facebook is only ever called by 'post', 'post_stop', 'post_ship', 'post_reel' and 'reel_status',
+// once per request, with no automatic retry - and nothing calls this function on a timer; every call
+// is a staff tap, or the Reel GitHub Action reacting to a push.
 //
 // Uses its own secrets, NOT the Messenger bot's FACEBOOK_PAGE_ACCESS_TOKEN, so a posting token
 // problem can never break Alice:
@@ -424,6 +442,365 @@ async function postPhotoToFacebook(
   };
 }
 
+// ---------------------------------------------------------------------------
+// Reels (queue_reel / post_reel / reel_status)
+// ---------------------------------------------------------------------------
+const REEL_BUCKET = 'video-ad-media';
+const REEL_ACTIONS = ['queue_reel', 'post_reel', 'reel_status'];
+// The Reels API allows scheduling from 10 minutes up to 29 days ahead (1 day less than photos).
+const MAX_REEL_SCHEDULE_SECONDS = 29 * 24 * 60 * 60;
+// How long to wait for Facebook to finish fetching the video before the finish call.
+const REEL_UPLOAD_WAIT_MS = 60_000;
+type ReelPage = 'gma' | 'rspetstop';
+// The RS Pet Stop Page's secrets are the existing FACEBOOK_RSPETSTOP_* pair ('amaya' above).
+const REEL_SECRET_PAGE: Record<ReelPage, PostPage> = { gma: 'gma', rspetstop: 'amaya' };
+const REEL_PAGE_LABEL: Record<ReelPage, string> = { gma: 'GMA', rspetstop: 'RS Pet Stop' };
+
+// 'GMA' / 'RSPETSTOP' / 'both' (any case) -> the queue's page value. null = not valid.
+function reelPageValue(value: unknown): 'gma' | 'rspetstop' | 'both' | null {
+  const v = String(value ?? '').trim().toLowerCase().replace(/[\s_-]/g, '');
+  if (v === 'gma') return 'gma';
+  if (v === 'rspetstop' || v === 'amaya') return 'rspetstop';
+  if (v === 'both') return 'both';
+  return null;
+}
+
+// publish: 'now' -> null; scheduled_at_unix -> that time. Throws with a readable message.
+function reelScheduleFromBody(body: Record<string, unknown>): number | null {
+  const raw = body.scheduled_at_unix;
+  if (raw == null || raw === '') {
+    if (String(body.publish ?? '').toLowerCase() !== 'now') throw new Error('Give either publish: "now" or scheduled_at_unix.');
+    return null;
+  }
+  const at = Number(raw);
+  checkReelSchedule(at);
+  return at;
+}
+
+function checkReelSchedule(at: number) {
+  const ahead = at - Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(at) || ahead < MIN_SCHEDULE_SECONDS || ahead > MAX_REEL_SCHEDULE_SECONDS) {
+    throw new Error('Reel schedule time must be between 10 minutes and 29 days from now.');
+  }
+}
+
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function cleanBucketPath(value: unknown): string {
+  const path = String(value ?? '').trim().replace(/^\/+/, '');
+  if (!path || path.includes('..') || path.length > 400) throw new Error('Invalid storage path.');
+  return path;
+}
+
+function pageCredentials(page: PostPage): { token: string; pageId: string; graph: string; graphVersion: string } {
+  const secrets = PAGE_SECRETS[page];
+  const token = Deno.env.get(secrets.token);
+  const pageId = Deno.env.get(secrets.id);
+  if (!token || !pageId) throw new Error(`Missing the ${secrets.token} and/or ${secrets.id} secret (Supabase > Edge Functions > Secrets).`);
+  const graphVersion = Deno.env.get('FACEBOOK_GRAPH_API_VERSION') || DEFAULT_GRAPH_VERSION;
+  return { token, pageId, graphVersion, graph: `https://graph.facebook.com/${graphVersion}` };
+}
+
+async function readGraph(res: Response, step: string): Promise<Record<string, any>> {
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json?.error || json?.debug_info?.type === 'Error') {
+    const msg = json?.error?.message || json?.debug_info?.message || `HTTP ${res.status}`;
+    throw new Error(`Facebook (${step}): ${msg}`);
+  }
+  return json;
+}
+
+async function fetchReelStatus(videoId: string, token: string, graph: string): Promise<Record<string, any> | null> {
+  const res = await fetch(`${graph}/${videoId}?fields=status&access_token=${encodeURIComponent(token)}`);
+  const json = await readGraph(res, 'status');
+  return json?.status ?? null;
+}
+
+// A readable error if Facebook says the video failed at any phase, else null.
+function reelStatusError(status: Record<string, any> | null): string | null {
+  if (!status) return null;
+  const phaseError = (phase: string) => {
+    const p = status[`${phase}_phase`];
+    if (p?.status !== 'error') return null;
+    const e = p.error ?? p.errors;
+    return `${phase}: ${(Array.isArray(e) ? e.map((x: any) => x?.message).join('; ') : e?.message) || 'error'}`;
+  };
+  const found = phaseError('uploading') || phaseError('processing') || phaseError('publishing');
+  if (found) return found;
+  if (['error', 'upload_failed', 'expired'].includes(status.video_status)) return `video status: ${status.video_status}`;
+  return null;
+}
+
+const reelUrl = (videoId: string) => `https://www.facebook.com/reel/${videoId}`;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// One Reel to one Page. Throws on failure. existingVideoId: a video created by an earlier try that
+// was interrupted - if Facebook already has it published or scheduled, nothing is posted again.
+async function publishReelToPage(
+  supabase: SupabaseClient, queueId: number, page: ReelPage, videoPath: string, coverPath: string | null,
+  caption: string, scheduledAt: number | null, existingVideoId: string | null
+): Promise<{ videoId: string; url: string; scheduled: boolean; coverSet: boolean | null; coverError?: string; recovered?: boolean }> {
+  const { token, pageId, graph, graphVersion } = pageCredentials(REEL_SECRET_PAGE[page]);
+
+  if (existingVideoId) {
+    const earlier = await fetchReelStatus(existingVideoId, token, graph).catch(() => null);
+    const publishStatus = earlier?.publishing_phase?.publish_status;
+    if (publishStatus === 'published' || publishStatus === 'scheduled') {
+      return { videoId: existingVideoId, url: reelUrl(existingVideoId), scheduled: publishStatus === 'scheduled', coverSet: null, recovered: true };
+    }
+  }
+
+  // 1. Start - Facebook creates the video and returns its id.
+  const start = await readGraph(await fetch(`${graph}/${pageId}/video_reels`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ upload_phase: 'start', access_token: token })
+  }), 'start');
+  const videoId = String(start.video_id ?? '');
+  if (!videoId) throw new Error('Facebook (start): no video_id returned.');
+  await supabase.rpc('service_reel_set_video_id', { p_queue_id: queueId, p_page: page, p_video_id: videoId });
+
+  // 2. Upload - Facebook fetches the file from a signed URL. If it can't (e.g. the host refuses its
+  //    crawler), send the bytes ourselves.
+  const uploadUrl = `https://rupload.facebook.com/video-upload/${graphVersion}/${videoId}`;
+  const { data: signed, error: signError } = await supabase.storage.from(REEL_BUCKET).createSignedUrl(videoPath, 60 * 60);
+  if (signError || !signed?.signedUrl) throw new Error(`Video not found in ${REEL_BUCKET}/${videoPath}: ${signError?.message ?? 'no URL'}`);
+  try {
+    await readGraph(await fetch(uploadUrl, {
+      method: 'POST',
+      headers: { Authorization: `OAuth ${token}`, file_url: signed.signedUrl }
+    }), 'upload');
+  } catch (hostedErr) {
+    console.error(`Reel file_url upload failed, sending bytes instead: ${errorText(hostedErr)}`);
+    const { data: blob, error: downloadError } = await supabase.storage.from(REEL_BUCKET).download(videoPath);
+    if (downloadError || !blob) throw new Error(`Could not load the video: ${downloadError?.message ?? 'not found'}`);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    await readGraph(await fetch(uploadUrl, {
+      method: 'POST',
+      headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(bytes.length) },
+      body: bytes
+    }), 'upload');
+  }
+
+  // 3. Wait (briefly) until Facebook has the whole file.
+  const waitUntil = Date.now() + REEL_UPLOAD_WAIT_MS;
+  while (Date.now() < waitUntil) {
+    const status = await fetchReelStatus(videoId, token, graph).catch(() => null);
+    const failed = reelStatusError(status);
+    if (failed) throw new Error(`Facebook ${failed}`);
+    if (/^complete/.test(String(status?.uploading_phase?.status ?? ''))) break;
+    await sleep(3000);
+  }
+
+  // 4. Cover - optional. A cover failure is recorded but never stops the Reel.
+  let coverSet: boolean | null = null;
+  let coverError: string | undefined;
+  if (coverPath) {
+    try {
+      const { data: cover, error: coverDownloadError } = await supabase.storage.from(REEL_BUCKET).download(coverPath);
+      if (coverDownloadError || !cover) throw new Error(`cover not found: ${coverDownloadError?.message ?? coverPath}`);
+      const form = new FormData();
+      form.append('source', new Blob([await cover.arrayBuffer()], { type: cover.type || 'image/jpeg' }), 'cover.jpg');
+      form.append('is_preferred', 'true');
+      form.append('access_token', token);
+      await readGraph(await fetch(`${graph}/${videoId}/thumbnails`, { method: 'POST', body: form }), 'cover');
+      coverSet = true;
+    } catch (err) {
+      coverSet = false;
+      coverError = errorText(err);
+      console.error(`Reel cover not set: ${coverError}`);
+    }
+  }
+
+  // 5. Finish - publish now or schedule.
+  const finish = new URLSearchParams({
+    access_token: token,
+    video_id: videoId,
+    upload_phase: 'finish',
+    video_state: scheduledAt != null ? 'SCHEDULED' : 'PUBLISHED',
+    description: caption
+  });
+  if (scheduledAt != null) finish.set('scheduled_publish_time', String(scheduledAt));
+  const done = await readGraph(await fetch(`${graph}/${pageId}/video_reels`, { method: 'POST', body: finish }), 'finish');
+  if (done.success === false) throw new Error('Facebook (finish): success = false.');
+
+  return { videoId, url: reelUrl(videoId), scheduled: scheduledAt != null, coverSet, coverError };
+}
+
+async function handleReelAction(supabase: SupabaseClient, action: string, body: Record<string, unknown>, actor: string): Promise<Response> {
+  if (action === 'queue_reel') {
+    const folder = String(body.folder ?? '').trim();
+    if (!/^[A-Za-z0-9._-]{1,100}$/.test(folder)) return jsonResponse({ error: 'folder must be 1-100 letters, numbers, dots, dashes or underscores.' }, 400);
+    const page = reelPageValue(body.page);
+    if (!page) return jsonResponse({ error: 'page must be GMA, RSPETSTOP or both.' }, 400);
+    const caption = String(body.caption ?? '').trim();
+    if (!caption) return jsonResponse({ error: 'caption is empty.' }, 400);
+    let scheduledAt: number | null;
+    try {
+      scheduledAt = reelScheduleFromBody(body);
+    } catch (err) {
+      return jsonResponse({ error: errorText(err) }, 400);
+    }
+    const contentHash = String(body.content_hash ?? '').trim().toLowerCase();
+    if (contentHash && !/^[a-f0-9]{16,64}$/.test(contentHash)) return jsonResponse({ error: 'content_hash must be hex.' }, 400);
+    const month = new Date().toISOString().slice(0, 7);
+    const dir = `reels/${month}/${folder}-${contentHash ? contentHash.slice(0, 10) : Date.now()}`;
+
+    const { data: rows, error } = await supabase.rpc('service_reel_queue_add', {
+      p_folder: folder,
+      p_content_hash: contentHash || null,
+      p_commit: String(body.commit ?? '').slice(0, 64) || null,
+      p_page: page,
+      p_caption: caption,
+      p_video_path: `${dir}/reel.mp4`,
+      p_cover_path: body.has_cover ? `${dir}/cover.jpg` : null,
+      p_scheduled_at: scheduledAt != null ? new Date(scheduledAt * 1000).toISOString() : null,
+      p_created_by: actor
+    });
+    if (error) return jsonResponse({ error: `Could not queue the reel: ${error.message}` }, 500);
+    const added = (rows as Array<{ queue_id: number; status: string; is_new: boolean }> | null)?.[0];
+    if (!added) return jsonResponse({ error: 'Could not queue the reel.' }, 500);
+
+    const { data: row } = await supabase.from('ReelQueue').select('*').eq('QueueId', added.queue_id).maybeSingle();
+    if (!row) return jsonResponse({ error: 'Queued row not found.' }, 500);
+    if (['published', 'scheduled'].includes(row.Status)) {
+      return jsonResponse({ ok: true, queue_id: row.QueueId, status: row.Status, already: true, facebook_url: row.FacebookUrl });
+    }
+    // Signed upload URLs (upsert, so a re-run can upload again). PUT the file to each.
+    const uploads: Record<string, string> = {};
+    for (const [name, path] of [['video', row.VideoPath], ['cover', row.CoverPath]] as const) {
+      if (!path) continue;
+      const { data: up, error: upError } = await supabase.storage.from(REEL_BUCKET).createSignedUploadUrl(path, { upsert: true });
+      if (upError || !up?.signedUrl) return jsonResponse({ error: `Could not create the ${name} upload URL: ${upError?.message ?? 'unknown'}` }, 500);
+      uploads[name] = up.signedUrl;
+    }
+    return jsonResponse({
+      ok: true, queue_id: row.QueueId, status: row.Status, is_new: added.is_new,
+      video_path: row.VideoPath, cover_path: row.CoverPath, upload_urls: uploads
+    });
+  }
+
+  if (action === 'post_reel') {
+    let queueId = Number(body.queue_id ?? 0);
+    if (!queueId) {
+      // Direct call (no queue_reel first): the MP4 is already in the bucket. Still goes through the
+      // queue, so the once-only claim and reel-queue.html cover it.
+      const page = reelPageValue(body.page);
+      const caption = String(body.caption ?? '').trim();
+      let videoPath: string;
+      let coverPath: string | null = null;
+      let scheduledAt: number | null;
+      try {
+        videoPath = cleanBucketPath(body.video_path);
+        if (body.cover_path) coverPath = cleanBucketPath(body.cover_path);
+        scheduledAt = reelScheduleFromBody(body);
+      } catch (err) {
+        return jsonResponse({ error: errorText(err) }, 400);
+      }
+      if (!page) return jsonResponse({ error: 'page must be GMA, RSPETSTOP or both.' }, 400);
+      if (!caption) return jsonResponse({ error: 'caption is empty.' }, 400);
+      if (!/\.mp4$/i.test(videoPath)) return jsonResponse({ error: 'video_path must be an .mp4 file.' }, 400);
+      const { data: rows, error } = await supabase.rpc('service_reel_queue_add', {
+        p_folder: String(body.folder ?? 'portal').slice(0, 100), p_content_hash: null, p_commit: null, p_page: page,
+        p_caption: caption, p_video_path: videoPath, p_cover_path: coverPath,
+        p_scheduled_at: scheduledAt != null ? new Date(scheduledAt * 1000).toISOString() : null, p_created_by: actor
+      });
+      if (error) return jsonResponse({ error: `Could not queue the reel: ${error.message}` }, 500);
+      queueId = Number((rows as Array<{ queue_id: number }> | null)?.[0]?.queue_id ?? 0);
+      if (!queueId) return jsonResponse({ error: 'Could not queue the reel.' }, 500);
+    }
+
+    const { data: row } = await supabase.from('ReelQueue').select('*').eq('QueueId', queueId).maybeSingle();
+    if (!row) return jsonResponse({ error: `Reel ${queueId} not found.` }, 404);
+    const scheduledAt = row.ScheduledAtUtc ? Math.floor(new Date(row.ScheduledAtUtc).getTime() / 1000) : null;
+
+    const { data: pageRows } = await supabase.from('ReelQueuePages').select('"Page"').eq('QueueId', queueId).order('Page');
+    const results: Array<{ page: ReelPage; status: string; url?: string | null; video_id?: string; cover_set?: boolean | null; cover_error?: string; error?: string }> = [];
+    let finalStatus: string = row.Status;
+    for (const { Page: page } of (pageRows ?? []) as Array<{ Page: ReelPage }>) {
+      const { data: claimRows, error: claimError } = await supabase.rpc('service_reel_claim_page', { p_queue_id: queueId, p_page: page });
+      if (claimError) {
+        results.push({ page, status: 'failed', error: `Could not start the post: ${claimError.message}` });
+        continue;
+      }
+      const claim = (claimRows as Array<{ status: string; facebook_url: string | null; video_id: string | null }> | null)?.[0];
+      if (!claim || claim.status !== 'claimed') {
+        results.push({ page, status: claim?.status ?? 'not_found', url: claim?.facebook_url ?? null });
+        continue;
+      }
+      try {
+        // Checked here, not only at queue time: a delayed run must not schedule into the past.
+        if (scheduledAt != null) checkReelSchedule(scheduledAt);
+        const posted = await publishReelToPage(supabase, queueId, page, row.VideoPath, row.CoverPath, row.Caption, scheduledAt, claim.video_id);
+        const { data: status } = await supabase.rpc('service_reel_finish_page', {
+          p_queue_id: queueId, p_page: page, p_video_id: posted.videoId, p_url: posted.url,
+          p_scheduled: posted.scheduled, p_cover_set: posted.coverSet, p_error: null
+        });
+        finalStatus = String(status ?? finalStatus);
+        results.push({ page, status: posted.scheduled ? 'scheduled' : 'published', url: posted.url, video_id: posted.videoId, cover_set: posted.coverSet, cover_error: posted.coverError });
+      } catch (err) {
+        const { data: status } = await supabase.rpc('service_reel_finish_page', {
+          p_queue_id: queueId, p_page: page, p_video_id: null, p_url: null, p_scheduled: null, p_cover_set: null, p_error: errorText(err)
+        });
+        finalStatus = String(status ?? 'failed');
+        results.push({ page, status: 'failed', error: errorText(err) });
+      }
+    }
+
+    const failed = results.filter((r) => r.status === 'failed');
+    const busy = results.filter((r) => r.status === 'in_progress');
+    const firstUrl = results.find((r) => r.url)?.url ?? null;
+    const body200 = { queue_id: queueId, status: finalStatus, facebook_url: firstUrl, results };
+    if (failed.length || busy.length) {
+      return jsonResponse({
+        ok: false, ...body200,
+        error: [
+          ...failed.map((r) => `${REEL_PAGE_LABEL[r.page]} Page: ${r.error}`),
+          ...busy.map((r) => `${REEL_PAGE_LABEL[r.page]} Page is being posted right now.`)
+        ].join(' ')
+      }, failed.length ? 502 : 409);
+    }
+    return jsonResponse({ ok: true, ...body200 });
+  }
+
+  // action === 'reel_status'
+  const queueId = Number(body.queue_id ?? 0);
+  if (!queueId) return jsonResponse({ error: 'Missing queue_id.' }, 400);
+  const { data: pageRows } = await supabase.from('ReelQueuePages').select('*').eq('QueueId', queueId).order('Page');
+  if (!pageRows?.length) return jsonResponse({ error: `Reel ${queueId} not found.` }, 404);
+  const results: Array<{ page: ReelPage; video_status?: string; publish_status?: string; error?: string | null }> = [];
+  let status = '';
+  for (const p of pageRows as Array<Record<string, any>>) {
+    const page = p.Page as ReelPage;
+    if (!p.VideoId) {
+      results.push({ page, error: p.Error ?? null });
+      continue;
+    }
+    try {
+      const { token, graph } = pageCredentials(REEL_SECRET_PAGE[page]);
+      const fb = await fetchReelStatus(p.VideoId, token, graph);
+      const fbError = reelStatusError(fb);
+      const publishStatus = fb?.publishing_phase?.publish_status ?? '';
+      // Only a Page that was posted can turn failed / published here; one still being claimed is left alone.
+      if (p.PostedAtUtc) {
+        const { data } = await supabase.rpc('service_reel_refresh_status', {
+          p_queue_id: queueId, p_page: page, p_fb_status: publishStatus, p_error: fbError ? `Facebook ${fbError}` : null
+        });
+        status = String(data ?? status);
+      }
+      results.push({ page, video_status: fb?.video_status, publish_status: publishStatus, error: fbError });
+    } catch (err) {
+      results.push({ page, error: errorText(err) });
+    }
+  }
+  return jsonResponse({ ok: true, queue_id: queueId, status: status || undefined, results });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') return jsonResponse({ error: 'Use POST.' }, 405);
@@ -449,6 +826,28 @@ Deno.serve(async (req) => {
   const mediaType = String(body.media_type ?? 'image/jpeg');
   const stopId = String(body.stop_id ?? '').trim();
   const orderId = String(body.order_id ?? '').trim();
+
+  // Reels: Super Users, or the GitHub Action (publish-reel.yml) with the REEL_PUBLISH_TOKEN secret in
+  // the x-reel-service-token header. The token only opens the Reel actions, never the others.
+  if (REEL_ACTIONS.includes(action)) {
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const serviceToken = Deno.env.get('REEL_PUBLISH_TOKEN') ?? '';
+    const givenToken = req.headers.get('x-reel-service-token') ?? '';
+    let actor = 'github-action';
+    if (!(serviceToken.length >= 32 && givenToken && safeEqual(givenToken, serviceToken))) {
+      if (!adminUsername || !adminPassword) return jsonResponse({ error: 'Not authorized.' }, 401);
+      const { data: ok, error: reelAuthError } = await supabase.rpc('is_staff_authorized', { p_username: adminUsername, p_password: adminPassword });
+      if (reelAuthError || !ok) return jsonResponse({ error: 'Not authorized.' }, 401);
+      const { data: reelStaff } = await supabase.from('StaffUsers').select('"SuperUser"').eq('Username', adminUsername).maybeSingle();
+      if (!reelStaff?.SuperUser) return jsonResponse({ error: 'Only Super Users can post Reels.' }, 403);
+      actor = adminUsername;
+    }
+    try {
+      return await handleReelAction(supabase, action, body, actor);
+    } catch (err) {
+      return jsonResponse({ error: errorText(err) }, 500);
+    }
+  }
 
   if (!adminUsername || !adminPassword) return jsonResponse({ error: 'Missing admin_username / admin_password.' }, 400);
   if (!['caption', 'post', 'mark_done', 'post_stop', 'post_ship'].includes(action)) {
