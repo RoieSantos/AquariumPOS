@@ -1,0 +1,252 @@
+[
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": -0.1,
+  "vol": 0.25
+ },
+ {
+  "kind": "chime",
+  "tag": "howlong",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "forever",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   700
+  ]
+ },
+ {
+  "kind": "sting",
+  "tag": "grow",
+  "off": 0.3,
+  "vol": 0.25
+ },
+ {
+  "kind": "whoosh",
+  "tag": "grow",
+  "rel": "end",
+  "off": 0.05,
+  "vol": 0.45,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "splash",
+  "tag": "grow",
+  "rel": "end",
+  "off": 0.95,
+  "vol": 0.55,
+  "args": [
+   1.0
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "shock",
+  "off": -0.8,
+  "vol": 0.25,
+  "args": [
+   0.3
+  ],
+  "repeat": 4,
+  "every": 0.7
+ },
+ {
+  "kind": "boing",
+  "tag": "shock",
+  "rel": "end",
+  "off": 0.1,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "wontfit",
+  "off": -0.25,
+  "vol": 0.4,
+  "args": [
+   0.4
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.5,
+  "args": [
+   0.9
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.1,
+  "vol": 0.15
+ },
+ {
+  "kind": "chime",
+  "tag": "adult",
+  "off": -0.6,
+  "vol": 0.15
+ },
+ {
+  "kind": "pop",
+  "tag": "adult",
+  "off": 1.0,
+  "vol": 0.3,
+  "args": [
+   400
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "adult",
+  "off": 2.2,
+  "vol": 0.15,
+  "args": [
+   [
+    1046,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "height",
+  "off": 0.3,
+  "vol": 0.12,
+  "args": [
+   3.0
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "height",
+  "off": 3.8,
+  "vol": 0.2,
+  "args": [
+   1.2
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "rule",
+  "off": 0.4,
+  "vol": 0.25
+ },
+ {
+  "kind": "splash",
+  "tag": "rule",
+  "off": 1.6,
+  "vol": 0.15,
+  "args": [
+   0.4
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "space",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "pop",
+  "tag": "custom",
+  "off": 0.2,
+  "vol": 0.25,
+  "repeat": 3,
+  "every": 0.5,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "measure",
+  "off": -0.1,
+  "vol": 0.3
+ },
+ {
+  "kind": "chime",
+  "tag": "measure",
+  "rel": "end",
+  "off": -0.6,
+  "vol": 0.15,
+  "args": [
+   [
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "fit",
+  "off": 0.6,
+  "vol": 0.2,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "buy",
+  "off": 0.0,
+  "vol": 0.3
+ },
+ {
+  "kind": "chime",
+  "tag": "buy",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.18,
+  "args": [
+   [
+    659,
+    784,
+    988
+   ],
+   0.12
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]
