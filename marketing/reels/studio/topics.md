@@ -10,11 +10,22 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 2. glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
 3. fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
 
-## To build (new reels)
-4. Arowana in a 2ft tank - approved facts: arowanas grow up to about 3 ft; an adult needs a tank at least 6 ft long and 20-24 in wide, height depends on the setup; always check a fish's ADULT size; we build custom tanks. (render_arowana.py exists; script needs re-adding as reels/arowana.)
-5. Which filter should I get? (bonus) - sponge / hang-on-back / canister / sump (we build custom sumps). Needs Roie: the flow rule of thumb the shop uses, if any.
-6. What size aquarium should I get? - pick fish first (adult size), bigger is more stable, check space and stand (1 L of water = about 1 kg). Needs Roie: recommended tank size for one adult flowerhorn.
-7. Don't overfeed (the #1 beginner mistake) - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
-8. Quarantine new fish (advanced follow-up to the beginner series). Needs Roie: how the shop advises quarantine (tank, how long).
+## To build (new reels) - most-asked customer questions first (Roie's list, 2026-12-09)
+4. Gallons explained: how big is 15g vs 20g vs 75g? Stick guy stands next to each tank; answers "ilang gallons ito?". Needs Roie: the standard sizes the shop sells and their dimensions.
+5. What's in a complete set? Tank, stand, sump, pump, pipes, assembled piece by piece. Needs Roie: what the shop's complete set includes.
+6. Overhead vs undersump: which one do you need? Needs Roie: when the shop recommends each.
+7. How thick should the glass be? 6mm vs 10mm vs 12mm by tank size, with a too-thin tank cracking ("50 gal nabasag na ilalim" came up). Facts = the shop rule getMinimumGlassForSize in docs/WebAquariumCalculator/custom-aquarium-calculator.js: 3mm only up to 24" long (and 15 gal once a side is over 12"); 6mm braced up to 20" tall and 20" wide (up to 72" long at 18" tall or less, 60" above 18"); rimless 6mm only up to 15" tall, 20" wide, 48" long and under 30 gal; 10mm up to 24" tall, 24" wide, 72" long, 180 gal; 12mm beyond that; 19mm at 48" tall or more. Never thin the glass to save money.
+8. Best tank for a betta, arowana or goldfish (betta asked 119x, arowana 69x - all big-tank buyers). Arowana approved: grows up to about 3 ft; adult needs at least 6 ft long and 20-24 in wide, height depends on the setup; we build custom tanks. Needs Roie: betta and goldfish recommendations.
+9. Custom aquarium: how to order one - measure the space, choose glass, sealant and stand, get a quote. Needs Roie: how many days a build takes.
+10. Stand guide: 1, 2 or 3 layers? Needs Roie: when the shop recommends each.
+11. Delivery and the 5k minimum, explained (most-tapped ad button, "is 100 real?" doubt). Needs Roie: the exact delivery rules. Never guess these.
+12. Black vs clear sealant, rimless vs rimmed: quick before-and-after looks (both options exist in the calculator; rimless needs thicker glass per item 7's rule).
+
+## Later
+13. Which filter should I get? (bonus) - sponge / hang-on-back / canister / sump (we build custom sumps). Needs Roie: the flow rule of thumb the shop uses, if any.
+14. What size aquarium should I get? - pick fish first (adult size), bigger is more stable, check space and stand (1 L of water = about 1 kg). Needs Roie: recommended tank size for one adult flowerhorn.
+15. Don't overfeed - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
+16. Quarantine new fish (advanced). Needs Roie: how the shop advises quarantine (tank, how long).
+(The beginner "first aquarium" idea is done: beginner Part 1-3.)
 
 Ideas Roie can add any time: write them at the end of "To build".

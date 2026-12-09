@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-09
 
+- Reels: topic queue updated with Roie's most-asked customer questions (gallons, complete set, overhead vs undersump, glass thickness, best tank per fish, custom order, stand layers, delivery, sealant/rimless).
 - Reels: daily posting plan - [schedule.md](marketing/reels/schedule.md) (one reel a day, 8 PM, both Pages) and the topic queue [topics.md](marketing/reels/studio/topics.md) the daily reel run works from.
 - Reel studio: beginner fishkeeping Part 3 (adding fish) reel ([render_beginner3.py](marketing/reels/studio/render_beginner3.py), `reels/beginner3`).
 - Reel studio: beginner fishkeeping Part 2 (cycling) reel ([render_beginner2.py](marketing/reels/studio/render_beginner2.py), `reels/beginner2`).
