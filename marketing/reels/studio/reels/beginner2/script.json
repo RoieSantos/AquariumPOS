@@ -1,0 +1,117 @@
+{
+ "title": "Beginner fishkeeping, Part 2: Cycling your tank",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My tank's all set up! I'll take twenty fish... today!",
+   "at": 0.4,
+   "el": "[excited] My tank's all set up! I'll take twenty fish... today!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "You set it up when?",
+   "gap": 0.4,
+   "el": "[suspicious] You set it up when?"
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "This morning!",
+   "gap": 0.3,
+   "el": "[proudly] This morning!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "...Let's see how that goes.",
+   "gap": 0.8,
+   "el": "[deadpan] ...Let's see how that goes."
+  },
+  {
+   "who": "cust",
+   "tag": "shock",
+   "text": "Why are they all gasping at the top?!",
+   "gap": 3.4,
+   "el": "[panicking] Why are they all gasping at the top?!"
+  },
+  {
+   "who": "own",
+   "tag": "wontfit",
+   "text": "New Tank Syndrome. No good bacteria yet, so ammonia builds up.",
+   "gap": 1.0,
+   "el": "[calmly] New Tank Syndrome. No good bacteria yet, so ammonia builds up."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you how to cycle.",
+   "gap": 0.3,
+   "el": "[warmly] Come. Let me show you how to cycle."
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Step one: add water conditioner. It removes chlorine, which kills fish and bacteria.",
+   "gap": 1.6
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Step two: keep your filter running 24/7. That's where the good bacteria live.",
+   "gap": 0.3,
+   "el": "Step two: keep your filter running twenty-four seven. That's where the good bacteria live."
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Step three: bacteria turn ammonia into nitrite, then into nitrate, which is much safer.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "How long does that take?!",
+   "gap": 0.3,
+   "el": "[impatient] How long does that take?!"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "From scratch, four to six weeks. Used filter wool, about a week. Safe Start, one to three days!",
+   "gap": 0.3,
+   "el": "From scratch, four to six weeks. Used filter wool, about a week. [excited] Safe Start, one to three days!"
+  },
+  {
+   "who": "own",
+   "tag": "measure",
+   "text": "Step four: test! Ammonia and nitrite at zero. Nitrate under 40, even better under 20.",
+   "gap": 0.3,
+   "el": "[seriously] Step four: test! Ammonia and nitrite at zero. Nitrate under forty, even better under twenty."
+  },
+  {
+   "who": "own",
+   "tag": "fit",
+   "text": "Need a test kit, Safe Start, or filter wool? We've got you.",
+   "gap": 0.3,
+   "el": "[proudly] Need a test kit, Safe Start, or filter wool? We've got you."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Cycle first, test, then just a few fish!",
+   "gap": 0.3,
+   "el": "[excited] Cycle first, test, then just a few fish!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Next: choosing fish. Follow us for Part 3!",
+   "gap": 0.6,
+   "el": "[cheerfully] Next: choosing fish. Follow us for Part three!"
+  }
+ ]
+}
