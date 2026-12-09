@@ -471,6 +471,8 @@ def draw_tip(c, t):
         c.move_to(bx + 185, by + 135 + i * 72); c.show_text(r)
     c.restore()
 
+CAPTION_Y = 1330   # a reel can set R.CAPTION_Y to a number or a function of t
+
 def draw_caption(c, t):
     if NO_TEXT: return   # cover frames: no captions/cards
     cur = None
@@ -487,7 +489,7 @@ def draw_caption(c, t):
     te = c.text_extents(txt)
     while te.width > 960:
         fs -= 6; c.set_font_size(fs); te = c.text_extents(txt)
-    c.save(); c.translate(540, 1330); c.scale(pop, pop)
+    c.save(); c.translate(540, CAPTION_Y(t) if callable(CAPTION_Y) else CAPTION_Y); c.scale(pop, pop)
     c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing)
     c.text_path(txt)
     c.set_source_rgb(0, 0, 0); c.set_line_width(22); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve()

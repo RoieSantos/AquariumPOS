@@ -206,6 +206,7 @@ def _label(c, txt, x, y, size, col=(1, 0.87, 0.15)):
     c.set_source_rgb(*col); c.fill()
 
 def _pill(c, x, y, txt, col, k=1.0):
+    if k <= 0.01: return
     c.save(); c.translate(x, y); c.scale(k, k)
     c.select_font_face("Anton"); c.set_font_size(38); te = c.text_extents(txt); bw = te.width + 36
     R.rrect(c, -bw / 2, -32, bw, 64, 32); c.set_source_rgb(*col); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(5); c.stroke()
@@ -221,6 +222,7 @@ def _bacteria(c, x, y, t, s=1.0):
     c.restore()
 
 def _check(c, x, y, k, ok=True):
+    if k <= 0.01: return
     c.save(); c.translate(x, y); c.scale(k, k)
     c.set_source_rgb(*((0.2, 0.75, 0.3) if ok else (0.85, 0.15, 0.15))); c.arc(0, 0, 46, 0, 6.28); c.fill()
     c.set_source_rgb(1, 1, 1); c.set_line_width(11)
