@@ -1,0 +1,92 @@
+{
+ "01": {
+  "hash": "75093f19f0028088",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Can you build me a seventy-five gallon tank? Forty-eight by eighteen by twenty inches!"
+ },
+ "02": {
+  "hash": "13962fef1b2f708b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Sure! What glass thickness?"
+ },
+ "03": {
+  "hash": "bda89326279c3401",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] Three millimeter! So I can save money."
+ },
+ "04": {
+  "hash": "666cf4f692bda453",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Three millimeter?! [sighs] Okay... let's build it and see."
+ },
+ "05": {
+  "hash": "0f68db271cb3e8e6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[nervous] Wait... why is the glass BENDING?!"
+ },
+ "06": {
+  "hash": "942f6788f7876add",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] Seventy-five gallons of water weighs about two hundred eighty kilos. Three millimeter glass can't hold that."
+ },
+ "07": {
+  "hash": "63948563c56fe024",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[tired] Come. Let me show you the right way."
+ },
+ "08": {
+  "hash": "c24ab0c8bfd0c62f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] For forty-eight by eighteen by twenty, the minimum is six millimeter glass, with a top brace."
+ },
+ "09": {
+  "hash": "993436e0e51a030c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Want it rimless, no brace? Then you need ten millimeter."
+ },
+ "10": {
+  "hash": "c9d8f3473a9d73f0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] Never go thinner just to save money. A burst tank costs WAY more."
+ },
+ "11": {
+  "hash": "67d4895cbf382b9b",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[sheepish] Okay okay... six millimeter it is!"
+ },
+ "12": {
+  "hash": "e8f8be2ecb395e24",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Good choice. We build every tank with the right glass for its size."
+ },
+ "13": {
+  "hash": "0f8441eb7812286a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Just tell us your size, and we'll pick the safe thickness."
+ },
+ "14": {
+  "hash": "d29502102f73ddaa",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Let's build it!"
+ },
+ "15": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "01": {
+  "hash": "6075a9d6cb870323",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Hi! I want thirty fish for my new tank!"
+ },
+ "02": {
+  "hash": "8f16040a2ff770fe",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] ...In THAT?"
+ },
+ "03": {
+  "hash": "7906266f0f67ae5a",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happy] Yep! The more the merrier!"
+ },
+ "04": {
+  "hash": "02bfcf6a5e94d4e9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Too many fish means too much POOP!"
+ },
+ "05": {
+  "hash": "786ac3a9b67117cc",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[disgusted] Ew! The water's turning brown!"
+ },
+ "06": {
+  "hash": "cd729e3f1afc0881",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[sighs] That's ammonia. Crowded fish get stressed, sick... and die."
+ },
+ "07": {
+  "hash": "2bcc213b5f5ce8b0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[tired] Come. Follow me."
+ },
+ "08": {
+  "hash": "4be95f451c0df20f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] Start with just a few fish. Then add more slowly, a few at a time."
+ },
+ "09": {
+  "hash": "e37fb442f5692996",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Your filter needs time to grow good bacteria for every new fish."
+ },
+ "10": {
+  "hash": "150a4a1fb99dce09",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] And always plan for the fish's ADULT size."
+ },
+ "11": {
+  "hash": "b2164823e2b7837f",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So... how many CAN I have?"
+ },
+ "12": {
+  "hash": "ae1ba9ff276e7482",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Tell us your tank size, and we'll help you plan the right number."
+ },
+ "13": {
+  "hash": "3ef4c547f69de3ad",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] Or go bigger. We build custom tanks!"
+ },
+ "14": {
+  "hash": "d2816b2d65d305f6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Bigger tank it is!"
+ },
+ "15": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
