@@ -1,0 +1,98 @@
+{
+ "01": {
+  "hash": "a9a45ebfba065195",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] I'm starting my first aquarium!"
+ },
+ "02": {
+  "hash": "cca1068c0476f3ad",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Nice! Where will you put it?"
+ },
+ "03": {
+  "hash": "cff1daecee696224",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[dreamy] On my bedside table, by the sunny window! So pretty!"
+ },
+ "04": {
+  "hash": "fcd8832c4b043273",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] ...A bedside table? [sighs] Okay. Let's see how that goes."
+ },
+ "05": {
+  "hash": "08a56ef6035b3ea0",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Wait... why is the water GREEN?! And why is the table BENDING?!"
+ },
+ "06": {
+  "hash": "dbdbacdc769fb879",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] Direct sun grows algae and heats up the water. And that table can't hold the weight."
+ },
+ "07": {
+  "hash": "a4d7d6c0a31f1aad",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Come. Let's set it up the right way."
+ },
+ "08": {
+  "hash": "c840704ce7420979",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step one: know your space. Measure where the tank will go, before you buy it."
+ },
+ "09": {
+  "hash": "659ebe12c175cd54",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step two: use a real aquarium stand. One liter of water weighs about one kilo, so a seventy-five gallon tank is around two hundred eighty kilos."
+ },
+ "10": {
+  "hash": "c90fe1d92e2988af",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] Step three: make sure it's level. Check the stand and the tank. An uneven tank puts stress on the glass."
+ },
+ "11": {
+  "hash": "cce0689c079ec132",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[sad] So... no sunny window?"
+ },
+ "12": {
+  "hash": "a158eeac63d16ed9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step four: for beginners, keep it out of direct sunlight, and near a power outlet. Some pros use sunlight on purpose, like tanning arowanas. That's advanced."
+ },
+ "13": {
+  "hash": "0e173ebf8bf60686",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step five: get a good filter. It's the heart of your tank, and it holds the good bacteria."
+ },
+ "14": {
+  "hash": "12534f2285f67798",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] Tricky space? We build custom tanks and stands to fit."
+ },
+ "15": {
+  "hash": "9c1c35bbe06cb56c",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Got it! Space, stand, level, shade, filter!"
+ },
+ "16": {
+  "hash": "b06ead008fc1f181",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Next: how to cycle your tank. Follow us for Part two!"
+ }
+}
