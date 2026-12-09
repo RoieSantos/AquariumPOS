@@ -1,0 +1,98 @@
+{
+ "01": {
+  "hash": "9cd35e219646f8e6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] My tank is cycled! Ammonia zero, nitrite zero!"
+ },
+ "02": {
+  "hash": "dd11d61fe16ddb44",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] Look at you! Okay, let's pick your fish."
+ },
+ "03": {
+  "hash": "318cee154a897d6f",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[cheerfully] Already got them!"
+ },
+ "04": {
+  "hash": "574b91487e0d44c2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] ...Both in one bag?"
+ },
+ "05": {
+  "hash": "2fe58f54f9fcff91",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Why is the big one chasing the little one?!"
+ },
+ "06": {
+  "hash": "7798c440ff99a9cf",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[sighs] Big fish eat small fish. And never dump the bag water in."
+ },
+ "07": {
+  "hash": "013d0352632a98fa",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Come. Let me show you how it's done."
+ },
+ "08": {
+  "hash": "49720d90cb773bd1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step one: choose healthy fish that get along. Clear eyes, active, no spots. Check their adult size."
+ },
+ "09": {
+  "hash": "ebe8c51c3bb96bbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step two: acclimate. Float the bag fifteen to twenty minutes. Add a cup of tank water every five minutes, three or four times."
+ },
+ "10": {
+  "hash": "62de4351b7b55302",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Then net the fish in, no bag water. Lights off for a few hours."
+ },
+ "11": {
+  "hash": "339250e541aa0d7b",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[hopeful] Can I add them all at once?"
+ },
+ "12": {
+  "hash": "4e31d041ad6d85f4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step three: a few at a time. Wait a week or two, so the bacteria can catch up."
+ },
+ "13": {
+  "hash": "c63a8e4efef6e001",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step four: feed lightly. Only what they finish in two minutes, once or twice a day."
+ },
+ "14": {
+  "hash": "5a08b48a353ccea5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step five: change about twenty-five percent weekly. Vacuum the gravel, add conditioner."
+ },
+ "15": {
+  "hash": "5ffc1d18f0e8b5f0",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Choose, acclimate, go slow, feed light, change water!"
+ },
+ "16": {
+  "hash": "3c0cb1566d82f18d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] And enjoy! Watch your fish every day. Follow us for more!"
+ }
+}
