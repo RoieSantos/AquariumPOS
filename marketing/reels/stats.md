@@ -1,10 +1,14 @@
 # Reel stats
 
-Updated 2026-12-09 21:03 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
+Updated 2026-12-09 21:24 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
 Totals are lifetime numbers as of the "Read" date. "New plays" = plays since the previous day's read.
 "Watching" = share of viewers still watching at 3 s, 10 s and the end (from Facebook's retention graph).
 "-" = Facebook did not return that number for this Reel.
 
 | Live (Manila) | Reel | Page | Length | Plays | New plays | Reach | Avg watch | Watching 3s | 10s | End | Reactions | Comments | Shares | Follows | Read |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| - | No Reel stats yet | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (stickman story: a customer a (`2026-12-09-beginner-part1`) | GMA | 87.5s | 103 | - | - | 5.8s | 100% | 33% | 0% | 0 | 0 | - | 0 | 2026-12-09 |
+
+Not available from Facebook on the latest reads:
+- `reactions`: (#100) Tried accessing nonexisting field (reactions) (code 100)
+- `post_impressions_unique`: (#100) The value must be a valid insights metric (code 100)
