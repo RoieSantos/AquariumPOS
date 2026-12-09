@@ -1,0 +1,117 @@
+{
+ "title": "Beginner fishkeeping, Part 1: Setting up",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "I'm starting my first aquarium!",
+   "at": 0.4,
+   "el": "[excited] I'm starting my first aquarium!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Nice! Where will you put it?",
+   "gap": 0.4,
+   "el": "[cheerfully] Nice! Where will you put it?"
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "On my bedside table, by the sunny window! So pretty!",
+   "gap": 0.3,
+   "el": "[dreamy] On my bedside table, by the sunny window! So pretty!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "...A bedside table? Okay. Let's see how that goes.",
+   "gap": 0.9,
+   "el": "[deadpan] ...A bedside table? [sighs] Okay. Let's see how that goes."
+  },
+  {
+   "who": "cust",
+   "tag": "shock",
+   "text": "Wait... why is the water GREEN?! And why is the table bending?!",
+   "gap": 4.6,
+   "el": "[panicking] Wait... why is the water GREEN?! And why is the table BENDING?!"
+  },
+  {
+   "who": "own",
+   "tag": "wontfit",
+   "text": "Direct sun grows algae and heats up the water. And that table can't hold the weight.",
+   "gap": 1.8,
+   "el": "[calmly] Direct sun grows algae and heats up the water. And that table can't hold the weight."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let's set it up the right way.",
+   "gap": 0.4,
+   "el": "[warmly] Come. Let's set it up the right way."
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Step one: know your space. Measure where the tank will go, before you buy it.",
+   "gap": 2.3
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Step two: use a real aquarium stand. One liter of water weighs about one kilo, so a 75 gallon tank is around 280 kilos.",
+   "gap": 0.3,
+   "say": "Step two: use a real aquarium stand. One liter of water weighs about one kilo, so a seventy-five gallon tank is around two hundred eighty kilos.",
+   "el": "Step two: use a real aquarium stand. One liter of water weighs about one kilo, so a seventy-five gallon tank is around two hundred eighty kilos."
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Step three: make sure it's level. Check the stand and the tank. An uneven tank puts stress on the glass.",
+   "gap": 0.4,
+   "el": "[seriously] Step three: make sure it's level. Check the stand and the tank. An uneven tank puts stress on the glass."
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "So... no sunny window?",
+   "gap": 0.4,
+   "el": "[sad] So... no sunny window?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Step four: for beginners, keep it out of direct sunlight, and near a power outlet. Some pros use sunlight on purpose, like tanning arowanas. That's advanced.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "measure",
+   "text": "Step five: get a good filter. It's the heart of your tank, and it holds the good bacteria.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "fit",
+   "text": "Tricky space? We build custom tanks and stands to fit.",
+   "gap": 0.4,
+   "el": "[proudly] Tricky space? We build custom tanks and stands to fit."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Got it! Space, stand, level, shade, filter!",
+   "gap": 0.4,
+   "el": "[excited] Got it! Space, stand, level, shade, filter!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Next: how to cycle your tank. Follow us for Part 2!",
+   "gap": 1.0,
+   "el": "[cheerfully] Next: how to cycle your tank. Follow us for Part two!"
+  }
+ ]
+}
