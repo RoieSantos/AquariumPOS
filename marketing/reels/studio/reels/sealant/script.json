@@ -1,0 +1,102 @@
+{
+ "title": "Black or clear sealant? Rimless or braced?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "I want a custom tank that looks super classy!",
+   "at": 0.4,
+   "el": "[dreamy] I want a custom tank that looks super classy!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Nice! Black or clear sealant? Rimless, or with a brace?",
+   "gap": 0.4,
+   "el": "[cheerfully] Nice! Black or clear sealant? Rimless, or with a brace?"
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "...What's a sealant?",
+   "gap": 0.5,
+   "el": "[confused] ...What's a sealant?"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "Okay. Come, I'll show you.",
+   "gap": 0.7,
+   "el": "[laughs] Okay. Come, I'll show you."
+  },
+  {
+   "who": "cust",
+   "tag": "follow",
+   "text": "Ooh, a showroom tour!",
+   "gap": 0.3,
+   "el": "[excited] Ooh, a showroom tour!"
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Sealant is the silicone that holds the glass panels together.",
+   "gap": 1.6
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Clear sealant blends into the glass, for a classic, clean look. Black sealant outlines the edges, so the tank looks framed and modern.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Rimless means no top brace. Sleek and modern, but it needs thicker glass. A braced tank has a glass strip on top for strength.",
+   "gap": 0.4
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "How much thicker?",
+   "gap": 0.3,
+   "el": "[curious] How much thicker?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "For a 48 by 18 by 20 inch tank: braced needs 6mm. Rimless needs 10mm.",
+   "gap": 0.3,
+   "el": "For a forty-eight by eighteen by twenty inch tank: braced needs six millimeter. Rimless needs ten millimeter."
+  },
+  {
+   "who": "own",
+   "tag": "measure",
+   "text": "No wrong answer, it's your style! Tell us your size, and we'll pick the safe glass.",
+   "gap": 0.4,
+   "el": "[warmly] No wrong answer, it's your style! Tell us your size, and we'll pick the safe glass."
+  },
+  {
+   "who": "own",
+   "tag": "fit",
+   "text": "We build them all: black or clear, rimless or braced.",
+   "gap": 0.3,
+   "el": "[proudly] We build them all: black or clear, rimless or braced."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Black sealant and rimless. So classy!",
+   "gap": 0.4,
+   "el": "[excited] Black sealant and rimless. So classy!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.7,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
