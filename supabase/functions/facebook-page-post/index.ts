@@ -35,7 +35,7 @@
 //       Production Manager (who marks advance orders Shipped) may post it too.
 //
 //   Automatic Reels (sql/supabase_reel_queue.sql, .github/workflows/publish-reel.yml, reel-queue.html):
-//   { action: 'queue_reel', folder, content_hash?, commit?, page, caption, publish: 'now' | scheduled_at_unix, has_cover? }
+//   { action: 'queue_reel', folder, content_hash?, commit?, page, caption, script?, publish: 'now' | scheduled_at_unix, has_cover? }
 //       Adds a ReelQueue row (the same folder + content_hash returns the existing row, so a re-run
 //       never queues twice) and returns signed upload URLs into video-ad-media for reel.mp4 / cover.jpg.
 //   { action: 'post_reel', queue_id }   or   { action: 'post_reel', video_path, cover_path?, caption, page, publish | scheduled_at_unix }
@@ -665,6 +665,14 @@ async function handleReelAction(supabase: SupabaseClient, action: string, body: 
     if (error) return jsonResponse({ error: `Could not queue the reel: ${error.message}` }, 500);
     const added = (rows as Array<{ queue_id: number; status: string; is_new: boolean }> | null)?.[0];
     if (!added) return jsonResponse({ error: 'Could not queue the reel.' }, 500);
+
+    // What the Reel says (post.json "script"), so Alice can answer comments about it
+    // (facebook-messenger-webhook/comments.ts). Optional; a failure here never blocks publishing.
+    const script = typeof body.script === 'string' ? body.script.trim().slice(0, 20000) : '';
+    if (script) {
+      const { error: scriptError } = await supabase.rpc('service_reel_set_script', { p_queue_id: added.queue_id, p_script: script });
+      if (scriptError) console.error('service_reel_set_script failed:', scriptError.message);
+    }
 
     const { data: row } = await supabase.from('ReelQueue').select('*').eq('QueueId', added.queue_id).maybeSingle();
     if (!row) return jsonResponse({ error: 'Queued row not found.' }, 500);

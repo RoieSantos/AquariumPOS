@@ -79,6 +79,56 @@ const COMMENT_MODE_RULES = [
   'Your FINAL answer must be ONLY a JSON object, no other text: {"public_reply": string or null, "dm": string or null, "escalate_reason": string or null}'
 ].join('\n');
 
+// Added on top of COMMENT_MODE_RULES when the comment is on one of our own Reels (published through
+// the Reel queue - mostly the stickman fishkeeping-education series), with the Reel's script.
+const REEL_COMMENT_RULES = [
+  'THIS COMMENT IS ON ONE OF OUR REELS - a short educational video (often a stickman story between a customer and the store owner) that teaches fishkeeping. Its script is given with the comment. On top of the comment rules above:',
+  '- Fishkeeping question about the Reel\'s topic (cycling, how long, acclimating, feeding, water changes, stands, sunlight, filters, which fish...): answer it right in the PUBLIC reply - helpful and specific, up to 2-3 short sentences, so everyone watching learns too. Stay consistent with what the Reel says; you may add well-known general care facts, but never contradict the Reel and never invent product claims. Still no prices or stock in public.',
+  '- Their own problem (sick or dying fish, cloudy/green water, their tank\'s readings): a short, useful public pointer, and the DM asks for the details (tank size, how long it\'s been set up, fish, test readings, a photo) to help properly. General, cautious guidance only - never a definite diagnosis or a medication dosage.',
+  '- Reactions to the story itself ("haha", "relate", "guilty 😂", "that\'s me", "bedside table lol"): play along briefly and lightly, in the Reel\'s friendly humor - never make fun of the commenter.',
+  '- "Part 2?", "next!", "more please": thank them and say to follow the Page so they don\'t miss the next part (the script says what\'s next). Never promise a date or time.',
+  '- Someone says the Reel is wrong or gives a different method: thank them, stay gracious and never argue; agree where they have a fair point (fishkeepers do things differently). If they point out what looks like a real mistake in the Reel, also set escalate_reason so the owner can check it.',
+  '- A disagreement about the Reel\'s content is NOT a complaint (the complaint rule above doesn\'t apply): no DM unless they ask a question, and if they didn\'t say which part is wrong, ask them in the public reply.',
+  '- DM on a Reel: send one when they asked a question, want to buy something, or talked about their own tank or plans - tie it to the Reel\'s topic and invite them to share their setup. For pure reactions (emoji, "nice", "haha", tagging a friend), set dm to null - public reply only, so viewers of an educational video aren\'t messaged for just reacting.',
+  '- Never say the video is AI-made or animated by a bot; you\'re the store replying.'
+].join('\n');
+
+interface OurReel {
+  caption: string | null;
+  script: string | null;
+}
+
+// Is this post one of the Reels we published via the Reel queue? The feed webhook's post_id is
+// "<pageId>_<objectId>" and a Reel's permalink is .../reel/<videoId> (or /videos/<videoId>); either can
+// carry the video id ReelQueuePages stored. Falls back to an exact caption match. Never throws.
+async function findOurReel(supabase: SupabaseClient, postId: string | null, permalink: string | null, postMessage: string | null): Promise<OurReel | null> {
+  try {
+    const ids = new Set<string>();
+    const objectId = postId?.includes('_') ? postId.split('_').pop() : postId;
+    if (objectId) ids.add(objectId);
+    const fromLink = permalink?.match(/\/(?:reel|videos)\/(\d+)/)?.[1];
+    if (fromLink) ids.add(fromLink);
+
+    let queueId: number | null = null;
+    if (ids.size > 0) {
+      const { data } = await supabase.from('ReelQueuePages').select('QueueId').in('VideoId', [...ids]).limit(1);
+      queueId = (data?.[0]?.QueueId as number | undefined) ?? null;
+    }
+    // select('*'): still works on a database that hasn't run supabase_reel_comment_context.sql (no Script).
+    const query = supabase.from('ReelQueue').select('*').limit(1);
+    const { data: rows } = queueId != null
+      ? await query.eq('QueueId', queueId)
+      : postMessage ? await query.eq('Caption', postMessage) : { data: null };
+    const row = rows?.[0] as Record<string, unknown> | undefined;
+    if (!row) return null;
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+    return { caption: str(row.Caption), script: str(row.Script) };
+  } catch (err) {
+    console.error('findOurReel failed:', err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -221,15 +271,21 @@ export async function handleFeedComment(params: HandleCommentParams): Promise<vo
     supabase.from('ChatbotFollowUpSettings').select('*').eq('Id', 1).maybeSingle()
   ]);
 
+  const reel = await findOurReel(supabase, postId, postPermalink, postMessage);
+  const reelCaption = postMessage ?? reel?.caption ?? null;
+
   const systemBlocks = [
     { type: 'text' as const, text: buildSystemPrompt(storeInfo, companyInfo, aiSettings, followUpSettings), cache_control: { type: 'ephemeral' as const } },
     { type: 'text' as const, text: COMMENT_MODE_RULES },
+    ...(reel ? [{ type: 'text' as const, text: REEL_COMMENT_RULES }] : []),
     { type: 'text' as const, text: buildCurrentTimeLine(storeTimezone) }
   ];
 
   const parentFrom = (parent?.from as { id?: string; name?: string } | undefined) ?? null;
   const contextLines = [
-    `Our post: ${typeof post?.message === 'string' && post.message.trim() ? `"${post.message.trim()}"` : '(photo/video post with no caption, or caption unavailable)'}`,
+    reel
+      ? `Our post is one of our Reels. Caption: ${reelCaption ? `"${reelCaption}"` : '(none)'}\nWhat the Reel says (script):\n${reel.script ?? '(script not saved - go by the caption)'}`
+      : `Our post: ${postMessage ? `"${postMessage}"` : '(photo/video post with no caption, or caption unavailable)'}`,
     parent
       ? `Their comment is a reply in a thread under ${parentFrom?.id === pageId ? 'OUR Page\'s earlier reply' : `${parentFrom?.name || 'someone'}'s comment`}: "${String(parent.message ?? '').trim()}"`
       : null,
@@ -297,7 +353,7 @@ export async function handleFeedComment(params: HandleCommentParams): Promise<vo
     const psid = sent.ok ? String(sent.data?.recipient_id ?? '') : '';
     if (psid) {
       update.Psid = psid;
-      await logDmConversation(supabase, psid, pageId, fromName, commentId, commentText, value.photo, post, plan.dm, sent.data?.message_id);
+      await logDmConversation(supabase, psid, pageId, fromName, commentId, commentText, value.photo, reelCaption, !!reel, plan.dm, sent.data?.message_id);
       await broadcast(psid);
     }
   }
@@ -327,7 +383,8 @@ async function logDmConversation(
   commentId: string,
   commentText: string,
   photo: string | undefined,
-  post: Record<string, unknown> | null,
+  postCaption: string | null,
+  isReel: boolean,
   dmText: string,
   messageId: unknown
 ): Promise<void> {
@@ -338,8 +395,8 @@ async function logDmConversation(
     await supabase.from('ChatbotConversations').update({ FacebookName: fromName }).eq('Psid', psid).is('FacebookName', null);
   }
 
-  const postSnippet = typeof post?.message === 'string' && post.message.trim() ? ` (post: "${post.message.trim().slice(0, 120)}")` : '';
-  const userContent = `[Commented on our Facebook post${postSnippet}] ${commentText || ''}${photo ? ' [Photo]' : ''}`.trim();
+  const postSnippet = postCaption ? ` (${isReel ? 'Reel' : 'post'}: "${postCaption.slice(0, 120)}")` : '';
+  const userContent = `[Commented on our Facebook ${isReel ? 'Reel' : 'post'}${postSnippet}] ${commentText || ''}${photo ? ' [Photo]' : ''}`.trim();
   await supabase.from('ChatbotMessages').insert({ Psid: psid, Role: 'user', Content: userContent, FacebookMessageId: `comment:${commentId}` });
   await supabase.from('ChatbotMessages').insert({
     Psid: psid,

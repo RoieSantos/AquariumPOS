@@ -25,6 +25,12 @@ marketing/reels/outbox/2026-12-12-tank-tips/
   with its timezone. A scheduled time must be 10 minutes to 29 days ahead.
 - Folder names: letters, numbers, `.`, `-`, `_` only.
 - Only folders with a `post.json` are picked up, so commit `post.json` last or in the same commit.
+- `script` (optional, but always add it for talking/educational Reels): what the Reel says, as plain
+  text - the title on the first line, then one spoken line per line, e.g.
+  `"script": "Beginner Fishkeeping, Part 2: Cycling your tank\nCustomer: My tank's all set up!\nOwner: ..."`.
+  It's saved in ReelQueue, and when someone comments on the Reel, Alice reads it to answer questions
+  about what the Reel taught. Never posted. For a studio Reel, build it from
+  `studio/reels/<name>/script.json` (`title` + each line's `who`/`text`).
 
 ## Writing the caption
 

@@ -5,6 +5,8 @@
 #   cover.jpg   optional cover image (set as the Reel's thumbnail)
 #   post.json   { "page": "GMA" | "RSPETSTOP" | "both",
 #                 "caption": "...",
+#                 "script": "Title\nCustomer: ...\nOwner: ...",  <- optional: what the Reel says, so
+#                                                                 Alice can answer comments about it
 #                 "publish": "now"                       <- publish right away, OR
 #                 "scheduled_at_unix": 1765432100        <- schedule (10 min to 29 days ahead), OR
 #                 "scheduled_at": "2026-12-12T18:00:00+08:00"  (same, as a date/time) }
@@ -104,7 +106,7 @@ jobs:
                          --argjson has_cover "$has_cover" --arg sched "$sched" --slurpfile post "$dir/post.json" '
               $post[0] as $p
               | { action: "queue_reel", folder: $folder, content_hash: $hash, commit: $commit,
-                  page: $p.page, caption: $p.caption, has_cover: $has_cover }
+                  page: $p.page, caption: $p.caption, script: ($p.script // null), has_cover: $has_cover }
               + (if $sched != "" then { scheduled_at_unix: ($sched | tonumber) } else { publish: $p.publish } end)')
             if ! qres=$(printf '%s' "$queue" | call_fn 60); then
               fail "$folder" "queue_reel: $(jq -r '.error // .' <<< "$qres" 2>/dev/null || echo "$qres")"; echo "::endgroup::"; continue
