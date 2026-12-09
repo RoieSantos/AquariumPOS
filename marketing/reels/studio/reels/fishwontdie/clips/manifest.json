@@ -1,0 +1,152 @@
+{
+ "01": {
+  "hash": "1ddf8551b398bda2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So... which fish won't die?"
+ },
+ "02": {
+  "hash": "b67121809a20d2f0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] The ones you don't overfeed."
+ },
+ "03": {
+  "hash": "ebfe6f229ce019d2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[sad] But they look hungry."
+ },
+ "04": {
+  "hash": "3b7dc29769a9c255",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] They are ALWAYS hungry!"
+ },
+ "05": {
+  "hash": "297482b688144057",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] It's a SCAM!"
+ },
+ "06": {
+  "hash": "9d54ffea01d1921c",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[timidly] ...so how much food?"
+ },
+ "07": {
+  "hash": "ac868b5c1dc1f03a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[sighs] ...Okay. Follow me."
+ },
+ "08": {
+  "hash": "2125bfa7c5b4c7ae",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[amazed] Whoa! That's a monster!"
+ },
+ "09": {
+  "hash": "50760f39f79e15b4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fish live in water. And the number one mistake fishkeepers make?"
+ },
+ "10": {
+  "hash": "e684f8d08a475ae4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] They never test their water parameters."
+ },
+ "11": {
+  "hash": "bef236e512a94ac9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Water... parameters?"
+ },
+ "12": {
+  "hash": "dede790978593395",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ammonia. Nitrite. Nitrate. And pH."
+ },
+ "13": {
+  "hash": "3130a66cc5e7842f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Feeding too often means more poop. Poop turns into ammonia... and ammonia kills fish."
+ },
+ "14": {
+  "hash": "064f159a226fdef1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Good bacteria turn it into nitrite, also toxic. Then into nitrate, which is much safer."
+ },
+ "15": {
+  "hash": "7b35e65d16dc4c73",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "That's the nitrogen cycle."
+ },
+ "16": {
+  "hash": "81e0a14b0a36d188",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So how do I get the ammonia down to zero?"
+ },
+ "17": {
+  "hash": "70c3f9f8c4d08c71",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[excited] Water changes! Siphon out about a quarter of the water."
+ },
+ "18": {
+  "hash": "c91749a085c4f662",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Add water conditioner to the new water, then pour it back in slowly."
+ },
+ "19": {
+  "hash": "76575098952c4837",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Then add a bacteria starter like Safe Start, to build up the good bacteria."
+ },
+ "20": {
+  "hash": "8b35cbeddb156e7e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Fish live in water. KNOW YOUR PARAMETERS! Don't guess!"
+ },
+ "21": {
+  "hash": "fb475e9d1a03aef4",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Got it! I'll take a test kit... and THAT monster."
+ },
+ "22": {
+  "hash": "a38b997781948ac4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Would you like to swipe your card?"
+ },
+ "23": {
+  "hash": "1271acc103cf3173",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Cash?"
+ },
+ "24": {
+  "hash": "252a2b3cf9c327c8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Or QR?"
+ },
+ "25": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
