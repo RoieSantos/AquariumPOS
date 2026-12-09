@@ -174,7 +174,7 @@ CUST_LOOKS = {
     "C": dict(skin=(0.99, 0.88, 0.8), hair=(0.1, 0.09, 0.1), style="bob", fringe="blunt", lips=(0.6, 0.08, 0.2), earring="stud", lashes=True, blush=True),
     "D": dict(skin=(0.98, 0.84, 0.74), hair=(0.52, 0.24, 0.12), style="long", fringe="tuck", lips=(0.78, 0.25, 0.25), earring="drop", lashes=True, blush=True),
 }
-CUST_LOOK = CUST_LOOKS[__import__("os").environ.get("CUST_LOOK", "curly")]
+CUST_LOOK = CUST_LOOKS[__import__("os").environ.get("CUST_LOOK", "D")]   # D chosen by Roie 2026-12-09
 
 def _hair_back(c, cx, cy, r, L):
     c.set_source_rgb(*L["hair"])

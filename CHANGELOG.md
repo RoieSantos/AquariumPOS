@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-09
 
+- Reel studio: customer is now look D (long auburn straight hair, drop earrings) by default; added [cover_fishwontdie.py](marketing/reels/studio/cover_fishwontdie.py) for that reel's approved cover.
 - Reel studio: beginner fishkeeping Part 1 reel ([render_beginner1.py](marketing/reels/studio/render_beginner1.py), `reels/beginner1`); `render.py` gets selectable customer looks (`CUST_LOOK` A-D, default stays the original).
 - Reel studio: [cover.py](marketing/reels/studio/cover.py) makes a cover.jpg for every reel (full-size frame with `FULL_FRAMES=1 NO_TEXT=1`, title text, logo); README updated so each outbox reel ships with a cover.
 - Reel studio: added the first reel ("which fish won't die") as `reels/fishwontdie` for ElevenLabs voices; `build_audio.py` gains a per-line `fit` to squeeze a clip into a fixed animation slot.
