@@ -41,6 +41,12 @@ for li, ln in enumerate(S["lines"]):
     assert sr == SR
     nz = np.where(np.abs(a) > 0.01)[0]
     a = a[max(0, nz[0] - 600): nz[-1] + 1200]
+    if ln.get("fit") and len(a) / SR > ln["fit"]:   # squeeze into a fixed animation slot (max 1.35x faster)
+        r = min(1.35, len(a) / SR / ln["fit"])
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "f64le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                              "-af", f"atempo={r:.4f}", "-f", "f64le", "-"], input=a.astype(np.float64).tobytes(),
+                             capture_output=True, check=True).stdout
+        a = np.frombuffer(raw, np.float64).copy()
     start = max(ln["at"], prev_end + 0.3) if "at" in ln else prev_end + ln.get("gap", 0.4)
     end = start + len(a) / SR
     clips.append((start, a)); lines.append([ln["who"], round(start, 3), round(end, 3), ln["text"], ln.get("tag")])

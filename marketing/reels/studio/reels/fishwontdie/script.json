@@ -1,0 +1,175 @@
+{
+ "title": "When a customer asks which fish won't die",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "text": "So... which fish won't die?",
+   "tag": "q1",
+   "at": 0.4,
+   "fit": 2.25,
+   "el": "[curious] So... which fish won't die?"
+  },
+  {
+   "who": "own",
+   "text": "The ones you don't overfeed.",
+   "at": 2.8,
+   "fit": 2.35,
+   "el": "[deadpan] The ones you don't overfeed."
+  },
+  {
+   "who": "cust",
+   "text": "But they look hungry.",
+   "at": 5.3,
+   "fit": 2.1,
+   "el": "[sad] But they look hungry."
+  },
+  {
+   "who": "own",
+   "text": "They are ALWAYS hungry!",
+   "at": 8.3,
+   "fit": 1.8,
+   "el": "[shouting] They are ALWAYS hungry!"
+  },
+  {
+   "who": "own",
+   "text": "It's a SCAM!",
+   "at": 10.2,
+   "fit": 1.4,
+   "el": "[shouting] It's a SCAM!"
+  },
+  {
+   "who": "cust",
+   "text": "...so how much food?",
+   "at": 12.2,
+   "fit": 1.5,
+   "el": "[timidly] ...so how much food?"
+  },
+  {
+   "who": "own",
+   "text": "...Okay. Follow me.",
+   "tag": "follow",
+   "at": 15.0,
+   "fit": 1.7,
+   "el": "[sighs] ...Okay. Follow me."
+  },
+  {
+   "who": "cust",
+   "text": "Whoa! That's a monster!",
+   "tag": "monster",
+   "gap": 2.3,
+   "el": "[amazed] Whoa! That's a monster!"
+  },
+  {
+   "who": "own",
+   "text": "Fish live in water. And the number one mistake fishkeepers make?",
+   "tag": "mistake",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "text": "They never test their water parameters.",
+   "tag": "never",
+   "gap": 0.3,
+   "el": "[seriously] They never test their water parameters."
+  },
+  {
+   "who": "cust",
+   "text": "Water... parameters?",
+   "tag": "whatparam",
+   "gap": 0.4,
+   "el": "[confused] Water... parameters?"
+  },
+  {
+   "who": "own",
+   "text": "Ammonia. Nitrite. Nitrate. And pH.",
+   "tag": "params",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "text": "Feeding too often means more poop. Poop turns into ammonia... and ammonia kills fish.",
+   "tag": "cyc1",
+   "gap": 0.5
+  },
+  {
+   "who": "own",
+   "text": "Good bacteria turn it into nitrite, also toxic. Then into nitrate, which is much safer.",
+   "tag": "cyc2",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "text": "That's the nitrogen cycle.",
+   "tag": "cyc3",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "text": "So how do I get the ammonia down to zero?",
+   "tag": "askzero",
+   "gap": 0.5,
+   "el": "[curious] So how do I get the ammonia down to zero?"
+  },
+  {
+   "who": "own",
+   "text": "Water changes! Siphon out about a quarter of the water.",
+   "tag": "siphon",
+   "gap": 0.4,
+   "el": "[excited] Water changes! Siphon out about a quarter of the water."
+  },
+  {
+   "who": "own",
+   "text": "Add water conditioner to the new water, then pour it back in slowly.",
+   "tag": "pour",
+   "gap": 1.0
+  },
+  {
+   "who": "own",
+   "text": "Then add a bacteria starter like Safe Start, to build up the good bacteria.",
+   "tag": "starter",
+   "gap": 1.4
+  },
+  {
+   "who": "own",
+   "text": "Fish live in water. KNOW YOUR PARAMETERS! Don't guess!",
+   "tag": "know",
+   "gap": 0.5,
+   "el": "[shouting] Fish live in water. KNOW YOUR PARAMETERS! Don't guess!"
+  },
+  {
+   "who": "cust",
+   "text": "Got it! I'll take a test kit... and THAT monster.",
+   "tag": "buy",
+   "gap": 0.6,
+   "el": "[excited] Got it! I'll take a test kit... and THAT monster."
+  },
+  {
+   "who": "own",
+   "text": "Would you like to swipe your card?",
+   "tag": "sale1",
+   "gap": 0.6,
+   "el": "[cheerfully] Would you like to swipe your card?"
+  },
+  {
+   "who": "own",
+   "text": "Cash?",
+   "tag": "sale2",
+   "gap": 0.5
+  },
+  {
+   "who": "own",
+   "text": "Or QR?",
+   "tag": "sale3",
+   "gap": 0.5
+  },
+  {
+   "who": "own",
+   "text": "Want more tips like this? Follow us for more!",
+   "tag": "outro",
+   "gap": 1.5,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
