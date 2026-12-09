@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-09
 
+- Reels: daily posting plan - [schedule.md](marketing/reels/schedule.md) (one reel a day, 8 PM, both Pages) and the topic queue [topics.md](marketing/reels/studio/topics.md) the daily reel run works from.
 - Reel studio: beginner fishkeeping Part 3 (adding fish) reel ([render_beginner3.py](marketing/reels/studio/render_beginner3.py), `reels/beginner3`).
 - Reel studio: beginner fishkeeping Part 2 (cycling) reel ([render_beginner2.py](marketing/reels/studio/render_beginner2.py), `reels/beginner2`).
 - Reel studio: customer is now look D (long auburn straight hair, drop earrings) by default; added [cover_fishwontdie.py](marketing/reels/studio/cover_fishwontdie.py) for that reel's approved cover.

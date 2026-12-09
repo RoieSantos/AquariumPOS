@@ -1,0 +1,10 @@
+# Reel posting schedule
+
+One reel a day at **8 PM (Asia/Manila)** on **both Pages** (GMA + RS Pet Stop). The daily reel run picks
+the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the outbox.
+
+| Date (8 PM) | Reel | Status |
+|---|---|---|
+| 2026-12-09 | Beginner fishkeeping Part 1: Setting up | posted (both Pages) |
+| 2026-12-10 | Beginner fishkeeping Part 2: Cycling | scheduled (both Pages) |
+| 2026-12-11 | Beginner fishkeeping Part 3: Adding fish | scheduled (both Pages) |
