@@ -12,16 +12,16 @@
   "text": "[cheerfully] Nice! Where will you put it?"
  },
  "03": {
-  "hash": "cff1daecee696224",
+  "hash": "5bab27ff5d35db28",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
-  "text": "[dreamy] On my bedside table, by the sunny window! So pretty!"
+  "text": "[dreamy] On my bedside table, by the sunny window!"
  },
  "04": {
-  "hash": "fcd8832c4b043273",
+  "hash": "e44eaec3122f5c21",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[deadpan] ...A bedside table? [sighs] Okay. Let's see how that goes."
+  "text": "[deadpan] ...A bedside table? Let's see how that goes."
  },
  "05": {
   "hash": "08a56ef6035b3ea0",
@@ -48,10 +48,10 @@
   "text": "Step one: know your space. Measure where the tank will go, before you buy it."
  },
  "09": {
-  "hash": "659ebe12c175cd54",
+  "hash": "8e565d653cbb2f13",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Step two: use a real aquarium stand. One liter of water weighs about one kilo, so a seventy-five gallon tank is around two hundred eighty kilos."
+  "text": "[seriously] Step two: use a real aquarium stand. Water weighs about one kilo per liter."
  },
  "10": {
   "hash": "c90fe1d92e2988af",
@@ -66,10 +66,10 @@
   "text": "[sad] So... no sunny window?"
  },
  "12": {
-  "hash": "a158eeac63d16ed9",
+  "hash": "6bc4627d3749b9d5",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Step four: for beginners, keep it out of direct sunlight, and near a power outlet. Some pros use sunlight on purpose, like tanning arowanas. That's advanced."
+  "text": "Step four: for beginners, no direct sunlight, and stay near a power outlet. Some pros use sun on purpose, like tanning arowanas. That's advanced."
  },
  "13": {
   "hash": "0e173ebf8bf60686",
