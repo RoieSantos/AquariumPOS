@@ -1,0 +1,116 @@
+{
+ "title": "Beginner fishkeeping, Part 3: Adding fish",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My tank is cycled! Ammonia zero, nitrite zero!",
+   "at": 0.4,
+   "el": "[excited] My tank is cycled! Ammonia zero, nitrite zero!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Look at you! Okay, let's pick your fish.",
+   "gap": 0.4,
+   "el": "[proudly] Look at you! Okay, let's pick your fish."
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "Already got them!",
+   "gap": 0.3,
+   "el": "[cheerfully] Already got them!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "...Both in one bag?",
+   "gap": 0.8,
+   "el": "[deadpan] ...Both in one bag?"
+  },
+  {
+   "who": "cust",
+   "tag": "shock",
+   "text": "Why is the big one chasing the little one?!",
+   "gap": 3.4,
+   "el": "[panicking] Why is the big one chasing the little one?!"
+  },
+  {
+   "who": "own",
+   "tag": "wontfit",
+   "text": "Big fish eat small fish. And never dump the bag water in.",
+   "gap": 0.9,
+   "el": "[sighs] Big fish eat small fish. And never dump the bag water in."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you how it's done.",
+   "gap": 0.3,
+   "el": "[warmly] Come. Let me show you how it's done."
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Step one: choose healthy fish that get along. Clear eyes, active, no spots. Check their adult size.",
+   "gap": 1.5
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Step two: acclimate. Float the bag 15 to 20 minutes. Add a cup of tank water every 5 minutes, 3 or 4 times.",
+   "gap": 0.3,
+   "el": "Step two: acclimate. Float the bag fifteen to twenty minutes. Add a cup of tank water every five minutes, three or four times."
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Then net the fish in, no bag water. Lights off for a few hours.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "Can I add them all at once?",
+   "gap": 0.3,
+   "el": "[hopeful] Can I add them all at once?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Step three: a few at a time. Wait a week or two, so the bacteria can catch up.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "measure",
+   "text": "Step four: feed lightly. Only what they finish in 2 minutes, once or twice a day.",
+   "gap": 0.3,
+   "el": "Step four: feed lightly. Only what they finish in two minutes, once or twice a day."
+  },
+  {
+   "who": "own",
+   "tag": "fit",
+   "text": "Step five: change about 25 percent weekly. Vacuum the gravel, add conditioner.",
+   "gap": 0.3,
+   "el": "Step five: change about twenty-five percent weekly. Vacuum the gravel, add conditioner."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Choose, acclimate, go slow, feed light, change water!",
+   "gap": 0.3,
+   "el": "[excited] Choose, acclimate, go slow, feed light, change water!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "And enjoy! Watch your fish every day. Follow us for more!",
+   "gap": 0.6,
+   "el": "[cheerfully] And enjoy! Watch your fish every day. Follow us for more!"
+  }
+ ]
+}
