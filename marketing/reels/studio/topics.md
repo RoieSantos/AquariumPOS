@@ -8,6 +8,7 @@ or what Roie confirms in chat. If a topic says "needs Roie", ask him in the revi
 Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write the caption, send for approval.
 1. overstock - "When a customer wants 30 fish in a tiny bowl" (render_overstock.py, cover "30 FISH IN / ONE BOWL?!", banner "WHY OVERSTOCKING KILLS FISH")
 2. glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
+3b. sealant - "Black or clear sealant? Rimless or braced?" (render_sealant.py, cover "BLACK OR CLEAR? / RIMLESS OR BRACED?", banner "WHICH LOOKS BETTER?"; cover frame at 27 s)
 3. fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
 
 ## To build (new reels) - most-asked customer questions first (Roie's list, 2026-12-09)
@@ -19,7 +20,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 9. Custom aquarium: how to order one - measure the space, choose glass, sealant and stand, get a quote. Needs Roie: how many days a build takes.
 10. Stand guide: 1, 2 or 3 layers? Needs Roie: when the shop recommends each.
 11. Delivery and the 5k minimum, explained (most-tapped ad button, "is 100 real?" doubt). Needs Roie: the exact delivery rules. Never guess these.
-12. Black vs clear sealant, rimless vs rimmed: quick before-and-after looks (both options exist in the calculator; rimless needs thicker glass per item 7's rule).
+12. (built - see 3b in Ready to post) Black vs clear sealant, rimless vs rimmed.
 
 ## Later
 13. Which filter should I get? (bonus) - sponge / hang-on-back / canister / sump (we build custom sumps). Needs Roie: the flow rule of thumb the shop uses, if any.
