@@ -1,0 +1,84 @@
+# Nightly Reel performance stats - 23:00 Manila (15:00 UTC).
+#
+# Calls the facebook-page-post Edge Function { action: 'reel_stats', markdown: true }: for every Reel
+# live in the last 30 days, per Page, it reads Facebook's video insights (plays, reach, watch time,
+# retention, follows, reactions, comments, shares) and saves today's numbers in ReelStats
+# (sql/supabase_reel_stats.sql, one row per Reel per Page per day). Then this writes the returned
+# summary to marketing/reels/stats.md and commits it - the daily reel run reads that file.
+# The portal's Reel Queue page shows the same numbers.
+#
+# Same GitHub secrets as publish-reel.yml: SUPABASE_URL, SUPABASE_ANON_KEY, REEL_PUBLISH_TOKEN.
+# Run it by hand any time from the Actions tab (Run workflow).
+
+name: Reel Stats
+
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Probe only: show which metrics Facebook returns for one live Reel per Page (saves and commits nothing)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: reel-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read Reel stats and update marketing/reels/stats.md
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          REEL_PUBLISH_TOKEN: ${{ secrets.REEL_PUBLISH_TOKEN }}
+          PROBE: ${{ inputs.probe && 'true' || 'false' }}
+        run: |
+          set -uo pipefail
+          for v in SUPABASE_URL SUPABASE_ANON_KEY REEL_PUBLISH_TOKEN; do
+            if [ -z "${!v}" ]; then echo "::error::Missing the $v GitHub Actions secret."; exit 1; fi
+          done
+          if [ "$PROBE" = "true" ]; then payload='{"action":"reel_stats","probe":true}'; else payload='{"action":"reel_stats","days":30,"markdown":true}'; fi
+          out=$(curl -sS --max-time 400 -X POST "${SUPABASE_URL%/}/functions/v1/facebook-page-post" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "x-reel-service-token: $REEL_PUBLISH_TOKEN" -H "Content-Type: application/json" \
+            --data "$payload" -w $'\n%{http_code}') || { echo "::error::Could not reach the Edge Function."; exit 1; }
+          code="${out##*$'\n'}"; body="${out%$'\n'*}"
+          if [ "$PROBE" = "true" ]; then
+            { echo '## Reel stats probe (nothing saved)'; echo '```json'; jq . <<< "$body" 2>/dev/null || echo "$body"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            jq . <<< "$body" 2>/dev/null || echo "$body"
+            [ "$code" = "200" ] || exit 1
+            exit 0
+          fi
+          echo "$body" | jq 'del(.markdown)' 2>/dev/null || echo "$body"
+
+          md=$(jq -r '.markdown // empty' <<< "$body" 2>/dev/null)
+          if [ -n "$md" ]; then
+            printf '%s' "$md" > marketing/reels/stats.md
+            cat marketing/reels/stats.md >> "$GITHUB_STEP_SUMMARY"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add marketing/reels/stats.md
+            if ! git diff --cached --quiet; then
+              git commit -q -m "chore: Reel stats $(TZ=Asia/Manila date +%F)"
+              for attempt in 1 2 3; do
+                git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
+                echo "Push attempt $attempt failed, retrying..."; sleep 5
+              done
+            fi
+          fi
+
+          err=$(jq -r '.error // empty' <<< "$body" 2>/dev/null)
+          if [ "$code" != "200" ] || [ -n "$err" ]; then
+            echo "::error title=Reel stats::${err:-HTTP $code}"
+            exit 1
+          fi

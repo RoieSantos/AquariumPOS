@@ -23,7 +23,8 @@
       (<code>marketing/reels/outbox/&lt;name&gt;/</code> with <code>reel.mp4</code>, an optional
       <code>cover.jpg</code> and <code>post.json</code>). Each Reel is posted to each Page at most once.
       Use Check to ask Facebook for the latest status - processing can still fail after a Reel is sent.
-      Only visible to super users.
+      Stats are read from Facebook every night at 11 pm (lifetime totals; "+" = new plays since the
+      day before). Only visible to super users.
     </p>
 
     <div id="notAuthorizedBox" class="hidden">
@@ -65,10 +66,11 @@
               <th>Goes out</th>
               <th>Status</th>
               <th>Facebook</th>
+              <th>Stats</th>
               <th></th>
             </tr>
           </thead>
-          <tbody id="queueTableBody"><tr><td colspan="9" class="muted">Loading...</td></tr></tbody>
+          <tbody id="queueTableBody"><tr><td colspan="10" class="muted">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -79,7 +81,7 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/reelQueue.js?v=1"></script>
+  <script src="js/reelQueue.js?v=2"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

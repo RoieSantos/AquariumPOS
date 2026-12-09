@@ -82,3 +82,15 @@ After the Reel is published or scheduled, the Action deletes the folder in a fol
 `git pull` afterwards. A failed folder stays and the run goes red. Fix it and push again, or re-run the
 workflow. A re-run never posts the same folder + files twice. The queue and links to the live Reels
 are on the portal's **Reel Queue** page (super users).
+
+## How each Reel is doing
+
+Every night at 11 pm Manila the **Reel Stats** GitHub Action (`.github/workflows/reel-stats.yml`) reads
+Facebook's numbers for every Reel live in the last 30 days, per Page. It saves them in the `ReelStats`
+table (one row per Reel per Page per day, so the history is kept, see `sql/supabase_reel_stats.sql`)
+and rewrites **[stats.md](stats.md)**: plain markdown, newest Reel first, one row per Reel per Page with
+plays, new plays since the day before, reach, average watch time, the share still watching at 3 s / 10 s /
+the end, reactions, comments, shares and follows. The daily reel run reads `stats.md` to compare Reels
+(e.g. where viewers drop off). The same numbers are in the Stats column of the portal's **Reel Queue**
+page. To refresh now, run the Reel Stats workflow from the Actions tab. "-" in a column means Facebook
+didn't return that number, and the bottom of `stats.md` lists why.

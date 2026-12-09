@@ -48,12 +48,18 @@
 //   { action: 'reel_status', queue_id }
 //       Asks Facebook for each Page's video status (processing can still fail after finish) and
 //       updates the queue.
+//   { action: 'reel_stats', days?: 30, queue_id?, markdown?: true, probe?: true }
+//       Performance numbers (sql/supabase_reel_stats.sql, .github/workflows/reel-stats.yml): for every
+//       Reel live in the last `days`, per Page, reads GET /{video-id}/video_insights + the video's
+//       reactions / comments and upserts one ReelStats row per Reel per Page per Manila day. markdown:
+//       also returns marketing/reels/stats.md's text. probe: saves nothing - returns Facebook's raw
+//       answer per metric for one Reel, to see which metrics our Page tokens can read.
 //   page: 'GMA' | 'RSPETSTOP' | 'both'. Super Users, or the GitHub Action with the
 //   x-reel-service-token header = the REEL_PUBLISH_TOKEN secret (Reel actions only).
 //
-// Facebook is only ever called by 'post', 'post_stop', 'post_ship', 'post_reel' and 'reel_status',
-// once per request, with no automatic retry - and nothing calls this function on a timer; every call
-// is a staff tap, or the Reel GitHub Action reacting to a push.
+// Facebook is only ever called by 'post', 'post_stop', 'post_ship', 'post_reel', 'reel_status' and
+// 'reel_stats', with no automatic retry. Posting is a staff tap or the Reel GitHub Action reacting to a
+// push; the only timed call is the nightly reel-stats Action, which only READS insights.
 //
 // Uses its own secrets, NOT the Messenger bot's FACEBOOK_PAGE_ACCESS_TOKEN, so a posting token
 // problem can never break Alice:
@@ -446,7 +452,7 @@ async function postPhotoToFacebook(
 // Reels (queue_reel / post_reel / reel_status)
 // ---------------------------------------------------------------------------
 const REEL_BUCKET = 'video-ad-media';
-const REEL_ACTIONS = ['queue_reel', 'post_reel', 'reel_status'];
+const REEL_ACTIONS = ['queue_reel', 'post_reel', 'reel_status', 'reel_stats'];
 // The Reels API allows scheduling from 10 minutes up to 29 days ahead (1 day less than photos).
 const MAX_REEL_SCHEDULE_SECONDS = 29 * 24 * 60 * 60;
 // How long to wait for Facebook to finish fetching the video before the finish call.
@@ -632,6 +638,291 @@ async function publishReelToPage(
   return { videoId, url: reelUrl(videoId), scheduled: scheduledAt != null, coverSet, coverError };
 }
 
+// ---------------------------------------------------------------------------
+// Reel stats (reel_stats)
+// ---------------------------------------------------------------------------
+// Every metric we'd like; Facebook only answers some of them for Reels. Asked together first, then
+// one by one if Facebook refuses the batch (one invalid metric fails the whole request).
+const REEL_STAT_METRICS = [
+  'blue_reels_play_count', 'fb_reels_total_plays', 'fb_reels_replay_count', 'post_impressions_unique',
+  'post_video_avg_time_watched', 'post_video_view_time', 'post_video_retention_graph',
+  'post_video_followers', 'post_video_social_actions', 'post_video_likes_by_reaction_type'
+];
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
+const manilaDate = (d: Date) => new Date(d.getTime() + MANILA_OFFSET_MS).toISOString().slice(0, 10);
+
+type GraphFailure = { message: string; code?: number; permission: boolean };
+function graphFailure(json: any, status: number): GraphFailure {
+  const e = json?.error ?? {};
+  const message = `${e.message || `HTTP ${status}`}${e.code ? ` (code ${e.code})` : ''}`;
+  // 10 / 200-299 = permission errors; 190 = bad token. Those stop the whole Page, not one metric.
+  const permission = e.code === 10 || e.code === 190 || (e.code >= 200 && e.code < 300) || /permission|read_insights/i.test(e.message ?? '');
+  return { message, code: e.code, permission };
+}
+
+async function graphGet(url: string): Promise<{ ok: true; json: any } | { ok: false; fail: GraphFailure }> {
+  const res = await fetch(url);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json?.error) return { ok: false, fail: graphFailure(json, res.status) };
+  return { ok: true, json };
+}
+
+// { metric: lastValue } from a video_insights answer.
+function insightValues(json: any): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const m of json?.data ?? []) {
+    const values = m?.values ?? [];
+    out[m.name] = values.length ? values[values.length - 1]?.value : null;
+  }
+  return out;
+}
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : (typeof v === 'string' && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null));
+// Case-insensitive key lookup in a breakdown object ({ SHARE: 3 } / { share: 3 }).
+function pick(obj: unknown, ...keys: string[]): number | null {
+  if (!obj || typeof obj !== 'object') return null;
+  const lower = Object.fromEntries(Object.entries(obj as Record<string, unknown>).map(([k, v]) => [k.toLowerCase(), v]));
+  for (const k of keys) { const v = num(lower[k.toLowerCase()]); if (v != null) return v; }
+  return null;
+}
+
+// Share of viewers still watching (0-1) at `second`, from Facebook's retention graph. The graph is
+// either 41 points (0-40) spread over the video's length, or one point per second - told apart by the
+// last key. Values may be 0-1 or 0-100. null when there is no graph or no length to place it on.
+function retentionAt(graph: unknown, second: number | 'end', videoSeconds: number | null): number | null {
+  if (!graph || typeof graph !== 'object') return null;
+  const points = Object.entries(graph as Record<string, unknown>)
+    .map(([k, v]) => [Number(k), num(v)] as const)
+    .filter(([k, v]) => Number.isFinite(k) && v != null)
+    .sort((a, b) => a[0] - b[0]) as Array<readonly [number, number]>;
+  if (points.length < 2) return null;
+  const lastKey = points[points.length - 1][0];
+  const scale = points.some(([, v]) => v > 1.5) ? 100 : 1;
+  let key: number;
+  if (second === 'end') key = lastKey;
+  else if (lastKey === 40 && videoSeconds && videoSeconds > 0) key = Math.round((second / videoSeconds) * 40);
+  else if (lastKey !== 40 || !videoSeconds) key = second;
+  else return null;
+  if (key > lastKey) return null;
+  // Nearest point at or before `key`.
+  let value = points[0][1];
+  for (const [k, v] of points) { if (k <= key) value = v; else break; }
+  return Math.round((value / scale) * 1000) / 1000;
+}
+
+type StatTarget = { queueId: number; page: ReelPage; videoId: string; liveAt: Date };
+
+async function reelStatTargets(supabase: SupabaseClient, days: number, onlyQueueId: number | null): Promise<StatTarget[]> {
+  let q = supabase.from('ReelQueuePages').select('"QueueId", "Page", "VideoId", "PostedAtUtc", "Scheduled"').not('PostedAtUtc', 'is', null).not('VideoId', 'is', null);
+  if (onlyQueueId) q = q.eq('QueueId', onlyQueueId);
+  const { data: pages, error } = await q;
+  if (error) throw new Error(`Could not read ReelQueuePages: ${error.message}`);
+  const ids = [...new Set((pages ?? []).map((p: any) => p.QueueId))];
+  if (!ids.length) return [];
+  const { data: reels } = await supabase.from('ReelQueue').select('"QueueId", "ScheduledAtUtc", "PublishedAtUtc"').in('QueueId', ids);
+  const reelById = new Map((reels ?? []).map((r: any) => [r.QueueId, r]));
+  const now = Date.now();
+  const since = now - days * 24 * 60 * 60 * 1000;
+  return (pages ?? []).flatMap((p: any) => {
+    const reel: any = reelById.get(p.QueueId);
+    // A scheduled Reel only goes live at its scheduled time - no stats before then.
+    const liveAt = new Date(reel?.ScheduledAtUtc ?? reel?.PublishedAtUtc ?? p.PostedAtUtc);
+    if (liveAt.getTime() > now || (!onlyQueueId && liveAt.getTime() < since)) return [];
+    return [{ queueId: p.QueueId, page: p.Page as ReelPage, videoId: String(p.VideoId), liveAt }];
+  });
+}
+
+async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>): Promise<Response> {
+  const days = Math.min(Math.max(Number(body.days ?? 30) || 30, 1), 90);
+  const onlyQueueId = Number(body.queue_id ?? 0) || null;
+  const targets = await reelStatTargets(supabase, days, onlyQueueId);
+
+  // probe: one Reel per Page, every metric asked on its own, raw answers back, nothing saved.
+  if (body.probe) {
+    const probed: Record<string, unknown> = {};
+    for (const page of ['gma', 'rspetstop'] as ReelPage[]) {
+      const t = targets.find((x) => x.page === page);
+      if (!t) { probed[page] = 'no live Reel on this Page'; continue; }
+      const { token, graph } = pageCredentials(REEL_SECRET_PAGE[page]);
+      const auth = `access_token=${encodeURIComponent(token)}`;
+      const metrics: Record<string, unknown> = {};
+      for (const m of REEL_STAT_METRICS) {
+        const r = await graphGet(`${graph}/${t.videoId}/video_insights?metric=${m}&${auth}`);
+        metrics[m] = r.ok ? (r.json?.data?.length ? r.json.data.map((d: any) => ({ period: d.period, values: d.values })) : 'returned no data') : `ERROR ${r.fail.message}`;
+      }
+      const fields: Record<string, unknown> = {};
+      for (const f of ['length', 'comments.limit(0).summary(total_count)', 'reactions.limit(0).summary(total_count)', 'likes.limit(0).summary(total_count)', 'permalink_url', 'post_id']) {
+        const r = await graphGet(`${graph}/${t.videoId}?fields=${f}&${auth}`);
+        fields[f] = r.ok ? r.json : `ERROR ${r.fail.message}`;
+      }
+      probed[page] = { queue_id: t.queueId, video_id: t.videoId, live_at: t.liveAt.toISOString(), metrics, fields };
+    }
+    return jsonResponse({ ok: true, probe: true, targets: targets.length, results: probed });
+  }
+
+  const statDate = manilaDate(new Date());
+  const refused: Record<string, Map<string, string>> = { gma: new Map(), rspetstop: new Map() };
+  const pageBlocked: Partial<Record<ReelPage, string>> = {};
+  const rows: Record<string, unknown>[] = [];
+  const failures: Array<{ queue_id: number; page: ReelPage; error: string }> = [];
+
+  for (const t of targets) {
+    if (pageBlocked[t.page]) continue;
+    try {
+      const { token, graph } = pageCredentials(REEL_SECRET_PAGE[t.page]);
+      const auth = `access_token=${encodeURIComponent(token)}`;
+      const bad = refused[t.page];
+      const metricErrors: Record<string, string> = Object.fromEntries(bad);
+      let values: Record<string, unknown> = {};
+      const wanted = REEL_STAT_METRICS.filter((m) => !bad.has(m));
+      if (wanted.length) {
+        const all = await graphGet(`${graph}/${t.videoId}/video_insights?metric=${wanted.join(',')}&${auth}`);
+        if (all.ok) {
+          values = insightValues(all.json);
+        } else if (all.fail.permission) {
+          pageBlocked[t.page] = all.fail.message;
+          continue;
+        } else {
+          for (const m of wanted) {
+            const one = await graphGet(`${graph}/${t.videoId}/video_insights?metric=${m}&${auth}`);
+            if (one.ok) Object.assign(values, insightValues(one.json));
+            else if (one.fail.permission) { pageBlocked[t.page] = one.fail.message; break; }
+            else { bad.set(m, one.fail.message); metricErrors[m] = one.fail.message; }
+          }
+          if (pageBlocked[t.page]) continue;
+        }
+      }
+      for (const m of wanted) if (!(m in values) && !metricErrors[m]) metricErrors[m] = 'not returned for this Reel';
+
+      // Length + reactions / comments counts from the video itself (each asked alone: one refused
+      // field fails the whole request).
+      const field = async (f: string) => {
+        const r = await graphGet(`${graph}/${t.videoId}?fields=${f}&${auth}`);
+        if (!r.ok) { metricErrors[f.split('.')[0]] = r.fail.message; return null; }
+        return r.json;
+      };
+      const lengthJson = await field('length');
+      const commentsJson = await field('comments.limit(0).summary(total_count)');
+      const reactionsJson = await field('reactions.limit(0).summary(total_count)');
+
+      const videoSeconds = num(lengthJson?.length);
+      const social = values.post_video_social_actions;
+      const byReaction = values.post_video_likes_by_reaction_type;
+      const reactionSum = byReaction && typeof byReaction === 'object'
+        ? Object.values(byReaction as Record<string, unknown>).reduce<number>((s, v) => s + (num(v) ?? 0), 0) : null;
+      const retention = values.post_video_retention_graph && typeof values.post_video_retention_graph === 'object' ? values.post_video_retention_graph : null;
+      // Facebook gives watch times in milliseconds.
+      const ms = (v: unknown) => { const n = num(v); return n == null ? null : Math.round(n / 10) / 100; };
+
+      rows.push({
+        QueueId: t.queueId,
+        Page: t.page,
+        StatDate: statDate,
+        VideoId: t.videoId,
+        FetchedAtUtc: new Date().toISOString(),
+        VideoSeconds: videoSeconds,
+        Plays: num(values.blue_reels_play_count) ?? num(values.fb_reels_total_plays),
+        Reach: num(values.post_impressions_unique),
+        AvgWatchSeconds: ms(values.post_video_avg_time_watched),
+        TotalWatchSeconds: ms(values.post_video_view_time),
+        Retention: retention,
+        Watching3s: retentionAt(retention, 3, videoSeconds),
+        Watching10s: retentionAt(retention, 10, videoSeconds),
+        WatchingEnd: retentionAt(retention, 'end', videoSeconds),
+        Reactions: num(reactionsJson?.reactions?.summary?.total_count) ?? reactionSum ?? pick(social, 'like', 'reaction'),
+        Comments: num(commentsJson?.comments?.summary?.total_count) ?? pick(social, 'comment'),
+        Shares: pick(social, 'share'),
+        Follows: num(values.post_video_followers),
+        Raw: values,
+        MetricErrors: Object.keys(metricErrors).length ? metricErrors : null
+      });
+    } catch (err) {
+      failures.push({ queue_id: t.queueId, page: t.page, error: errorText(err) });
+    }
+  }
+
+  if (rows.length) {
+    const { error } = await supabase.from('ReelStats').upsert(rows, { onConflict: 'QueueId,Page,StatDate' });
+    if (error) return jsonResponse({ error: `Could not save ReelStats: ${error.message}` }, 500);
+  }
+
+  const blocked = Object.entries(pageBlocked).map(([page, message]) => ({ page, message }));
+  const result: Record<string, unknown> = {
+    ok: blocked.length === 0 && failures.length === 0,
+    stat_date: statDate,
+    reels_checked: targets.length,
+    rows_saved: rows.length,
+    metrics_refused: Object.fromEntries(Object.entries(refused).map(([p, m]) => [p, Object.fromEntries(m)])),
+    pages_blocked: blocked.length ? blocked : undefined,
+    failures: failures.length ? failures : undefined
+  };
+  if (blocked.length) {
+    result.error = `Facebook refused insights for ${blocked.map((b) => REEL_PAGE_LABEL[b.page as ReelPage]).join(' and ')} - the Page token likely lacks the read_insights permission: ${blocked.map((b) => b.message).join(' | ')}`;
+  }
+  if (body.markdown) result.markdown = await reelStatsMarkdown(supabase);
+  return jsonResponse(result, blocked.length && !rows.length ? 502 : 200);
+}
+
+// marketing/reels/stats.md - plain markdown for the daily reel run and Roie: the latest numbers per
+// Reel per Page (all Reels that have stats), newest Reel first.
+async function reelStatsMarkdown(supabase: SupabaseClient): Promise<string> {
+  const { data: stats } = await supabase.from('ReelStats').select('*').order('StatDate', { ascending: false }).limit(5000);
+  const latest = new Map<string, any>();
+  const previous = new Map<string, any>();
+  for (const s of stats ?? []) {
+    const key = `${s.QueueId}|${s.Page}`;
+    if (!latest.has(key)) latest.set(key, s);
+    else if (!previous.has(key)) previous.set(key, s);
+  }
+  const ids = [...new Set([...latest.values()].map((s) => s.QueueId))];
+  const { data: reels } = ids.length
+    ? await supabase.from('ReelQueue').select('"QueueId", "FolderName", "Script", "ScheduledAtUtc", "PublishedAtUtc"').in('QueueId', ids)
+    : { data: [] as any[] };
+  const reelById = new Map((reels ?? []).map((r: any) => [r.QueueId, r]));
+
+  const dash = (v: unknown) => (v == null || v === '' ? '-' : String(v));
+  const secs = (v: unknown) => { const n = num(v); return n == null ? '-' : `${n.toFixed(1)}s`; };
+  const pct = (v: unknown) => { const n = num(v); return n == null ? '-' : `${Math.round(n * 100)}%`; };
+  const cell = (s: string) => s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+  const title = (r: any) => {
+    const first = String(r?.Script ?? '').split('\n').map((l) => l.trim()).find(Boolean);
+    return cell((first ? first.replace(/^title\s*[:-]\s*/i, '') : '') || r?.FolderName || '?').slice(0, 70);
+  };
+
+  const list = [...latest.values()].map((s) => {
+    const r: any = reelById.get(s.QueueId);
+    const liveAt = new Date(r?.ScheduledAtUtc ?? r?.PublishedAtUtc ?? s.FetchedAtUtc);
+    return { s, r, liveAt, prev: previous.get(`${s.QueueId}|${s.Page}`) };
+  }).sort((a, b) => b.liveAt.getTime() - a.liveAt.getTime() || a.s.Page.localeCompare(b.s.Page));
+
+  const updated = new Date(Date.now() + MANILA_OFFSET_MS).toISOString().replace('T', ' ').slice(0, 16);
+  const lines = [
+    '# Reel stats',
+    '',
+    `Updated ${updated} (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.`,
+    'Totals are lifetime numbers as of the "Read" date. "New plays" = plays since the previous day\'s read.',
+    '"Watching" = share of viewers still watching at 3 s, 10 s and the end (from Facebook\'s retention graph).',
+    '"-" = Facebook did not return that number for this Reel.',
+    '',
+    '| Live (Manila) | Reel | Page | Length | Plays | New plays | Reach | Avg watch | Watching 3s | 10s | End | Reactions | Comments | Shares | Follows | Read |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'
+  ];
+  for (const { s, r, liveAt, prev } of list) {
+    const newPlays = num(s.Plays) != null && num(prev?.Plays) != null ? `+${Math.max(0, Number(s.Plays) - Number(prev.Plays))}` : '-';
+    lines.push(`| ${manilaDate(liveAt)} | ${title(r)} (\`${cell(String(r?.FolderName ?? s.QueueId))}\`) | ${REEL_PAGE_LABEL[s.Page as ReelPage] ?? s.Page} | ${secs(s.VideoSeconds)} | ${dash(s.Plays)} | ${newPlays} | ${dash(s.Reach)} | ${secs(s.AvgWatchSeconds)} | ${pct(s.Watching3s)} | ${pct(s.Watching10s)} | ${pct(s.WatchingEnd)} | ${dash(s.Reactions)} | ${dash(s.Comments)} | ${dash(s.Shares)} | ${dash(s.Follows)} | ${s.StatDate} |`);
+  }
+  if (!list.length) lines.push('| - | No Reel stats yet | - | - | - | - | - | - | - | - | - | - | - | - | - | - |');
+
+  // Metrics Facebook refused on the latest reads, so a "-" column can be explained.
+  const refusedNow = new Map<string, string>();
+  for (const { s } of list) for (const [m, msg] of Object.entries((s.MetricErrors ?? {}) as Record<string, string>)) if (!refusedNow.has(m)) refusedNow.set(m, msg);
+  if (refusedNow.size) {
+    lines.push('', 'Not available from Facebook on the latest reads:');
+    for (const [m, msg] of refusedNow) lines.push(`- \`${m}\`: ${cell(String(msg)).slice(0, 160)}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
 async function handleReelAction(supabase: SupabaseClient, action: string, body: Record<string, unknown>, actor: string): Promise<Response> {
   if (action === 'queue_reel') {
     const folder = String(body.folder ?? '').trim();
@@ -775,6 +1066,8 @@ async function handleReelAction(supabase: SupabaseClient, action: string, body: 
     }
     return jsonResponse({ ok: true, ...body200 });
   }
+
+  if (action === 'reel_stats') return await reelStats(supabase, body);
 
   // action === 'reel_status'
   const queueId = Number(body.queue_id ?? 0);

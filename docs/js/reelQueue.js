@@ -1,8 +1,11 @@
 // Reel Queue page (super users only) - Facebook Reels published automatically by the GitHub Action
 // .github/workflows/publish-reel.yml through the facebook-page-post Edge Function
 // (queue_reel / post_reel / reel_status). Data: admin_reel_queue_list (sql/supabase_reel_queue.sql).
+// Stats column: admin_reel_stats_list (sql/supabase_reel_stats.sql) - the latest numbers the nightly
+// reel-stats Action read from Facebook, per Page.
 let currentSession = null;
 let queueRows = [];
+let statsByReel = new Map();   // queue_id -> [stats rows, one per Page]
 let loadGeneration = 0;
 
 const PAGE_LABELS = { gma: 'GMA', rspetstop: 'RS Pet Stop', both: 'Both' };
@@ -38,13 +41,33 @@ function pageLinks(row) {
   return links.join('') || '<span class="muted">-</span>';
 }
 
+function statsCell(queueId) {
+  const rows = statsByReel.get(queueId) || [];
+  if (!rows.length) return '<span class="muted">-</span>';
+  const n = (v) => (v === null || v === undefined ? '-' : Number(v).toLocaleString('en-PH'));
+  const pct = (v) => (v === null || v === undefined ? '-' : `${Math.round(Number(v) * 100)}%`);
+  const secs = (v) => (v === null || v === undefined ? '-' : `${Number(v).toFixed(1)}s`);
+  return rows.map((s) => {
+    const newPlays = s.plays != null && s.plays_prev_day != null ? ` (+${Math.max(0, s.plays - s.plays_prev_day)})` : '';
+    const watching = [s.watching_3s, s.watching_10s, s.watching_end].some((v) => v != null)
+      ? `<div>Watching 3s ${pct(s.watching_3s)} · 10s ${pct(s.watching_10s)} · end ${pct(s.watching_end)}</div>` : '';
+    return `<div style="margin-bottom:6px;">
+        <strong>${escapeHtml(PAGE_LABELS[s.page] || s.page)}</strong>: ${n(s.plays)} plays${newPlays} · reach ${n(s.reach)}
+        <div>Avg watch ${secs(s.avg_watch_seconds)}${s.video_seconds != null ? ` of ${secs(s.video_seconds)}` : ''}</div>
+        ${watching}
+        <div>${n(s.reactions)} reactions · ${n(s.comments)} comments · ${n(s.shares)} shares · ${n(s.follows)} follows</div>
+        <div class="muted">Read ${escapeHtml(s.stat_date)}</div>
+      </div>`;
+  }).join('');
+}
+
 function render() {
   const filter = document.getElementById('statusFilter').value;
   const rows = queueRows.filter((r) => !filter || r.status === filter);
   document.getElementById('countNote').textContent = `${rows.length} of ${queueRows.length} reel${queueRows.length === 1 ? '' : 's'}`;
   const tbody = document.getElementById('queueTableBody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="muted">No reels yet. Push a folder to marketing/reels/outbox/ to add one.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="muted">No reels yet. Push a folder to marketing/reels/outbox/ to add one.</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map((r) => {
@@ -63,6 +86,7 @@ function render() {
         <td><span class="badge ${STATUS_BADGES[r.status] || ''}">${escapeHtml(r.status)}</span>
           ${r.published_at ? `<div class="muted">${escapeHtml(when(r.published_at))}</div>` : ''}</td>
         <td>${pageLinks(r)}</td>
+        <td style="min-width:240px;">${statsCell(r.queue_id)}</td>
         <td>${canCheck ? `<button class="btn btn-secondary btn-sm" type="button" data-check="${r.queue_id}">Check</button>` : ''}</td>
       </tr>`;
   }).join('');
@@ -76,10 +100,12 @@ async function loadQueue() {
   const errorBox = document.getElementById('loadError');
   errorBox.classList.add('hidden');
   const thisGeneration = ++loadGeneration;
-  const { data, error } = await supabaseClient.rpc('admin_reel_queue_list', {
-    p_admin_username: currentSession.username,
-    p_admin_password: currentSession.password
-  });
+  const creds = { p_admin_username: currentSession.username, p_admin_password: currentSession.password };
+  // Both at once; stats are optional (the list still shows if the stats SQL isn't there yet).
+  const [{ data, error }, stats] = await Promise.all([
+    supabaseClient.rpc('admin_reel_queue_list', creds),
+    supabaseClient.rpc('admin_reel_stats_list', creds)
+  ]);
   if (thisGeneration !== loadGeneration) return;
   if (error) {
     errorBox.textContent = error.message;
@@ -87,6 +113,12 @@ async function loadQueue() {
     return;
   }
   queueRows = Array.isArray(data) ? data : [];
+  statsByReel = new Map();
+  for (const s of (Array.isArray(stats.data) ? stats.data : [])) {
+    if (!statsByReel.has(s.queue_id)) statsByReel.set(s.queue_id, []);
+    statsByReel.get(s.queue_id).push(s);
+  }
+  for (const list of statsByReel.values()) list.sort((a, b) => String(a.page).localeCompare(String(b.page)));
   render();
 }
 
