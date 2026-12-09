@@ -22,6 +22,16 @@ function calcSizeText(keepUnit, val, ids, unitId, inches) {
   return `${inches.map(fmtIn).join('x')}in`;
 }
 
+// "+2 Vertical / 1 Horizontal Braces" for a stand with extra braces per layer - '' when none.
+function calcStandBracesText(s) {
+  const extraV = Number(s && s.extraVerticalBraces) || 0;
+  const horiz = Number(s && s.horizontalBraces) || 0;
+  const bits = [];
+  if (extraV > 0) bits.push(`+${extraV} Vertical`);
+  if (horiz > 0) bits.push(`${horiz} Horizontal`);
+  return bits.length ? `${bits.join(' / ')} Braces per layer` : '';
+}
+
 const CALC_TUBULAR_LABELS ={ '1x1': '1x1', '1.5x1.5': '1 1/2x1 1/2', '2x2': '2x2' };
 
 // The posted snapshot dressed up as the calculator window the line builders below expect
@@ -176,6 +186,8 @@ function buildAquariumDrawingUrlFrom(n, checked, val, acc, components) {
     params.set('standEnabled', '1');
     params.set('standLayers', String(s.layers));
     params.set('standTubular', String(s.tubular));
+    if (s.extraVerticalBraces) params.set('standExtraVerticalBraces', String(s.extraVerticalBraces));
+    if (s.horizontalBraces) params.set('standHorizontalBraces', String(s.horizontalBraces));
     if (s.stainless) params.set('standStainless', '1');
     else if (val('standPaint') === 'Black' || val('standPaint') === 'White') params.set('standPaint', val('standPaint'));
     if (s.cabinet) {
@@ -263,6 +275,7 @@ function buildAquariumCalcLines(win, opts = {}) {
     const standBits = [`${s.layers}-Layer ${CALC_TUBULAR_LABELS[s.tubular] || s.tubular} Tubular${s.stainless ? ' (Stainless)' : ''}`, `${fmtIn(s.heightInches)}in height`];
     // Black / White paint from the aquarium calculator's stand step (spec only) - not for stainless.
     const standPaint = s.stainless ? '' : val('standPaint');
+    if (calcStandBracesText(s)) standBits.push(calcStandBracesText(s));
     if (standPaint) standBits.push(`${standPaint} Paint`);
     if (s.cabinet) standBits.push('Cabinet');
     if (s.canopy) standBits.push('Canopy');
@@ -311,6 +324,7 @@ function buildStandCalcLines(win, opts = {}) {
   const paint = n.stainless ? '' : (doc.getElementById('paint')?.value || '');
 
   const bits = [calcSizeText(opts.keepUnit, val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), `${n.layers}-Layer ${tubular} Tubular${n.stainless ? ' (Stainless)' : ''}`];
+  if (calcStandBracesText(n)) bits.push(calcStandBracesText(n));
   if (paint) bits.push(`${paint} Paint`);
   if (n.cabinet) bits.push('Cabinet');
   if (n.canopy) bits.push('Canopy');
@@ -324,6 +338,8 @@ function buildStandCalcLines(win, opts = {}) {
     layers: String(n.layers),
     tubular: String(n.tubular)
   });
+  if (n.extraVerticalBraces) params.set('extraVerticalBraces', String(n.extraVerticalBraces));
+  if (n.horizontalBraces) params.set('horizontalBraces', String(n.horizontalBraces));
   if (n.stainless) params.set('stainless', '1');
   else if (paint === 'Black' || paint === 'White') params.set('paint', paint);
   if (n.cabinet) {
@@ -345,6 +361,7 @@ function buildStandCalcLines(win, opts = {}) {
     `Top size (L x W): ${fmtIn(n.lengthInches)} x ${fmtIn(n.widthInches)} in`
       + customEnteredSizeText(n.unit, [doc.getElementById('length')?.value, doc.getElementById('width')?.value]),
     `Frame: ${n.layers}-layer, ${tubular} in tubular, ${n.stainless ? 'Stainless steel' : `Standard steel, ${paint ? `${paint.toUpperCase()} PAINT` : 'painted'}`}`,
+    `Braces per layer: ${Math.max(1, Math.ceil(n.lengthInches / 36)) + (Number(n.extraVerticalBraces) || 0)} vertical (front-to-back)${n.horizontalBraces ? `, ${n.horizontalBraces} horizontal (left-to-right)` : ''}`,
     `Height: ${fmtIn(n.heightInches)} in total floor-to-top${Number(n.footingInches) > 0 ? ` (includes ${fmtIn(n.footingInches)} in footing)` : ''}`,
     `Cabinet: ${n.cabinet ? `Yes - ${n.cabinetType || ''} ${n.cabinetDoors ? `${n.cabinetDoors} doors` : ''}`.trim() : 'No (open frame)'}`,
     `Canopy: ${n.canopy ? `Yes${n.canopyHeightInches ? ` - ${fmtIn(n.canopyHeightInches)} in high` : ''}` : 'No'}`,

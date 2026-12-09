@@ -1522,7 +1522,11 @@ function drawCustomStandOnActiveCanvas(result) {
   // Each frame also gets its own cross brace(s) - same "one brace per 3ft of length" the pricing
   // math already charges for (see computeStandRetailPrice's bracesPerFrame), so the sketch matches
   // a real tubular stand's look (crossbar reinforcing each shelf, as in a real welded frame).
-  const bracesPerFrame = Math.max(1, Math.ceil(lengthIn / 36));
+  // Plus any extra front-to-back ("vertical") braces and left-to-right ("horizontal") braces the
+  // customer added - same per-layer counts the price uses, each set spaced evenly in the frame.
+  const standardBraces = Math.max(1, Math.ceil(lengthIn / 36));
+  const bracesPerFrame = standardBraces + (Number(dims.extraVerticalBraces) || 0);
+  const horizontalBraces = Number(dims.horizontalBraces) || 0;
   ctx.lineWidth = 2.4;
   for (let i = 0; i < layers; i += 1) {
     const t = layers === 1 ? 0 : i / (layers - 1);
@@ -1543,6 +1547,13 @@ function drawCustomStandOnActiveCanvas(result) {
       ctx.beginPath();
       ctx.moveTo(frontLeft + bt * frontWidth, y);
       ctx.lineTo(backLeft + bt * frontWidth, backY);
+      ctx.stroke();
+    }
+    for (let h = 1; h <= horizontalBraces; h += 1) {
+      const ht = h / (horizontalBraces + 1);
+      ctx.beginPath();
+      ctx.moveTo(frontLeft + ht * depth, y - ht * depth * 0.48);
+      ctx.lineTo(frontLeft + frontWidth + ht * depth, y - ht * depth * 0.48);
       ctx.stroke();
     }
     ctx.lineWidth = 2.4;
@@ -1672,8 +1683,8 @@ function drawCustomStandOnActiveCanvas(result) {
     ctx.strokeRect(sumpLeft, sumpTop, sumpWidth, sumpHeight);
 
     ctx.lineWidth = 1;
-    for (let b = 1; b <= bracesPerFrame; b += 1) {
-      const bx = sumpLeft + (b / (bracesPerFrame + 1)) * sumpWidth;
+    for (let b = 1; b <= standardBraces; b += 1) {
+      const bx = sumpLeft + (b / (standardBraces + 1)) * sumpWidth;
       ctx.beginPath();
       ctx.moveTo(bx, sumpTop + 2);
       ctx.lineTo(bx, sumpBottom - 2);
@@ -1997,6 +2008,8 @@ function buildCustomStandPayload() {
     height: document.getElementById('standHeight').value,
     unit: unit,
     layers: document.getElementById('standLayers').value,
+    extraVerticalBraces: document.getElementById('standExtraVerticalBraces').value,
+    horizontalBraces: document.getElementById('standHorizontalBraces').value,
     tubular: selectedStandTubular,
     stainless: document.getElementById('standStainless').checked,
     cabinet: document.getElementById('standCabinet').checked,
@@ -2057,6 +2070,7 @@ function renderCustomStandSummary() {
   const qty = document.getElementById('standQty').value || '1';
   const layers = document.getElementById('standLayers').value || '2';
   const footing = document.getElementById('standFooting').value || '0';
+  const bracesText = standBracesText();
 
   const options = [
     ['Stainless', document.getElementById('standStainless').checked],
@@ -2102,6 +2116,7 @@ function renderCustomStandSummary() {
     <div><strong>Unit of Measure:</strong> ${unit}</div>
     <div><strong>Quantity:</strong> ${qty}</div>
     <div><strong>Layers:</strong> ${layers}</div>
+    ${bracesText ? `<div><strong>Extra Braces:</strong> ${bracesText} per layer</div>` : ''}
     ${gapHtml}
     <div><strong>Footing:</strong> ${formatInCm(footing)}</div>
     <div><strong>Tubular:</strong> ${selectedStandTubular}</div>
@@ -2162,6 +2177,16 @@ async function updateCustomStandPriceEstimate() {
   box.innerHTML = customPriceHtml(result.totalPrice);
 }
 
+// "2 extra vertical, 1 horizontal" - empty when no extra braces were added.
+function standBracesText() {
+  const extraV = Math.max(0, Math.round(Number(document.getElementById('standExtraVerticalBraces').value) || 0));
+  const horiz = Math.max(0, Math.round(Number(document.getElementById('standHorizontalBraces').value) || 0));
+  const bits = [];
+  if (extraV > 0) bits.push(`${extraV} extra vertical`);
+  if (horiz > 0) bits.push(`${horiz} horizontal`);
+  return bits.join(', ');
+}
+
 function buildCustomStandSpecText() {
   const length = document.getElementById('standLength').value;
   const width = document.getElementById('standWidth').value;
@@ -2170,6 +2195,8 @@ function buildCustomStandSpecText() {
   const layers = document.getElementById('standLayers').value;
 
   const opts = [`${document.getElementById('standFooting').value}in footing`];
+  const bracesText = standBracesText();
+  if (bracesText) opts.push(`Braces per layer: ${bracesText}`);
   if (document.getElementById('standStainless').checked) opts.push('Stainless');
   if (document.getElementById('standCabinet').checked) opts.push('Cabinet');
   if (document.getElementById('standSumpHolder').checked) {
@@ -2206,6 +2233,8 @@ function resetCustomStandBuilder() {
   document.getElementById('standQty').value = '1';
   document.getElementById('standUnit').value = '';
   document.getElementById('standLayers').value = '2';
+  document.getElementById('standExtraVerticalBraces').value = '0';
+  document.getElementById('standHorizontalBraces').value = '0';
   selectStandTubular('1x1');
   document.getElementById('standTubular1x1').classList.remove('option-disabled');
   document.getElementById('standTubular1_5x1_5').classList.remove('option-disabled');
@@ -4193,7 +4222,7 @@ async function runDeliveryEstimate() {
     document.getElementById('standSumpWidthRow').classList.toggle('hidden', !event.target.checked);
     updateCustomStandPriceEstimate();
   });
-  ['standLength', 'standWidth', 'standLayers', 'standSumpWidth', 'standFooting'].forEach((id) => {
+  ['standLength', 'standWidth', 'standLayers', 'standExtraVerticalBraces', 'standHorizontalBraces', 'standSumpWidth', 'standFooting'].forEach((id) => {
     document.getElementById(id).addEventListener('input', () => updateCustomStandPriceEstimate());
   });
   // Separate listener (not lumped into the array above) - typing into Height directly means the

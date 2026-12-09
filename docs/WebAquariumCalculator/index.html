@@ -565,6 +565,18 @@
               </div>
 
               <div class="field">
+                <label for="standExtraVerticalBraces">Extra vertical braces (per layer)</label>
+                <input id="standExtraVerticalBraces" type="number" value="0" min="0" max="10" step="1">
+                <div class="field-help">Front-to-back, added to the standard 1 per 3ft of length. Spaced evenly on every layer.</div>
+              </div>
+
+              <div class="field">
+                <label for="standHorizontalBraces">Horizontal braces (per layer)</label>
+                <input id="standHorizontalBraces" type="number" value="0" min="0" max="10" step="1">
+                <div class="field-help">Left-to-right, full length. Spaced evenly across the width of every layer.</div>
+              </div>
+
+              <div class="field">
                 <label for="standQuantity">Stand quantity</label>
                 <input id="standQuantity" type="number" value="1" min="1" step="1">
                 <div class="field-help">Total stands in the quote - stays 1 unless you change it.</div>
@@ -970,9 +982,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/config.js"></script>
   <script src="../js/supabaseClient.js"></script>
-  <script src="./custom-aquarium-calculator.js?v=sumpsticker3"></script>
+  <script src="./custom-aquarium-calculator.js?v=braces1"></script>
   <script src="../js/glassCutList.js"></script>
-  <script src="../js/calcEmbedLines.js?v=keepunit1"></script>
+  <script src="../js/calcEmbedLines.js?v=braces1"></script>
   <script>
     var calculateButton = document.getElementById('calculate');
     var addToSaleButton = document.getElementById('addToSale');
@@ -1197,6 +1209,16 @@
     function formatInCm(inches) {
       var n = Number(inches) || 0;
       return round1(n) + '" (' + round1(n * 2.54) + ' cm)';
+    }
+
+    // " (+2 vertical, 1 horizontal braces)" after the layer count - empty when no extra braces.
+    function bracesDetailText(stand) {
+      var extraV = Number(stand && stand.extraVerticalBraces) || 0;
+      var horiz = Number(stand && stand.horizontalBraces) || 0;
+      var bits = [];
+      if (extraV > 0) bits.push('+' + extraV + ' vertical');
+      if (horiz > 0) bits.push(horiz + ' horizontal');
+      return bits.length ? ' (' + bits.join(', ') + ' braces)' : '';
     }
 
     function formatDimsInCm(l, w, h) {
@@ -1851,7 +1873,7 @@
     // (stand.html): four posts, one frame per layer (equal gaps above the footing), cross braces
     // front-to-back and small feet. Same oblique projection as the tank (depth right, x0.48 up), so
     // its footprint lines up with the tank's bottom. finish = 'Stainless' | 'Black' | 'White' | ''.
-    function drawTankStand(left, top, width, height, depth, layers, footPx, tubePx, finish, bracesPerFrame, gapIn) {
+    function drawTankStand(left, top, width, height, depth, layers, footPx, tubePx, finish, bracesPerFrame, gapIn, horizontalBraces) {
       var PALETTES = {
         Stainless: { front: '#a3aeba', back: '#cbd3dc', shine: 'rgba(255,255,255,0.75)', foot: '#7b8794' },
         White: { front: '#eef1f4', back: '#dfe4ea', shine: null, foot: '#8a94a3', outline: '#9aa6b4' },
@@ -1915,11 +1937,18 @@
         tube(left, y, left + dx, y - dy, p.back, backW);
       });
 
-      // Cross braces front-to-back on each frame (one per ~36in of length, as on stand.html).
+      // Cross braces front-to-back on each frame (one per ~36in of length plus any extra, as on
+      // stand.html), plus any horizontal (left-to-right) braces - same counts the price uses.
       layerYs.forEach(function (y) {
         for (var b = 1; b <= bracesPerFrame; b++) {
           var bx = left + width * b / (bracesPerFrame + 1);
           tube(bx, y, bx + dx, y - dy, p.back, Math.max(1.4, backW * 0.8));
+        }
+        // Optional horizontal braces left-to-right, spaced evenly across the depth.
+        var hCount = horizontalBraces || 0;
+        for (var h = 1; h <= hCount; h++) {
+          var ht = h / (hCount + 1);
+          tube(left + dx * ht, y - dy * ht, left + width + dx * ht, y - dy * ht, p.back, Math.max(1.4, backW * 0.8));
         }
       });
 
@@ -2087,8 +2116,9 @@
           ? window.rsComputeStandGapInches(standIn, standFootIn, standLayers, tubularValue) : null;
         drawTankStand(frontLeft, standTop, frontWidth, standHeight, depth, standLayers,
           standFootIn * scale, Math.max(2.2, Math.min(6, tubeIn * scale)),
-          showStainless ? 'Stainless' : byId('standPaint').value, Math.max(1, Math.ceil(lengthIn / 36)),
-          standGapIn);
+          showStainless ? 'Stainless' : byId('standPaint').value,
+          Math.max(1, Math.ceil(lengthIn / 36)) + (Number(standInfo.extraVerticalBraces) || 0),
+          standGapIn, Number(standInfo.horizontalBraces) || 0);
       }
 
       // Front panel: water/glass gradient (paler at the surface, deeper teal toward the
@@ -2712,6 +2742,8 @@
           tubular: byId('standTubular').value,
           height: byId('standHeightOverride').value,
           footingInches: byId('standFooting').value,
+          extraVerticalBraces: byId('standExtraVerticalBraces').value,
+          horizontalBraces: byId('standHorizontalBraces').value,
           stainless: byId('standStainless').checked,
           cabinet: byId('standCabinet').checked,
           cabinetDoors: byId('standCabinetDoors').value,
@@ -2821,7 +2853,7 @@
         (breakdownText ? '<span class="price-sub">' + breakdownText + '</span>' : '');
       dimensionsLine.textContent = 'Dimensions: ' + formatDimsInCm(result.normalized.lengthInches, result.normalized.widthInches, result.normalized.heightInches);
       if (result.normalized.stand && result.normalized.stand.enabled) {
-        byId('standInfo').textContent = 'Stand: ' + result.components.stand.toFixed(2) + ' | Tubular: ' + result.normalized.stand.tubular + ' | Layers: ' + result.normalized.stand.layers + ' | Height: ' + formatInCm(result.normalized.stand.heightInches) + ' | Footing: ' + formatInCm(result.normalized.stand.footingInches)
+        byId('standInfo').textContent = 'Stand: ' + result.components.stand.toFixed(2) + ' | Tubular: ' + result.normalized.stand.tubular + ' | Layers: ' + result.normalized.stand.layers + bracesDetailText(result.normalized.stand) + ' | Height: ' + formatInCm(result.normalized.stand.heightInches) + ' | Footing: ' + formatInCm(result.normalized.stand.footingInches)
           + (result.normalized.stand.cabinet ? ' | Cabinet: ' + result.normalized.stand.cabinetPrice.toFixed(2) : '')
           + (result.normalized.stand.canopy ? ' | Canopy: ' + result.normalized.stand.canopyPrice.toFixed(2) : '');
         var heightIsOverride = Number(byId('standHeightOverride').value) > 0;
@@ -3034,7 +3066,7 @@
       }
 
       if (n.stand) {
-        rows.push(['Stand', 'Layers: ' + n.stand.layers + ' | Tubular: ' + (DETAILS_TUBULAR_LABELS[n.stand.tubular] || n.stand.tubular) + ' | Height: ' + formatInCm(n.stand.heightInches) + ' | Footing: ' + formatInCm(n.stand.footingInches)]);
+        rows.push(['Stand', 'Layers: ' + n.stand.layers + bracesDetailText(n.stand) + ' | Tubular: ' + (DETAILS_TUBULAR_LABELS[n.stand.tubular] || n.stand.tubular) + ' | Height: ' + formatInCm(n.stand.heightInches) + ' | Footing: ' + formatInCm(n.stand.footingInches)]);
 
         var standExtras = [];
         if (n.stand.stainless) standExtras.push('Stainless');
@@ -3544,7 +3576,7 @@
         'holeCount', 'dividerCount',
         'panelFrontTempered', 'panelFrontLowIron', 'panelBackTempered', 'panelBackLowIron', 'panelLeftTempered', 'panelLeftLowIron',
         'panelRightTempered', 'panelRightLowIron', 'panelBottomTempered', 'panelBottomLowIron',
-        'sumpEnabled', 'aquascape', 'enclosure', 'turtleTank', 'standEnabled', 'standLayers', 'standTubular', 'standHeightOverride', 'standFooting', 'standQuantity', 'standStainless', 'standPaint', 'standCabinet', 'standCabinetType', 'standCabinetDoors', 'standCanopy', 'standCanopyHeight', 'standSumpHolder', 'standSumpWidth', 'sumpType', 'sumpLength', 'sumpWidth', 'sumpHeight',
+        'sumpEnabled', 'aquascape', 'enclosure', 'turtleTank', 'standEnabled', 'standLayers', 'standTubular', 'standHeightOverride', 'standFooting', 'standExtraVerticalBraces', 'standHorizontalBraces', 'standQuantity', 'standStainless', 'standPaint', 'standCabinet', 'standCabinetType', 'standCabinetDoors', 'standCanopy', 'standCanopyHeight', 'standSumpHolder', 'standSumpWidth', 'sumpType', 'sumpLength', 'sumpWidth', 'sumpHeight',
         'sumpUnit', 'sumpGlass', 'sumpQuantity', 'sumpDividerCount', 'sumpDividerHeight', 'sumpDrainValves', 'sumpRaisedChamber', 'raisedChamberHeight', 'raisedChamberLength', 'sumpTopDrawer', 'topDrawerQuantity', 'topDrawerLength', 'topDrawerWidth', 'topDrawerHeight',
         'piping', 'pipingDrain', 'overflowBox', 'filterMedias', 'submersibleLight', 'submersiblePump', 'allumTopCover', 'lightPrice',
         'lightQuantity', 'pumpPrice', 'pumpQuantity', 'stickerBackground', 'allSides', 'stickerBackgroundType', 'stickerBottom', 'stickerBottomType', 'specialNote'
@@ -3712,6 +3744,8 @@
         byId('standEnabled').checked = true;
         if (params.has('standLayers')) byId('standLayers').value = params.get('standLayers');
         if (params.has('standTubular')) byId('standTubular').value = params.get('standTubular');
+        if (params.has('standExtraVerticalBraces')) byId('standExtraVerticalBraces').value = params.get('standExtraVerticalBraces');
+        if (params.has('standHorizontalBraces')) byId('standHorizontalBraces').value = params.get('standHorizontalBraces');
         if (params.get('standStainless') === '1') byId('standStainless').checked = true;
         if (params.get('standPaint') === 'White' || params.get('standPaint') === 'Black') byId('standPaint').value = params.get('standPaint');
         if (params.get('standCabinet') === '1') byId('standCabinet').checked = true;
@@ -4095,7 +4129,8 @@
           standContext.stroke();
         });
 
-        var bracesPerFrame = Math.max(1, Math.ceil(lengthIn / 36));
+        var bracesPerFrame = Math.max(1, Math.ceil(lengthIn / 36)) + (Number(dims.extraVerticalBraces) || 0);
+        var horizontalBraces = Number(dims.horizontalBraces) || 0;
         standContext.lineWidth = 2.4;
         for (var i = 0; i < layers; i += 1) {
           var t = layers === 1 ? 0 : i / (layers - 1);
@@ -4116,6 +4151,14 @@
             standContext.beginPath();
             standContext.moveTo(frontLeft + bt * frontWidth, y);
             standContext.lineTo(backLeft + bt * frontWidth, backY);
+            standContext.stroke();
+          }
+          // Horizontal (left-to-right) braces, spaced evenly across the depth of the frame.
+          for (var hb = 1; hb <= horizontalBraces; hb += 1) {
+            var ht = hb / (horizontalBraces + 1);
+            standContext.beginPath();
+            standContext.moveTo(frontLeft + ht * depth, y - ht * depth * 0.48);
+            standContext.lineTo(frontLeft + frontWidth + ht * depth, y - ht * depth * 0.48);
             standContext.stroke();
           }
           standContext.lineWidth = 2.4;
@@ -4229,8 +4272,10 @@
           standContext.strokeRect(sumpLeft, sumpTop, sumpWidth, sumpHeight);
 
           standContext.lineWidth = 1;
-          for (var sb = 1; sb <= bracesPerFrame; sb += 1) {
-            var sbx = sumpLeft + (sb / (bracesPerFrame + 1)) * sumpWidth;
+          // Sump holder keeps the standard brace count only - extra braces apply to the stand's own layers.
+          var sumpBraces = Math.max(1, Math.ceil(lengthIn / 36));
+          for (var sb = 1; sb <= sumpBraces; sb += 1) {
+            var sbx = sumpLeft + (sb / (sumpBraces + 1)) * sumpWidth;
             standContext.beginPath();
             standContext.moveTo(sbx, sumpTop + 2);
             standContext.lineTo(sbx, sumpBottom - 2);
@@ -4319,6 +4364,8 @@
           heightInches: stand.heightInches,
           footingInches: stand.footingInches,
           layers: stand.layers,
+          extraVerticalBraces: stand.extraVerticalBraces,
+          horizontalBraces: stand.horizontalBraces,
           tubular: stand.tubular,
           sumpHolder: stand.sumpHolder,
           sumpWidth: stand.sumpWidth

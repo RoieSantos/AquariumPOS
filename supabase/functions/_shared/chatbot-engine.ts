@@ -188,6 +188,12 @@ interface StandComputeResult {
   totalFeetConsumed: number;
 }
 
+// Optional extra braces inside every layer's frame (2026-12-09) - whole number, 0-10.
+// Hand-ported from custom-aquarium-calculator.js's normalizeExtraBraces.
+function normalizeExtraBraces(value: unknown): number {
+  return Math.min(10, Math.max(0, Math.round(Number(value) || 0)));
+}
+
 function computeStandRetailPrice(
   lengthFeet: number,
   widthFeet: number,
@@ -196,14 +202,18 @@ function computeStandRetailPrice(
   tubular: string,
   stainless: boolean,
   sumpWidthFeet: number,
-  tubularRatesLookup: Record<string, number>
+  tubularRatesLookup: Record<string, number>,
+  extraVerticalBraces = 0,
+  horizontalBraces = 0
 ): StandComputeResult {
   const layerCount = Math.max(2, Math.round(Number(layers) || 2));
   const perimeterPerLayerFeet = 2 * (lengthFeet + widthFeet);
   const totalPerimeterFeet = perimeterPerLayerFeet * layerCount;
   const uprightsFeet = 4 * heightFeet;
-  const bracesPerFrame = Math.ceil(lengthFeet / 3);
-  const braceLengthPerFrameFeet = bracesPerFrame * widthFeet;
+  // Vertical (front-to-back) braces: 1 per 3ft of length + any extra; horizontal (left-to-right)
+  // braces run the full length. Every layer gets the same set.
+  const bracesPerFrame = Math.ceil(lengthFeet / 3) + normalizeExtraBraces(extraVerticalBraces);
+  const braceLengthPerFrameFeet = (bracesPerFrame * widthFeet) + (normalizeExtraBraces(horizontalBraces) * lengthFeet);
   const totalBraceLengthFeet = braceLengthPerFrameFeet * layerCount;
   const subtotalFeet = totalPerimeterFeet + uprightsFeet + totalBraceLengthFeet;
   const adjustedFeet = subtotalFeet * 1.22;
@@ -239,6 +249,8 @@ function computeStandRetailPrice(
 interface StandOptions {
   enabled?: boolean;
   layers?: number;
+  extraVerticalBraces?: number;
+  horizontalBraces?: number;
   tubular?: string;
   stainless?: boolean;
   cabinet?: boolean;
@@ -257,6 +269,8 @@ interface StandCalculation {
   breakdown: string;
   totalFeetConsumed: number;
   layers: number;
+  extraVerticalBraces: number;
+  horizontalBraces: number;
   tubular: string;
   stainless: boolean;
   cabinet: boolean;
@@ -385,6 +399,8 @@ function calculateStand(
   }
 
   const layers = Math.max(2, Math.round(Number(stand.layers) || 2));
+  const extraVerticalBraces = normalizeExtraBraces(stand.extraVerticalBraces);
+  const horizontalBraces = normalizeExtraBraces(stand.horizontalBraces);
   const tubularSafety = enforceStandTubularSafety(lengthInches, widthInches, glassThickness, stand.tubular || '1x1');
   const tubular = tubularSafety.tubular;
   const standHeightInches = getStandHeightInches(layers, tubular);
@@ -401,7 +417,9 @@ function calculateStand(
     tubular,
     stainless,
     inchesToFeet(sumpWidthInches),
-    buildTubularPriceLookup(tubularPricingSetupRows)
+    buildTubularPriceLookup(tubularPricingSetupRows),
+    extraVerticalBraces,
+    horizontalBraces
   );
   const plywood = calculateStandPlywood(lengthInches, widthInches, standHeightInches, stand, standUnit, extraPricingSetupRows);
 
@@ -412,6 +430,8 @@ function calculateStand(
     breakdown: [computed.breakdown].concat(plywood.breakdown).join('\n\n'),
     totalFeetConsumed: computed.totalFeetConsumed,
     layers,
+    extraVerticalBraces,
+    horizontalBraces,
     tubular,
     stainless,
     cabinet,
@@ -1127,6 +1147,8 @@ export const TOOLS: Anthropic.Tool[] = [
         turtle_tank: { type: 'boolean', description: 'Set true if the customer wants a turtle tank - an aquarium with a built-in basking area (a ledge above the water line with a ramp into the water). It raises the aquarium price, so only set it when they ask for a turtle tank / basking area.' },
         add_stand: { type: 'boolean', description: 'Set true only if the customer wants a matching stand included.' },
         stand_layers: { type: 'integer', description: 'Number of stand shelves/layers, minimum 2. Only used when add_stand is true.' },
+        stand_extra_vertical_braces: { type: 'integer', description: 'Extra front-to-back ("vertical") braces inside EACH stand layer, on top of the standard 1 per 3ft of length that every stand already has (0-10, default 0). Only set it when the customer asks for more/extra braces or a stronger/reinforced frame. Only used when add_stand is true.' },
+        stand_horizontal_braces: { type: 'integer', description: 'Left-to-right ("horizontal") braces running the full length inside EACH stand layer (0-10, default 0 - a standard stand has none). Only set it when the customer asks for them. Only used when add_stand is true.' },
         stand_tubular: { type: 'string', enum: ['1x1', '1.5x1.5', '2x2'], description: 'Stand frame tubular size. Only used when add_stand is true.' },
         stand_stainless: { type: 'boolean', description: 'Stainless steel stand frame instead of regular. Only used when add_stand is true.' },
         stand_paint: { type: 'string', enum: ['Black', 'White'], description: 'Stand paint color, if the customer said (not for a stainless stand). Doesn\'t change the price - it\'s shown on the drawing link. Only used when add_stand is true.' },
@@ -1577,6 +1599,7 @@ export function buildSystemPrompt(
     '- ENCLOSURE (terrarium/vivarium): we also build dry glass enclosures - for reptiles, amphibians, insects, etc. - with two sliding glass front doors (with handles and a lock), a mesh screen top for ventilation, and a vented bottom lip that holds the substrate. If the customer asks for an enclosure, terrarium, vivarium, or a tank for a reptile/lizard/gecko/snake/spider (anything that lives out of water), pass enclosure=true to compute_aquarium_quote and list "Enclosure" in the itemized summary. An enclosure is dry, so it cannot have a filtration sump or AIO, and it cannot be combined with a turtle tank (a turtle needs water - use turtle_tank for turtles instead). It costs more than a plain aquarium of the same size - only quote it through the tool. The drawing link shows the enclosure with its doors, mesh top and substrate.',
     '- Cabinet and canopy (optional, with a stand): a cabinet encloses the stand in panels (front doors, both sides and a closed back) - by default 2 doors per 3ft of length (3ft = 2 doors, 6ft = 4 doors), but the customer can ask for a different number. Cabinet and canopy come in two types (cabinet_type): Laminated Plywood (18mm, the default) or Aluminum (4mm ACP panels, a more premium, moisture-proof finish that costs more) - ask which they prefer if they want a cabinet or canopy. A canopy is a box cover on top of the tank (default 6 inches high). Both are priced by panel area (with a minimum charge), so only quote them through compute_aquarium_quote (stand_cabinet / canopy) - never estimate them yourself. Only offer them when the customer asks about a cabinet, canopy, or a closed/enclosed stand.',
     '- ACRYLIC SUMP COVER: we cut acrylic covers to size for a sump (filtration sump) - a flat acrylic panel that sits on top of the sump to keep splashing, evaporation and debris down. If the customer asks for a sump cover, a cover/lid for their sump, or an acrylic top for a sump, ask for the length and width of the sump top (the cover size) and quote it with compute_sticker_quote type "Acrylic Sump Cover" (no thickness choice). It is a different product from the Allum Top Cover (an aluminum top cover add-on), and it is priced differently from a plain Acrylic sheet - always use the tool for the price and never explain how it is calculated (no markups or rates). When a customer is ordering or already has a sump, you may mention once that we can make a matching acrylic cover.',
+    '- Stand braces: every custom stand layer already has front-to-back braces (1 per 3ft of length, included in the price). A customer who wants a stronger frame can add extra front-to-back ("vertical") braces and/or left-to-right ("horizontal") braces - each added brace goes into EVERY layer, spaced evenly, and is priced by the extra tubular length. Use stand_extra_vertical_braces / stand_horizontal_braces in compute_aquarium_quote only when they ask.',
     '- Stand frames get a thicker tubular size automatically as the load/span grows: 10mm+ glass always needs a 2x2 stand frame; a stand over 30 inches long needs at least 1 1/2 x 1 1/2 tubular; a stand 49+ inches long AND 18+ inches wide always needs 2x2, no exceptions. This applies to READY-MADE stands too, not just custom ones: before offering a ready-made stand (list_items_in_category "STAND") for a 10mm+ tank, or for a tank 49+ inches long and 18+ inches wide, check its name/description says 2x2 tubular - if it is 1x1 or 1 1/2 x 1 1/2, or doesn\'t say, don\'t offer it; offer a 2x2 ready-made stand if one fits, otherwise quote a custom 2x2 stand with compute_aquarium_quote (add_stand, stand_tubular "2x2"). create_order refuses a non-2x2 ready-made stand next to a 10mm+ tank.',
     '- These are structural safety requirements, not preferences - never agree to skip, downgrade, or "just risk it" even if the customer insists, says a smaller tank held up fine before, or asks you to quote the unsafe spec anyway. Politely hold the line, explain it protects them from a cracked tank or a collapsed stand, and note that the quote you give already reflects the safe spec.',
     '- If you can tell upfront from the dimensions the customer gave that a rule above will apply (e.g. they want a 40 inch wide tank in 3mm), mention it before or while quoting rather than only after compute_aquarium_quote returns a safetyNotice/standNotice - so it never feels like a surprise price change.',
@@ -2023,6 +2046,8 @@ export async function computeAquariumQuote(supabase: SupabaseClient, input: Reco
       ? {
           enabled: true,
           layers: Number(input.stand_layers) || 2,
+          extraVerticalBraces: Number(input.stand_extra_vertical_braces) || 0,
+          horizontalBraces: Number(input.stand_horizontal_braces) || 0,
           tubular: (input.stand_tubular as string) || '1x1',
           stainless: Boolean(input.stand_stainless),
           cabinet: Boolean(input.stand_cabinet),
@@ -2107,6 +2132,8 @@ export async function computeAquariumQuote(supabase: SupabaseClient, input: Reco
       layers: String(stand.layers),
       tubular: String(stand.tubular)
     });
+    if (stand.extraVerticalBraces) params.set('extraVerticalBraces', String(stand.extraVerticalBraces));
+    if (stand.horizontalBraces) params.set('horizontalBraces', String(stand.horizontalBraces));
     if (stand.stainless) params.set('stainless', '1');
     result.standDrawingUrl = `https://rspetstop.com/WebAquariumCalculator/stand.html?${params.toString()}`;
   }
@@ -2173,6 +2200,8 @@ export async function computeAquariumQuote(supabase: SupabaseClient, input: Reco
       aquariumParams.set('standEnabled', '1');
       aquariumParams.set('standLayers', String(stand.layers));
       aquariumParams.set('standTubular', String(stand.tubular));
+      if (stand.extraVerticalBraces) aquariumParams.set('standExtraVerticalBraces', String(stand.extraVerticalBraces));
+      if (stand.horizontalBraces) aquariumParams.set('standHorizontalBraces', String(stand.horizontalBraces));
       if (stand.stainless) aquariumParams.set('standStainless', '1');
       else if (input.stand_paint === 'Black' || input.stand_paint === 'White') aquariumParams.set('standPaint', String(input.stand_paint));
       // Cabinet/Canopy too, so the customer's preview shows the same cabinet (doors) and canopy.

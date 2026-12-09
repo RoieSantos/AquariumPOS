@@ -127,6 +127,16 @@
             </div>
 
             <div class="field">
+              <label for="extraVerticalBraces">Extra vertical braces (per layer)</label>
+              <input id="extraVerticalBraces" type="number" value="0" min="0" max="10" step="1">
+            </div>
+
+            <div class="field">
+              <label for="horizontalBraces">Horizontal braces (per layer)</label>
+              <input id="horizontalBraces" type="number" value="0" min="0" max="10" step="1">
+            </div>
+
+            <div class="field">
               <label for="qty">Quantity</label>
               <input id="qty" type="number" value="1" min="1" step="1">
             </div>
@@ -245,7 +255,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/config.js"></script>
   <script src="../js/supabaseClient.js"></script>
-  <script src="./custom-aquarium-calculator.js?v=sumpsticker3"></script>
+  <script src="./custom-aquarium-calculator.js?v=braces1"></script>
   <script>
     var calculateButton = document.getElementById('calculate');
     var closeButton = document.getElementById('closeButton');
@@ -528,7 +538,11 @@
         context.stroke();
       });
 
-      var bracesPerFrame = Math.max(1, Math.ceil(lengthIn / 36));
+      // Same per-layer brace counts the price uses: front-to-back ("vertical", 1 per 3ft + extra)
+      // and left-to-right ("horizontal"), each set spaced evenly inside the frame.
+      var standardBraces = Math.max(1, Math.ceil(lengthIn / 36));
+      var bracesPerFrame = standardBraces + (Number(dims.extraVerticalBraces) || 0);
+      var horizontalBraces = Number(dims.horizontalBraces) || 0;
       context.lineWidth = 2.4;
       for (var i = 0; i < layers; i += 1) {
         var t = layers === 1 ? 0 : i / (layers - 1);
@@ -549,6 +563,13 @@
           context.beginPath();
           context.moveTo(frontLeft + bt * frontWidth, y);
           context.lineTo(backLeft + bt * frontWidth, backY);
+          context.stroke();
+        }
+        for (var hb = 1; hb <= horizontalBraces; hb += 1) {
+          var ht = hb / (horizontalBraces + 1);
+          context.beginPath();
+          context.moveTo(frontLeft + ht * depth, y - ht * depth * 0.48);
+          context.lineTo(frontLeft + frontWidth + ht * depth, y - ht * depth * 0.48);
           context.stroke();
         }
         context.lineWidth = 2.4;
@@ -662,8 +683,8 @@
         context.strokeRect(sumpLeft, sumpTop, sumpWidth, sumpHeight);
 
         context.lineWidth = 1;
-        for (var sb = 1; sb <= bracesPerFrame; sb += 1) {
-          var sbx = sumpLeft + (sb / (bracesPerFrame + 1)) * sumpWidth;
+        for (var sb = 1; sb <= standardBraces; sb += 1) {
+          var sbx = sumpLeft + (sb / (standardBraces + 1)) * sumpWidth;
           context.beginPath();
           context.moveTo(sbx, sumpTop + 2);
           context.lineTo(sbx, sumpBottom - 2);
@@ -762,6 +783,8 @@
         height: byId('height').value,
         unit: byId('unit').value,
         layers: byId('layers').value,
+        extraVerticalBraces: byId('extraVerticalBraces').value,
+        horizontalBraces: byId('horizontalBraces').value,
         tubular: selectedTubular,
         stainless: byId('stainless').checked,
         cabinet: byId('cabinet').checked,
@@ -835,6 +858,7 @@
         ['Unit of Measure', byId('unit').value],
         ['Footing', formatInCm(n.footingInches)],
         ['Layers', String(layers)],
+        ['Braces per layer', (Math.max(1, Math.ceil(n.lengthInches / 36)) + (n.extraVerticalBraces || 0)) + ' vertical' + (n.extraVerticalBraces ? ' (' + n.extraVerticalBraces + ' extra)' : '') + (n.horizontalBraces ? ', ' + n.horizontalBraces + ' horizontal' : '')],
         ['Gap per layer', gapIn === null ? '-' : formatInCm(gapIn)],
         ['Tubular', TUBULAR_LABEL_MAP[n.tubular] || n.tubular],
         ['Quantity', String(qty)]
@@ -908,7 +932,7 @@
         });
       });
 
-      ['length', 'width', 'height', 'footing', 'unit', 'layers', 'qty', 'stainless', 'cabinet', 'cabinetType', 'cabinetDoors', 'canopy', 'canopyHeight', 'sumpHolder', 'sumpWidth']
+      ['length', 'width', 'height', 'footing', 'unit', 'layers', 'extraVerticalBraces', 'horizontalBraces', 'qty', 'stainless', 'cabinet', 'cabinetType', 'cabinetDoors', 'canopy', 'canopyHeight', 'sumpHolder', 'sumpWidth']
         .forEach(function (id) {
           var el = byId(id);
           var eventName = el.tagName === 'INPUT' && el.type === 'number' ? 'input' : 'change';
@@ -945,6 +969,8 @@
       byId('height').value = params.get('height');
       byId('unit').value = params.get('unit') || 'Inches';
       if (params.has('layers')) byId('layers').value = params.get('layers');
+      if (params.has('extraVerticalBraces')) byId('extraVerticalBraces').value = params.get('extraVerticalBraces');
+      if (params.has('horizontalBraces')) byId('horizontalBraces').value = params.get('horizontalBraces');
       if (params.get('stainless') === '1') byId('stainless').checked = true;
       // Paint / cabinet / canopy / sump holder from the Conversations quote link (js/calcEmbedLines.js).
       if (params.get('paint') === 'Black' || params.get('paint') === 'White') selectPaint(params.get('paint'));

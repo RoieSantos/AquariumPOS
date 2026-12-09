@@ -300,13 +300,37 @@
     return lookup;
   }
 
-  function computeStandRetailPrice(lengthFeet, widthFeet, heightFeet, layers, tubular, stainless, sumpWidthFeet, tubularRatesLookup) {
+  // Optional extra braces inside every layer's frame (2026-12-09): a whole number, never
+  // negative, capped so a typo can't price a solid sheet of tubular.
+  function normalizeExtraBraces(value) {
+    return Math.min(10, Math.max(0, Math.round(Number(value) || 0)));
+  }
+
+  // Braces inside ONE layer's frame, exactly as the price counts them, for the drawings:
+  // "vertical" = front-to-back (one per 3ft of length automatically, plus any extra) and
+  // "horizontal" = left-to-right (the full length, only when added). Each set is spaced evenly
+  // inside the frame - brace k of n sits at k / (n + 1) of the span. Every layer gets the same.
+  function getStandBraceCounts(lengthInches, extraVerticalBraces, horizontalBraces) {
+    var autoVertical = Math.max(1, Math.ceil((Number(lengthInches) || 0) / 36));
+    var extraVertical = normalizeExtraBraces(extraVerticalBraces);
+    return {
+      autoVertical: autoVertical,
+      extraVertical: extraVertical,
+      vertical: autoVertical + extraVertical,
+      horizontal: normalizeExtraBraces(horizontalBraces)
+    };
+  }
+
+  function computeStandRetailPrice(lengthFeet, widthFeet, heightFeet, layers, tubular, stainless, sumpWidthFeet, tubularRatesLookup, extraVerticalBraces, horizontalBraces) {
     var layerCount = Math.max(2, Math.round(Number(layers) || 2));
     var perimeterPerLayerFeet = 2 * (lengthFeet + widthFeet);
     var totalPerimeterFeet = perimeterPerLayerFeet * layerCount;
     var uprightsFeet = 4 * heightFeet;
-    var bracesPerFrame = Math.ceil(lengthFeet / 3);
-    var braceLengthPerFrameFeet = bracesPerFrame * widthFeet;
+    var autoBracesPerFrame = Math.ceil(lengthFeet / 3);
+    var extraVertical = normalizeExtraBraces(extraVerticalBraces);
+    var horizontalPerFrame = normalizeExtraBraces(horizontalBraces);
+    var bracesPerFrame = autoBracesPerFrame + extraVertical;
+    var braceLengthPerFrameFeet = (bracesPerFrame * widthFeet) + (horizontalPerFrame * lengthFeet);
     var totalBraceLengthFeet = braceLengthPerFrameFeet * layerCount;
     var subtotalFeet = totalPerimeterFeet + uprightsFeet + totalBraceLengthFeet;
     var adjustedFeet = subtotalFeet * 1.22;
@@ -354,7 +378,10 @@
     breakdown.push('Perimeter per layer: ' + perimeterPerLayerFeet.toFixed(3) + ' ft');
     breakdown.push('Total perimeter (all layers): ' + totalPerimeterFeet.toFixed(3) + ' ft');
     breakdown.push('Uprights (4 x H): ' + uprightsFeet.toFixed(3) + ' ft');
-    breakdown.push('Braces per frame: ' + bracesPerFrame);
+    breakdown.push('Vertical braces per frame (front-to-back): ' + bracesPerFrame + (extraVertical > 0 ? ' (' + autoBracesPerFrame + ' standard + ' + extraVertical + ' extra)' : ''));
+    if (horizontalPerFrame > 0) {
+      breakdown.push('Horizontal braces per frame (left-to-right): ' + horizontalPerFrame);
+    }
     breakdown.push('Brace length per frame: ' + braceLengthPerFrameFeet.toFixed(3) + ' ft');
     breakdown.push('Total brace length (all layers): ' + totalBraceLengthFeet.toFixed(3) + ' ft');
     breakdown.push('Subtotal tubular length: ' + subtotalFeet.toFixed(3) + ' ft');
@@ -481,6 +508,8 @@
     }
 
     var layers = Math.max(2, Math.round(Number(stand.layers) || 2));
+    var extraVerticalBraces = normalizeExtraBraces(stand.extraVerticalBraces);
+    var horizontalBraces = normalizeExtraBraces(stand.horizontalBraces);
     var tubularSafety = enforceStandTubularSafety(lengthInches, widthInches, glassThickness, stand.tubular || '1x1');
     var tubular = tubularSafety.tubular;
     var autoHeightInches = getStandHeightInches(layers, tubular);
@@ -520,7 +549,9 @@
       tubular,
       stainless,
       inchesToFeet(sumpWidthInches),
-      buildTubularPriceLookup(tubularPricingSetupRows)
+      buildTubularPriceLookup(tubularPricingSetupRows),
+      extraVerticalBraces,
+      horizontalBraces
     );
     var plywood = calculateStandPlywood(lengthInches, widthInches, standHeightInches, footingInches, stand, standUnit, extraPricingSetupRows, tubular);
 
@@ -531,6 +562,8 @@
       breakdown: [computed.breakdown].concat(plywood.breakdown).join('\n\n'),
       totalFeetConsumed: computed.totalFeetConsumed,
       layers: layers,
+      extraVerticalBraces: extraVerticalBraces,
+      horizontalBraces: horizontalBraces,
       tubular: tubular,
       stainless: stainless,
       cabinet: cabinet,
@@ -567,6 +600,8 @@
     var lengthInches = toInches(options.length, unit);
     var widthInches = toInches(options.width, unit);
     var layers = Math.max(2, Math.round(Number(options.layers) || 2));
+    var extraVerticalBraces = normalizeExtraBraces(options.extraVerticalBraces);
+    var horizontalBraces = normalizeExtraBraces(options.horizontalBraces);
     var stainless = Boolean(options.stainless);
     var cabinet = Boolean(options.cabinet);
     var sumpHolder = Boolean(options.sumpHolder);
@@ -607,7 +642,9 @@
       tubular,
       stainless,
       inchesToFeet(sumpWidthInches),
-      buildTubularPriceLookup(options.tubularPricingSetupRows)
+      buildTubularPriceLookup(options.tubularPricingSetupRows),
+      extraVerticalBraces,
+      horizontalBraces
     );
     var plywood = calculateStandPlywood(lengthInches, widthInches, heightInches, footingInches, options, unit, options.extraPricingSetupRows, tubular);
 
@@ -625,6 +662,8 @@
         heightInches: round2(heightInches),
         footingInches: round2(footingInches),
         layers: layers,
+        extraVerticalBraces: extraVerticalBraces,
+        horizontalBraces: horizontalBraces,
         tubular: tubular,
         stainless: stainless,
         cabinet: cabinet,
@@ -1679,6 +1718,7 @@
     getMinimumGlassForSize: getMinimumGlassForSize,
     getPanelGlassUpgrades: getPanelGlassUpgrades,
     getDefaultCabinetDoors: getDefaultCabinetDoors,
+    getStandBraceCounts: getStandBraceCounts,
     toInches: toInches,
     calculateStandaloneStand: calculateStandaloneStand,
     calculateStandaloneFiltration: calculateStandaloneFiltration,

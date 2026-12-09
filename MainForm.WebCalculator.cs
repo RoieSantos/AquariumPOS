@@ -334,6 +334,12 @@ namespace AquariumPOS
                 {
                     $"{(int)Num(stand, "layers")}-Layer {tubular} Tubular{(stainless ? " (Stainless)" : "")}",
                     stainless || string.IsNullOrWhiteSpace(Field("standPaint")) ? null : $"{Field("standPaint")} Paint",
+                    Num(stand, "extraVerticalBraces") > 0m || Num(stand, "horizontalBraces") > 0m
+                        ? string.Join(" / ", new[] {
+                            Num(stand, "extraVerticalBraces") > 0m ? $"+{(int)Num(stand, "extraVerticalBraces")} Vertical" : null,
+                            Num(stand, "horizontalBraces") > 0m ? $"{(int)Num(stand, "horizontalBraces")} Horizontal" : null
+                          }.Where(b => b != null)) + " Braces per layer"
+                        : null,
                     $"{Fmt(Num(stand, "heightInches"))}in height",
                     stand.TryGetProperty("cabinet", out var cb) && cb.ValueKind == JsonValueKind.True ? "Cabinet" : null,
                     stand.TryGetProperty("canopy", out var cn) && cn.ValueKind == JsonValueKind.True ? "Canopy" : null,

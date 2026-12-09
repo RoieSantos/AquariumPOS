@@ -22,6 +22,10 @@ namespace AquariumPOS
         private NumericUpDown? nudHeight;
         private NumericUpDown? nudWidth;
         private NumericUpDown? nudLayers;
+        // Extra braces inside EVERY layer (2026-12-09), same as the web calculators: extra vertical =
+        // front-to-back, on top of the standard 1 per 3ft; horizontal = left-to-right, full length.
+        private NumericUpDown? nudExtraVerticalBraces;
+        private NumericUpDown? nudHorizontalBraces;
         private CheckBox? chkStainless;
         private CheckBox? chkSumpHolder;
         private CheckBox? chkCabinet;
@@ -82,6 +86,8 @@ namespace AquariumPOS
         public decimal SelectedWidth { get; private set; }
         public decimal SelectedHeight { get; private set; }
         public int SelectedLayers { get; private set; }
+        public int SelectedExtraVerticalBraces { get; private set; }
+        public int SelectedHorizontalBraces { get; private set; }
         public string SelectedTubular { get; private set; } = string.Empty;
         public string SelectedUnit { get; private set; } = string.Empty;
 
@@ -337,6 +343,17 @@ namespace AquariumPOS
             var lblLayers = new Label { Text = "No. of Layers:", Location = new Point(leftX, y), Size = new Size(140, 24), Font = new Font("Arial", 12, FontStyle.Bold) };
             nudLayers = new NumericUpDown { Location = new Point(inputX, y - 4), Size = new Size(140, 30), Font = new Font("Arial", 14, FontStyle.Bold), Minimum = 2, Maximum = 100, Value = 2 };
             this.Controls.Add(lblLayers); this.Controls.Add(nudLayers);
+
+            y += 48;
+            var lblExtraV = new Label { Text = "Extra vert. braces:", Location = new Point(leftX, y), Size = new Size(150, 24), Font = new Font("Arial", 10, FontStyle.Bold) };
+            nudExtraVerticalBraces = new NumericUpDown { Location = new Point(inputX, y - 4), Size = new Size(140, 30), Font = new Font("Arial", 14, FontStyle.Bold), Minimum = 0, Maximum = 10, Value = 0 };
+            this.Controls.Add(lblExtraV); this.Controls.Add(nudExtraVerticalBraces);
+            var lblHoriz = new Label { Text = "Horizontal braces:", Location = new Point(340, y), Size = new Size(200, 24), Font = new Font("Arial", 10, FontStyle.Bold) };
+            nudHorizontalBraces = new NumericUpDown { Location = new Point(560, y - 4), Size = new Size(100, 30), Font = new Font("Arial", 14, FontStyle.Bold), Minimum = 0, Maximum = 10, Value = 0 };
+            this.Controls.Add(lblHoriz); this.Controls.Add(nudHorizontalBraces);
+            nudExtraVerticalBraces.ValueChanged += (s, e) => PerformCalculate();
+            nudHorizontalBraces.ValueChanged += (s, e) => PerformCalculate();
+            y -= 20; // Tubular group sits at y + 80 - keeps it just under the braces row and above the Volume line
 
             // Tubular group under inputs — made larger and bolder per request
             // Move the tubular group further down so the right-side buttons are not overlapped
@@ -733,7 +750,9 @@ namespace AquariumPOS
                 }
 
                 // Compute using the main formula (includes sump cost if sumpWidthFt > 0)
-                var (price, breakdown, totalFeetConsumed) = ComputeStandRetailPrice(Lft, Wft, Hft, layers, tubular, stainless, sumpWidthFt);
+                int extraVerticalBraces = nudExtraVerticalBraces != null ? (int)nudExtraVerticalBraces.Value : 0;
+                int horizontalBraces = nudHorizontalBraces != null ? (int)nudHorizontalBraces.Value : 0;
+                var (price, breakdown, totalFeetConsumed) = ComputeStandRetailPrice(Lft, Wft, Hft, layers, tubular, stainless, sumpWidthFt, extraVerticalBraces, horizontalBraces);
                 var framePrice = price;
                 decimal cabinetPrice = 0m, canopyPrice = 0m;
 
@@ -768,7 +787,8 @@ namespace AquariumPOS
                 }
                 var cabinetText = (cabinet ? $" - Cabinet: {doors} doors" : string.Empty) + (canopy ? $" - Canopy: {canopyH:0.##} in" : string.Empty)
                     + (cabinet || canopy ? $" ({(IsAluminumCabinet ? "Aluminum" : "Laminated Plywood")})" : string.Empty);
-                lblVolume!.Text = $"Dim: {length} x {width} x {height} {unit}  - Tubular: {tubular}  - Layers: {layers} total{sumpText}{cabinetText}";
+                var bracesText = BracesText(extraVerticalBraces, horizontalBraces);
+                lblVolume!.Text = $"Dim: {length} x {width} x {height} {unit}  - Tubular: {tubular}  - Layers: {layers} total{(bracesText.Length > 0 ? " - " + bracesText : "")}{sumpText}{cabinetText}";
                 lblEstimatedPrice!.Text = $"Estimated Price: ₱{price:0.00}";
                 // Price breakdown (tubular footage, sheet cost / markup rates) is no longer shown - per
                 // "remove the price breakdown for all .. this is not necessary". Just the item prices.
@@ -783,6 +803,8 @@ namespace AquariumPOS
                 SelectedWidth = width;
                 SelectedHeight = height;
                 SelectedLayers = layers;
+                SelectedExtraVerticalBraces = extraVerticalBraces;
+                SelectedHorizontalBraces = horizontalBraces;
                 SelectedTubular = tubular;
                 SelectedUnit = unit;
             }
@@ -867,6 +889,11 @@ namespace AquariumPOS
 
                 // Build description and only include stainless/sump info when enabled
                 var desc = $"{length}x{width}x{height} {unit} {layers} Layer {tubular}";
+                var bracesDesc = BracesText(nudExtraVerticalBraces != null ? (int)nudExtraVerticalBraces.Value : 0, nudHorizontalBraces != null ? (int)nudHorizontalBraces.Value : 0);
+                if (bracesDesc.Length > 0)
+                {
+                    desc += " " + bracesDesc;
+                }
                 if (isStainless)
                 {
                     desc += " Stainless = true";
@@ -976,8 +1003,19 @@ namespace AquariumPOS
         /// 5) Adjusted length = subtotal * 1.22 (wastage)
         /// 6) Retail price = adjusted_length * retail_rate (₱/ft)
         /// </summary>
-        private (decimal price, string breakdown, decimal totalFeetConsumed) ComputeStandRetailPrice(decimal Lft, decimal Wft, decimal Hft, int n, string tubular, bool stainless, decimal sumpWidthFt)
+        // "+1 Vertical / 2 Horizontal Braces per layer" - empty when no extra braces.
+        private static string BracesText(int extraVertical, int horizontal)
         {
+            var bits = new System.Collections.Generic.List<string>();
+            if (extraVertical > 0) bits.Add($"+{extraVertical} Vertical");
+            if (horizontal > 0) bits.Add($"{horizontal} Horizontal");
+            return bits.Count > 0 ? string.Join(" / ", bits) + " Braces per layer" : string.Empty;
+        }
+
+        private (decimal price, string breakdown, decimal totalFeetConsumed) ComputeStandRetailPrice(decimal Lft, decimal Wft, decimal Hft, int n, string tubular, bool stainless, decimal sumpWidthFt, int extraVerticalBraces = 0, int horizontalBraces = 0)
+        {
+            extraVerticalBraces = Math.Min(10, Math.Max(0, extraVerticalBraces));
+            horizontalBraces = Math.Min(10, Math.Max(0, horizontalBraces));
             // Step 1: perimeter per layer (ft)
             decimal perimeterPerLayerFt = 2m * (Lft + Wft);
             decimal totalPerimeterFt = perimeterPerLayerFt * n;
@@ -987,8 +1025,9 @@ namespace AquariumPOS
 
             // Step 3: braces
             // braces per frame = ceil(Lft / 3) (3 ft per brace)
-            int bracesPerFrame = (int)System.Math.Ceiling(Lft / 3m);
-            decimal braceLengthPerFrameFt = bracesPerFrame * Wft;
+            // plus any extra vertical (front-to-back) braces, and horizontal braces the full length
+            int bracesPerFrame = (int)System.Math.Ceiling(Lft / 3m) + extraVerticalBraces;
+            decimal braceLengthPerFrameFt = (bracesPerFrame * Wft) + (horizontalBraces * Lft);
             decimal totalBraceLengthFt = braceLengthPerFrameFt * n;
 
             // Step 4: subtotal
@@ -1074,7 +1113,8 @@ namespace AquariumPOS
             sb.AppendLine($"Perimeter per layer: {perimeterPerLayerFt:0.###} ft");
             sb.AppendLine($"Total perimeter (all layers): {totalPerimeterFt:0.###} ft");
             sb.AppendLine($"Uprights (4 x H): {uprightsFt:0.###} ft");
-            sb.AppendLine($"Braces per frame: {bracesPerFrame}");
+            sb.AppendLine($"Vertical braces per frame: {bracesPerFrame}{(extraVerticalBraces > 0 ? $" ({extraVerticalBraces} extra)" : "")}");
+            if (horizontalBraces > 0) sb.AppendLine($"Horizontal braces per frame: {horizontalBraces}");
             sb.AppendLine($"Brace length per frame: {braceLengthPerFrameFt:0.###} ft");
             sb.AppendLine($"Total brace length (all layers): {totalBraceLengthFt:0.###} ft");
             sb.AppendLine($"Subtotal tubular length: {subtotalFt:0.###} ft");

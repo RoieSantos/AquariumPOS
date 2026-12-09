@@ -2,6 +2,11 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-09
+
+- **Stand braces option.** Custom stands can add extra vertical (front-to-back, on top of the standard 1 per 3ft) and horizontal (left-to-right, full length) braces per layer, 0-10 each. They go on every layer, spaced evenly, and are priced by the tubular per-ft formula. Added to the aquarium calculator's stand, Custom Stand, Order Now's stand flow, drawings, order-line notes and Alice's quote tool (`stand_extra_vertical_braces` / `stand_horizontal_braces`) ([custom-aquarium-calculator.js](docs/WebAquariumCalculator/custom-aquarium-calculator.js) `?v=braces1`, [index.html](docs/WebAquariumCalculator/index.html), [stand.html](docs/WebAquariumCalculator/stand.html), [orderNow.js](docs/js/orderNow.js), [calcEmbedLines.js](docs/js/calcEmbedLines.js), [chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts)).
+- **Desktop POS: stand braces too.** The Stand calculator form gets the same two fields and per-ft formula, with braces in the sale description; the Custom Aquarium screen's stand sale line now lists them ([StandPriceCalculatorForm.cs](StandPriceCalculatorForm.cs), [MainForm.WebCalculator.cs](MainForm.WebCalculator.cs)).
+
 ## 2026-12-08
 
 - **Cash advance limited to pay already earned.** A CA can't be more than the pay for days already logged in Timesheets and not yet paid in a Finalized run, minus advances not yet deducted. A trigger on PayrollCashAdvances checks every new or raised advance; officers are blocked, and super users can approve it anyway via new `*_override` RPCs. The Timesheets grid shows each employee's **Max** under the CA cell, updating live as hours are typed (red when over) ([supabase_payroll_cash_advance_earned_limit.sql](sql/supabase_payroll_cash_advance_earned_limit.sql), [payrollTimesheets.js](docs/js/payrollTimesheets.js) / [payrollSetup.js](docs/js/payrollSetup.js) `?v=calimit1`).
