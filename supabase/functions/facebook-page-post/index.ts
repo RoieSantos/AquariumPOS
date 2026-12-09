@@ -649,9 +649,10 @@ const REEL_STAT_METRICS = [
   'post_video_followers', 'post_video_social_actions', 'post_video_likes_by_reaction_type'
 ];
 // Reach (unique viewers): Facebook rejects post_impressions_unique in video_insights for Reels, and
-// renamed impressions to "media views" in newer API versions. Tried in order on the video, then on
-// the Reel's Page post; the first that answers is remembered per Page for the rest of the run.
-const REEL_REACH_METRICS = ['post_total_media_view_unique', 'post_impressions_unique'];
+// renamed impressions to "media views" in newer API versions. Each is asked for the lifetime total,
+// on the video and then on the Reel's Page post; a 0 on a Reel that has plays is not believed (some
+// answer with today's or an empty count), so the next one is tried. Where it came from goes in Raw.
+const REEL_REACH_METRICS = ['post_total_media_view_unique', 'post_impressions_unique', 'post_video_views_unique'];
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const manilaDate = (d: Date) => new Date(d.getTime() + MANILA_OFFSET_MS).toISOString().slice(0, 10);
 
@@ -767,8 +768,6 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
   const statDate = manilaDate(new Date());
   const refused: Record<string, Map<string, string>> = { gma: new Map(), rspetstop: new Map() };
   const pageBlocked: Partial<Record<ReelPage, string>> = {};
-  // Where reach came from on each Page: { on: 'video' | 'post', metric }, or 'none' once nothing works.
-  const reachHow: Partial<Record<ReelPage, { on: 'video' | 'post'; metric: string } | 'none'>> = {};
   const rows: Record<string, unknown>[] = [];
   const failures: Array<{ queue_id: number; page: ReelPage; error: string }> = [];
 
@@ -810,26 +809,25 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
       const lengthJson = await field('length');
       const commentsJson = await field('comments.limit(0).summary(total_count)');
 
-      // Reach: first metric/place that answers (see REEL_REACH_METRICS).
+      // Reach: lifetime total from the first metric/place that gives a believable number (REEL_REACH_METRICS).
       let reach: number | null = null;
-      const reachFrom = async (on: 'video' | 'post', metric: string, postNode: string | null) => {
+      const reachTries: Record<string, unknown> = {};
+      const plays = num(values.blue_reels_play_count) ?? num(values.fb_reels_total_plays);
+      const postJson = await field('post_id');
+      const rawPost = postJson?.post_id ? String(postJson.post_id) : null;
+      const postNode = rawPost ? (rawPost.includes('_') ? rawPost : `${pageId}_${rawPost}`) : null;
+      for (const on of ['video', 'post'] as const) {
         const node = on === 'video' ? `${t.videoId}/video_insights` : postNode ? `${postNode}/insights` : null;
-        if (!node) return null;
-        const r = await graphGet(`${graph}/${node}?metric=${metric}&${auth}`);
-        return r.ok ? num(insightValues(r.json)[metric]) : null;
-      };
-      const how = reachHow[t.page];
-      if (how !== 'none') {
-        const postJson = await field('post_id');
-        const rawPost = postJson?.post_id ? String(postJson.post_id) : null;
-        const postNode = rawPost ? (rawPost.includes('_') ? rawPost : `${pageId}_${rawPost}`) : null;
-        const tries = how ? [how] : (['video', 'post'] as const).flatMap((on) => REEL_REACH_METRICS.map((metric) => ({ on, metric })));
-        for (const tr of tries) {
-          reach = await reachFrom(tr.on, tr.metric, postNode);
-          if (reach != null) { reachHow[t.page] = tr; break; }
+        if (!node) continue;
+        for (const metric of REEL_REACH_METRICS) {
+          const r = await graphGet(`${graph}/${node}?metric=${metric}&period=lifetime&${auth}`);
+          const v = r.ok ? num(insightValues(r.json)[metric]) : null;
+          reachTries[`${on}:${metric}`] = r.ok ? v : r.fail.message.slice(0, 120);
+          if (v != null && (v > 0 || !plays)) { reach = v; values.reach_source = `${on}:${metric}`; break; }
         }
-        if (reach == null && !how) reachHow[t.page] = 'none';
+        if (reach != null) break;
       }
+      values.reach_tries = reachTries;
       if (reach == null) metricErrors.reach = 'Facebook gave no reach number for this Reel';
 
       const videoSeconds = num(lengthJson?.length);
