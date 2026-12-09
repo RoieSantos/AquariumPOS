@@ -11,14 +11,14 @@ function customEnteredSizeText(unit, values) {
   return ` (entered as ${values.map(fmtIn).join(' x ')} ${unit.toLowerCase()})`;
 }
 
-// opts.keepUnit (Advance Order Recalculate): the size in the unit staff typed (e.g. 20x50x30cm), not converted
-// to inches - per "it should not converting from the original inputs". Falls back to inches when the unit is
-// Inches or a field is missing.
+// The size in the unit staff typed (e.g. 30x30x30cm), not converted to inches - in every flow (Conversations,
+// Add COD Items, Recalculate, customer calculator), per "keep the unit everywhere". Falls back to inches when
+// the unit is Inches or a field is missing.
 const CALC_UNIT_SUFFIX = { CM: 'cm', MM: 'mm', Ft: 'ft' };
-function calcSizeText(keepUnit, val, ids, unitId, inches) {
+function calcSizeText(val, ids, unitId, inches) {
   const suffix = CALC_UNIT_SUFFIX[val(unitId)];
   const raw = ids.map((id) => Number(val(id)));
-  if (keepUnit && suffix && raw.every((v) => v > 0)) return `${raw.map(fmtIn).join('x')}${suffix}`;
+  if (suffix && raw.every((v) => v > 0)) return `${raw.map(fmtIn).join('x')}${suffix}`;
   return `${inches.map(fmtIn).join('x')}in`;
 }
 
@@ -221,7 +221,7 @@ function buildAquariumCalcLines(win, opts = {}) {
     const sumpOnlyLines = [{
       category_code: 'CUSTOM-SUMP',
       item_code: null,
-      item_name: `Custom ${so.type} Sump (${calcSizeText(opts.keepUnit, val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [n.lengthInches, n.widthInches, n.heightInches])})`,
+      item_name: `Custom ${so.type} Sump (${calcSizeText(val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [n.lengthInches, n.widthInches, n.heightInches])})`,
       price: Math.round(q.sumpUnitPrice * 100) / 100,
       quantity: q.sumpQty,
       note: ['CUSTOM SUMP / FILTRATION', 'Sump only - no aquarium']
@@ -238,7 +238,7 @@ function buildAquariumCalcLines(win, opts = {}) {
   const isSumpRow = (label) => /^(Filtration Sump|Sump )/.test(label);
   const isStandRow = (label) => /^Stand/.test(label);
 
-  const bits = [calcSizeText(opts.keepUnit, val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), n.glassThickness];
+  const bits = [calcSizeText(val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), n.glassThickness];
   if (n.option && n.option !== 'Aquarium only') bits.unshift(n.option);
   if (n.temperedGlass) bits.push('Tempered');
   if (checked('lowIron')) bits.push('Low-Iron');
@@ -299,7 +299,7 @@ function buildAquariumCalcLines(win, opts = {}) {
     lines.push({
       category_code: 'CUSTOM-SUMP',
       item_code: null,
-      item_name: `Custom ${sp.type} Sump (${calcSizeText(opts.keepUnit, val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [sp.lengthInches, sp.widthInches, sp.heightInches])})`,
+      item_name: `Custom ${sp.type} Sump (${calcSizeText(val, ['sumpLength', 'sumpWidth', 'sumpHeight'], 'sumpUnit', [sp.lengthInches, sp.widthInches, sp.heightInches])})`,
       price: Math.round(q.sumpUnitPrice * 100) / 100,
       quantity: q.sumpQty,
       note: ['CUSTOM SUMP / FILTRATION', `For aquarium: ${size}`]
@@ -323,7 +323,7 @@ function buildStandCalcLines(win, opts = {}) {
   // Black / White paint from the stand calculator (spec only, no price) - not for stainless.
   const paint = n.stainless ? '' : (doc.getElementById('paint')?.value || '');
 
-  const bits = [calcSizeText(opts.keepUnit, val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), `${n.layers}-Layer ${tubular} Tubular${n.stainless ? ' (Stainless)' : ''}`];
+  const bits = [calcSizeText(val, ['length', 'width', 'height'], 'unit', [n.lengthInches, n.widthInches, n.heightInches]), `${n.layers}-Layer ${tubular} Tubular${n.stainless ? ' (Stainless)' : ''}`];
   if (calcStandBracesText(n)) bits.push(calcStandBracesText(n));
   if (paint) bits.push(`${paint} Paint`);
   if (n.cabinet) bits.push('Cabinet');
