@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-09
 
+- **Stickman reel studio + ElevenLabs voices on GitHub.** The reel animation code, art and scripts now live in [marketing/reels/studio](marketing/reels/studio/README.md) (owner now in a black cap/apron). New **Reel Voices** Action ([reel-voices.yml](.github/workflows/reel-voices.yml), [make_voices.py](marketing/reels/studio/make_voices.py)) makes ElevenLabs clips for any pushed `reels/<name>/script.json` using the `ELEVENLABS_API_KEY` secret (custom "RSPetStop Owner" voice), so no laptop download is needed; free Kokoro voices are the fallback.
 - Custom aquarium / sump / stand lines now keep the size in the unit staff entered (e.g. `Custom Aquarium (30x30x30cm, 6mm)`) in every calculator flow: Conversations Create Order, Add COD Items, Recalculate and the customer calculator. Before, only Recalculate kept it and the rest converted CM to inches. [calcEmbedLines.js](docs/js/calcEmbedLines.js) `?v=keepunit1` (`keepUnit` option removed, now always on), [onlineOrders.js](docs/js/onlineOrders.js) `?v=keepunit2`.
 - Data fix (ran on live): AO-00371 custom aquarium line `11.81x11.81x11.81in` -> `30x30x30cm`, text only ([supabase_fix_ao00371_30cm_unit.sql](sql/supabase_fix_ao00371_30cm_unit.sql), check [supabase_fix_ci005_30cm_unit_check.sql](sql/supabase_fix_ci005_30cm_unit_check.sql)).
 

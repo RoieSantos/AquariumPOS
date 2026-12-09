@@ -1,0 +1,22 @@
+{
+  "title": "When a customer wants 30 fish in a tiny bowl",
+  "owner_voice": "am_onyx",
+  "customer_voice": "af_heart",
+  "lines": [
+    {"who": "cust", "tag": "q1",      "at": 0.4,  "text": "Hi! I want thirty fish for my new tank!", "el": "[excited] Hi! I want thirty fish for my new tank!"},
+    {"who": "own",  "tag": "howlong", "gap": 0.5, "text": "...In THAT?", "el": "[deadpan] ...In THAT?"},
+    {"who": "cust", "tag": "forever", "gap": 0.3, "text": "Yep! The more the merrier!", "el": "[happy] Yep! The more the merrier!"},
+    {"who": "own",  "tag": "grow",    "gap": 1.5, "text": "Too many fish means too much POOP!", "el": "[shouting] Too many fish means too much POOP!"},
+    {"who": "cust", "tag": "shock",   "gap": 0.4, "text": "Ew! The water's turning brown!", "el": "[disgusted] Ew! The water's turning brown!"},
+    {"who": "own",  "tag": "wontfit", "gap": 1.6, "text": "That's ammonia. Crowded fish get stressed, sick... and die.", "el": "[sighs] That's ammonia. Crowded fish get stressed, sick... and die."},
+    {"who": "own",  "tag": "follow",  "gap": 0.4, "text": "Come. Follow me.", "el": "[tired] Come. Follow me."},
+    {"who": "own",  "tag": "adult",   "gap": 2.3, "text": "Start with just a few fish. Then add more slowly, a few at a time.", "el": "[calmly] Start with just a few fish. Then add more slowly, a few at a time."},
+    {"who": "own",  "tag": "height",  "gap": 0.3, "text": "Your filter needs time to grow good bacteria for every new fish.", "el": "Your filter needs time to grow good bacteria for every new fish."},
+    {"who": "own",  "tag": "rule",    "gap": 0.4, "text": "And always plan for the fish's ADULT size.", "el": "[seriously] And always plan for the fish's ADULT size."},
+    {"who": "cust", "tag": "space",   "gap": 0.4, "text": "So... how many CAN I have?", "el": "[curious] So... how many CAN I have?"},
+    {"who": "own",  "tag": "custom",  "gap": 0.4, "text": "Tell us your tank size, and we'll help you plan the right number.", "el": "[warmly] Tell us your tank size, and we'll help you plan the right number."},
+    {"who": "own",  "tag": "measure", "gap": 0.3, "text": "Or go bigger. We build custom tanks!", "el": "[proudly] Or go bigger. We build custom tanks!"},
+    {"who": "cust", "tag": "buy",     "gap": 0.5, "text": "Bigger tank it is!", "el": "[excited] Bigger tank it is!"},
+    {"who": "own",  "tag": "outro",   "gap": 1.2, "text": "Want more tips like this? Follow us for more!", "el": "[cheerfully] Want more tips like this? Follow us for more!"}
+  ]
+}

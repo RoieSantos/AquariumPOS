@@ -1,0 +1,73 @@
+name: Reel Voices
+
+# Makes ElevenLabs voice clips for a stickman reel and commits them next to its script:
+#   push marketing/reels/studio/reels/<name>/script.json  ->  .../<name>/clips/NN.mp3 (+ manifest.json, status.json)
+# Only changed lines are regenerated, so re-runs don't spend credits twice. See marketing/reels/studio/README.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['marketing/reels/studio/reels/*/script.json']
+  workflow_dispatch:
+    inputs:
+      reels:
+        description: 'Reel folder names under marketing/reels/studio/reels (space separated)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reel-voices
+  cancel-in-progress: false
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Find reels to voice
+        id: find
+        env:
+          INPUT_REELS: ${{ github.event.inputs.reels }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          cd marketing/reels/studio/reels
+          if [ -n "$INPUT_REELS" ]; then
+            names="$INPUT_REELS"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            names=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- . | grep '/script.json$' | sed -E 's#.*/reels/([^/]+)/script.json#\1#' | sort -u)
+          else
+            names=$(git diff --name-only HEAD~1 HEAD -- . | grep '/script.json$' | sed -E 's#.*/reels/([^/]+)/script.json#\1#' | sort -u)
+          fi
+          dirs=""
+          for n in $names; do
+            if ! echo "$n" | grep -Eq '^[A-Za-z0-9._-]+$'; then echo "::warning::skipping bad name $n"; continue; fi
+            [ -f "$n/script.json" ] && dirs="$dirs marketing/reels/studio/reels/$n"
+          done
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+          echo "Reels: $dirs"
+
+      - name: Make voice clips
+        if: steps.find.outputs.dirs != ''
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 marketing/reels/studio/make_voices.py ${{ steps.find.outputs.dirs }}
+
+      - name: Commit clips
+        if: steps.find.outputs.dirs != ''
+        run: |
+          git config user.name "reel-voices bot"
+          git config user.email "actions@users.noreply.github.com"
+          for d in ${{ steps.find.outputs.dirs }}; do git add -A "$d/clips"; done
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Reel voices: ${{ steps.find.outputs.dirs }}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

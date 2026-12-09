@@ -1,0 +1,5 @@
+.models/
+reels/*/build/
+fr_*.png
+*.mp4
+__pycache__/

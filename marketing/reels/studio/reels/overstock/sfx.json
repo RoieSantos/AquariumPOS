@@ -1,0 +1,177 @@
+[
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": -0.1,
+  "vol": 0.25
+ },
+ {
+  "kind": "boing",
+  "tag": "forever",
+  "rel": "end",
+  "off": 0.1,
+  "vol": 0.3
+ },
+ {
+  "kind": "sting",
+  "tag": "forever",
+  "rel": "end",
+  "off": 0.4,
+  "vol": 0.3
+ },
+ {
+  "kind": "thump",
+  "tag": "grow",
+  "off": -0.1,
+  "vol": 0.55
+ },
+ {
+  "kind": "whoosh",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.5,
+  "args": [
+   0.9
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.1,
+  "vol": 0.15
+ },
+ {
+  "kind": "chime",
+  "tag": "adult",
+  "off": -0.6,
+  "vol": 0.15
+ },
+ {
+  "kind": "pop",
+  "tag": "adult",
+  "off": 1.2,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "rule",
+  "off": -0.15,
+  "vol": 0.25,
+  "args": [
+   0.3
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "custom",
+  "off": -0.15,
+  "vol": 0.25,
+  "args": [
+   0.3
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "buy",
+  "off": 0.0,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.1,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.27,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.44000000000000006,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.61,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.78,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 0.9500000000000001,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 1.12,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 1.2900000000000003,
+  "vol": 0.18
+ },
+ {
+  "kind": "pop",
+  "tag": "grow",
+  "off": 1.4600000000000002,
+  "vol": 0.18
+ },
+ {
+  "kind": "bubbles",
+  "tag": "shock",
+  "off": -0.4,
+  "vol": 0.25
+ },
+ {
+  "kind": "boing",
+  "tag": "shock",
+  "off": 0.0,
+  "vol": 0.25
+ },
+ {
+  "kind": "pop",
+  "tag": "adult",
+  "off": 0.6,
+  "vol": 0.3
+ }
+]
