@@ -1,0 +1,98 @@
+{
+ "01": {
+  "hash": "975745594db62237",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] My tank's all set up! I'll take twenty fish... today!"
+ },
+ "02": {
+  "hash": "5b1a00cc2676bf49",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[suspicious] You set it up when?"
+ },
+ "03": {
+  "hash": "64dfed2d39a50d24",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] This morning!"
+ },
+ "04": {
+  "hash": "f7a25de12bd317ee",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] ...Let's see how that goes."
+ },
+ "05": {
+  "hash": "d5de9e1eab7823d2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Why are they all gasping at the top?!"
+ },
+ "06": {
+  "hash": "fcc284d1fa2550ef",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] New Tank Syndrome. No good bacteria yet, so ammonia builds up."
+ },
+ "07": {
+  "hash": "c53f2cb4cbe41da1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Come. Let me show you how to cycle."
+ },
+ "08": {
+  "hash": "34570bda1f42899b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step one: add water conditioner. It removes chlorine, which kills fish and bacteria."
+ },
+ "09": {
+  "hash": "7e3ff4f36150ed66",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step two: keep your filter running twenty-four seven. That's where the good bacteria live."
+ },
+ "10": {
+  "hash": "67c61e84ff3be794",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step three: bacteria turn ammonia into nitrite, then into nitrate, which is much safer."
+ },
+ "11": {
+  "hash": "fc67808318f20347",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[impatient] How long does that take?!"
+ },
+ "12": {
+  "hash": "b027b3f30f044dbd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "From scratch, four to six weeks. Used filter wool, about a week. [excited] Safe Start, one to three days!"
+ },
+ "13": {
+  "hash": "a1c038abae9ac0de",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] Step four: test! Ammonia and nitrite at zero. Nitrate under forty, even better under twenty."
+ },
+ "14": {
+  "hash": "5748fb20f378c435",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] Need a test kit, Safe Start, or filter wool? We've got you."
+ },
+ "15": {
+  "hash": "b19f3f2a448c9e1e",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Cycle first, test, then just a few fish!"
+ },
+ "16": {
+  "hash": "64465409568957c3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Next: choosing fish. Follow us for Part three!"
+ }
+}
