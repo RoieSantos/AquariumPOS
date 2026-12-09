@@ -1,5 +1,10 @@
 # Reel stats
 
-Not read yet. The nightly reel-stats Action (11 pm Manila) fills this in: newest Reel first, one row per
-Reel per Page, with plays, reach, average watch time, the share still watching at 3 s / 10 s / the end,
-reactions, comments, shares and follows. See "How each Reel is doing" in [README.md](README.md).
+Updated 2026-12-09 21:03 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
+Totals are lifetime numbers as of the "Read" date. "New plays" = plays since the previous day's read.
+"Watching" = share of viewers still watching at 3 s, 10 s and the end (from Facebook's retention graph).
+"-" = Facebook did not return that number for this Reel.
+
+| Live (Manila) | Reel | Page | Length | Plays | New plays | Reach | Avg watch | Watching 3s | 10s | End | Reactions | Comments | Shares | Follows | Read |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| - | No Reel stats yet | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
