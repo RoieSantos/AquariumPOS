@@ -644,10 +644,14 @@ async function publishReelToPage(
 // Every metric we'd like; Facebook only answers some of them for Reels. Asked together first, then
 // one by one if Facebook refuses the batch (one invalid metric fails the whole request).
 const REEL_STAT_METRICS = [
-  'blue_reels_play_count', 'fb_reels_total_plays', 'fb_reels_replay_count', 'post_impressions_unique',
+  'blue_reels_play_count', 'fb_reels_total_plays', 'fb_reels_replay_count',
   'post_video_avg_time_watched', 'post_video_view_time', 'post_video_retention_graph',
   'post_video_followers', 'post_video_social_actions', 'post_video_likes_by_reaction_type'
 ];
+// Reach (unique viewers): Facebook rejects post_impressions_unique in video_insights for Reels, and
+// renamed impressions to "media views" in newer API versions. Tried in order on the video, then on
+// the Reel's Page post; the first that answers is remembered per Page for the rest of the run.
+const REEL_REACH_METRICS = ['post_total_media_view_unique', 'post_impressions_unique'];
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const manilaDate = (d: Date) => new Date(d.getTime() + MANILA_OFFSET_MS).toISOString().slice(0, 10);
 
@@ -746,12 +750,12 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
       const { token, graph } = pageCredentials(REEL_SECRET_PAGE[page]);
       const auth = `access_token=${encodeURIComponent(token)}`;
       const metrics: Record<string, unknown> = {};
-      for (const m of REEL_STAT_METRICS) {
+      for (const m of [...REEL_STAT_METRICS, ...REEL_REACH_METRICS]) {
         const r = await graphGet(`${graph}/${t.videoId}/video_insights?metric=${m}&${auth}`);
         metrics[m] = r.ok ? (r.json?.data?.length ? r.json.data.map((d: any) => ({ period: d.period, values: d.values })) : 'returned no data') : `ERROR ${r.fail.message}`;
       }
       const fields: Record<string, unknown> = {};
-      for (const f of ['length', 'comments.limit(0).summary(total_count)', 'reactions.limit(0).summary(total_count)', 'likes.limit(0).summary(total_count)', 'permalink_url', 'post_id']) {
+      for (const f of ['length', 'comments.limit(0).summary(total_count)', 'likes.limit(0).summary(total_count)', 'permalink_url', 'post_id']) {
         const r = await graphGet(`${graph}/${t.videoId}?fields=${f}&${auth}`);
         fields[f] = r.ok ? r.json : `ERROR ${r.fail.message}`;
       }
@@ -763,13 +767,15 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
   const statDate = manilaDate(new Date());
   const refused: Record<string, Map<string, string>> = { gma: new Map(), rspetstop: new Map() };
   const pageBlocked: Partial<Record<ReelPage, string>> = {};
+  // Where reach came from on each Page: { on: 'video' | 'post', metric }, or 'none' once nothing works.
+  const reachHow: Partial<Record<ReelPage, { on: 'video' | 'post'; metric: string } | 'none'>> = {};
   const rows: Record<string, unknown>[] = [];
   const failures: Array<{ queue_id: number; page: ReelPage; error: string }> = [];
 
   for (const t of targets) {
     if (pageBlocked[t.page]) continue;
     try {
-      const { token, graph } = pageCredentials(REEL_SECRET_PAGE[t.page]);
+      const { token, graph, pageId } = pageCredentials(REEL_SECRET_PAGE[t.page]);
       const auth = `access_token=${encodeURIComponent(token)}`;
       const bad = refused[t.page];
       const metricErrors: Record<string, string> = Object.fromEntries(bad);
@@ -803,7 +809,28 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
       };
       const lengthJson = await field('length');
       const commentsJson = await field('comments.limit(0).summary(total_count)');
-      const reactionsJson = await field('reactions.limit(0).summary(total_count)');
+
+      // Reach: first metric/place that answers (see REEL_REACH_METRICS).
+      let reach: number | null = null;
+      const reachFrom = async (on: 'video' | 'post', metric: string, postNode: string | null) => {
+        const node = on === 'video' ? `${t.videoId}/video_insights` : postNode ? `${postNode}/insights` : null;
+        if (!node) return null;
+        const r = await graphGet(`${graph}/${node}?metric=${metric}&${auth}`);
+        return r.ok ? num(insightValues(r.json)[metric]) : null;
+      };
+      const how = reachHow[t.page];
+      if (how !== 'none') {
+        const postJson = await field('post_id');
+        const rawPost = postJson?.post_id ? String(postJson.post_id) : null;
+        const postNode = rawPost ? (rawPost.includes('_') ? rawPost : `${pageId}_${rawPost}`) : null;
+        const tries = how ? [how] : (['video', 'post'] as const).flatMap((on) => REEL_REACH_METRICS.map((metric) => ({ on, metric })));
+        for (const tr of tries) {
+          reach = await reachFrom(tr.on, tr.metric, postNode);
+          if (reach != null) { reachHow[t.page] = tr; break; }
+        }
+        if (reach == null && !how) reachHow[t.page] = 'none';
+      }
+      if (reach == null) metricErrors.reach = 'Facebook gave no reach number for this Reel';
 
       const videoSeconds = num(lengthJson?.length);
       const social = values.post_video_social_actions;
@@ -822,14 +849,15 @@ async function reelStats(supabase: SupabaseClient, body: Record<string, unknown>
         FetchedAtUtc: new Date().toISOString(),
         VideoSeconds: videoSeconds,
         Plays: num(values.blue_reels_play_count) ?? num(values.fb_reels_total_plays),
-        Reach: num(values.post_impressions_unique),
+        Reach: reach,
         AvgWatchSeconds: ms(values.post_video_avg_time_watched),
         TotalWatchSeconds: ms(values.post_video_view_time),
         Retention: retention,
         Watching3s: retentionAt(retention, 3, videoSeconds),
         Watching10s: retentionAt(retention, 10, videoSeconds),
         WatchingEnd: retentionAt(retention, 'end', videoSeconds),
-        Reactions: num(reactionsJson?.reactions?.summary?.total_count) ?? reactionSum ?? pick(social, 'like', 'reaction'),
+        // Reels have no "reactions" edge on the video; the per-type breakdown is the count ({} = none yet).
+        Reactions: reactionSum ?? pick(social, 'like', 'reaction'),
         Comments: num(commentsJson?.comments?.summary?.total_count) ?? pick(social, 'comment'),
         Shares: pick(social, 'share'),
         Follows: num(values.post_video_followers),
@@ -886,7 +914,9 @@ async function reelStatsMarkdown(supabase: SupabaseClient): Promise<string> {
   const cell = (s: string) => s.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
   const title = (r: any) => {
     const first = String(r?.Script ?? '').split('\n').map((l) => l.trim()).find(Boolean);
-    return cell((first ? first.replace(/^title\s*[:-]\s*/i, '') : '') || r?.FolderName || '?').slice(0, 70);
+    // Title only: drop "Title:" and any "(stickman story: ...)" stage note after it.
+    const name = first ? first.replace(/^title\s*[:-]\s*/i, '').replace(/\s*[([].*$/, '').trim() : '';
+    return cell(name || r?.FolderName || '?').slice(0, 60);
   };
 
   const list = [...latest.values()].map((s) => {
