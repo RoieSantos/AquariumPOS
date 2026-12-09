@@ -2,6 +2,7 @@
 Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_arowana.py OUT.mp4 [frames,csv]"""
 import os, sys, math, subprocess
 import os as _os
+NO_TEXT = bool(_os.environ.get("NO_TEXT"))
 ASSETS = _os.environ.get("REEL_ASSETS", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "assets"))
 OUT = sys.argv[1]; ONLY = sys.argv[2] if len(sys.argv) > 2 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -205,6 +206,7 @@ def camera2(t):
     return s, cx, cy
 
 def location_tag(c, t):
+    if NO_TEXT: return   # cover frames: no captions/cards
     a0, a1 = TSW + 0.4, S("adult") - 0.1
     if not (a0 < t < a1): return
     k = ease((t - a0) / 0.2) * (1 - ease((t - a1 + 0.2) / 0.2))
@@ -258,7 +260,7 @@ def main():
             R.draw_caption(c, t)
         surf.flush()
         if ONLY:
-            Image.frombuffer("RGBA", (W, H), bytes(surf.get_data()), "raw", "BGRA", 0, 1).convert("RGB").resize((360, 640)).save(f"fr_{f}.png")
+            Image.frombuffer("RGBA", (W, H), bytes(surf.get_data()), "raw", "BGRA", 0, 1).convert("RGB").resize((1080, 1920) if os.environ.get("FULL_FRAMES") else (360, 640)).save(f"fr_{f}.png")
         else:
             proc.stdin.write(bytes(surf.get_data()))
     if proc:

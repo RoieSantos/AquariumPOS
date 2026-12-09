@@ -1,5 +1,6 @@
 import cairo, math, random, subprocess, sys
 import numpy as np
+NO_TEXT = bool(__import__("os").environ.get("NO_TEXT"))
 from PIL import Image, ImageFilter
 
 W, H, FPS = 1080, 1920, 30
@@ -328,6 +329,7 @@ def draw_hands(c, t, own_head_drop):
 
 # ---------------- UI ----------------
 def draw_title(c):
+    if NO_TEXT: return   # cover frames: no captions/cards
     c.select_font_face("Anton"); fs = 66
     c.set_font_size(fs); te = c.text_extents(TITLE)
     while te.width > 940:
@@ -347,6 +349,7 @@ for s, a, b, txt in LINES:
         WORDS.append((acc, acc + d, w, a, b)); acc += d
 
 def draw_tip(c, t):
+    if NO_TEXT: return   # cover frames: no captions/cards
     cur = None
     for a, n in TIPS:
         if t >= a - 0.15:
@@ -380,6 +383,7 @@ def draw_tip(c, t):
     c.restore()
 
 def draw_caption(c, t):
+    if NO_TEXT: return   # cover frames: no captions/cards
     cur = None
     for i, (a, b, w, la, lb) in enumerate(WORDS):
         if a <= t < b or (lb <= t < lb + 0.35 and b == lb):
@@ -650,6 +654,7 @@ def draw_wipe(c, t):
         c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(4); c.stroke()
 
 def draw_location_tag(c, t):
+    if NO_TEXT: return   # cover frames: no captions/cards
     a0, a1 = T_SWAP + 0.4, T_TIPS - 0.25
     if not (a0 < t < a1):
         return

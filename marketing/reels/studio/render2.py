@@ -2,6 +2,7 @@
 Usage: SYNC=sync.json AUDIO=track.wav python3 render2.py out.mp4"""
 import os, sys, math, random, subprocess
 import os as _os
+NO_TEXT = bool(_os.environ.get("NO_TEXT"))
 ASSETS = _os.environ.get("REEL_ASSETS", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "assets"))
 import numpy as np, cairo
 from PIL import Image, ImageFilter, ImageEnhance
@@ -588,6 +589,7 @@ def slide(t, a, b, dur=0.25):
     return ease((t - a) / dur) * (1 - ease((t - b) / dur))
 
 def card(c, t, a, b, header, text, icon="!", col=GREEN, y=320):
+    if NO_TEXT: return   # cover frames: no captions/cards
     k = slide(t, a, b)
     if k <= 0.001:
         return
@@ -707,6 +709,7 @@ def pay_buttons(c, t):
         c.restore()
 
 def location_tag(c, t):
+    if NO_TEXT: return   # cover frames: no captions/cards
     a0, a1 = T_SWAP + 0.4, E("monster") + 0.2
     if not (a0 < t < a1):
         return
@@ -816,7 +819,7 @@ def main():
             c.save(); c.translate(0, cap_dy); R.draw_caption(c, t); c.restore()
         surf.flush()
         if only:
-            Image.frombuffer("RGBA", (W, H), bytes(surf.get_data()), "raw", "BGRA", 0, 1).convert("RGB").resize((360, 640)).save(f"fr_{f}.png")
+            Image.frombuffer("RGBA", (W, H), bytes(surf.get_data()), "raw", "BGRA", 0, 1).convert("RGB").resize((1080, 1920) if os.environ.get("FULL_FRAMES") else (360, 640)).save(f"fr_{f}.png")
         else:
             proc.stdin.write(bytes(surf.get_data()))
     proc.stdin.close(); proc.wait()

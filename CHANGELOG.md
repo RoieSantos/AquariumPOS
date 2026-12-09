@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-09
 
+- Reel studio: [cover.py](marketing/reels/studio/cover.py) makes a cover.jpg for every reel (full-size frame with `FULL_FRAMES=1 NO_TEXT=1`, title text, logo); README updated so each outbox reel ships with a cover.
 - Reel studio: added the first reel ("which fish won't die") as `reels/fishwontdie` for ElevenLabs voices; `build_audio.py` gains a per-line `fit` to squeeze a clip into a fixed animation slot.
 - **Stickman reel studio + ElevenLabs voices on GitHub.** The reel animation code, art and scripts now live in [marketing/reels/studio](marketing/reels/studio/README.md) (owner now in a black cap/apron). New **Reel Voices** Action ([reel-voices.yml](.github/workflows/reel-voices.yml), [make_voices.py](marketing/reels/studio/make_voices.py)) makes ElevenLabs clips for any pushed `reels/<name>/script.json` using the `ELEVENLABS_API_KEY` secret (custom "RSPetStop Owner" voice), so no laptop download is needed; free Kokoro voices are the fallback.
 - Custom aquarium / sump / stand lines now keep the size in the unit staff entered (e.g. `Custom Aquarium (30x30x30cm, 6mm)`) in every calculator flow: Conversations Create Order, Add COD Items, Recalculate and the customer calculator. Before, only Recalculate kept it and the rest converted CM to inches. [calcEmbedLines.js](docs/js/calcEmbedLines.js) `?v=keepunit1` (`keepUnit` option removed, now always on), [onlineOrders.js](docs/js/onlineOrders.js) `?v=keepunit2`.
