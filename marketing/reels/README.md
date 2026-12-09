@@ -64,6 +64,12 @@ final caption, because they know what the Reel is about.
 
    #RSPetStop #CustomAquarium #AquariumPH #FishKeepingPH #CavitePetShop #AquariumSetup
    ```
+4. **Stickman tip Reels: add the series hashtags** (Roie, 2026-12-09) on the very last line, after the
+   footer's hashtags, on every stickman Reel:
+
+   ```
+   #stickman #stickmanfishkeepingtips #RSPetStopTips #BeginnerFishKeeping #FishKeepingTips #AquariumTips
+   ```
 
 In JSON, write line breaks as `\n`, e.g.
 `"caption": "Alam mo ba? 🐟 ...\n\n📩 PM Us to Order Yours\n🕗 Open Daily: 8 AM – 8 PM\n..."`.
