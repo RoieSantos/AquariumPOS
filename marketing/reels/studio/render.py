@@ -166,17 +166,100 @@ def draw_body(c, cx, cy, r, shirt, apron=False):
         c.set_line_width(5); c.move_to(cx - r * 0.32, cy + r + 92); c.line_to(cx - r * 0.18, cy + r + 50); c.stroke()
         c.move_to(cx + r * 0.32, cy + r + 92); c.line_to(cx + r * 0.18, cy + r + 50); c.stroke()
 
-def draw_head(c, cx, cy, r, skin, p, kind):
-    c.set_line_cap(cairo.LINE_CAP_ROUND)
-    if kind == "cust":  # curly hair behind head
-        c.set_source_rgb(0.25, 0.15, 0.1)
+# ---- customer look (the lady). CUST_LOOK env picks one; "curly" is the original.
+CUST_LOOKS = {
+    "curly": dict(skin=(0.55, 0.36, 0.25), hair=(0.25, 0.15, 0.1), style="curly"),
+    "A": dict(skin=(0.99, 0.86, 0.77), hair=(0.93, 0.78, 0.45), style="long", fringe="side", lips=(0.8, 0.1, 0.18), earring="pearl", lashes=True, blush=True),
+    "B": dict(skin=(0.98, 0.85, 0.76), hair=(0.33, 0.2, 0.12), style="long", fringe="middle", lips=(0.85, 0.42, 0.48), earring="hoop", lashes=True, blush=True),
+    "C": dict(skin=(0.99, 0.88, 0.8), hair=(0.1, 0.09, 0.1), style="bob", fringe="blunt", lips=(0.6, 0.08, 0.2), earring="stud", lashes=True, blush=True),
+    "D": dict(skin=(0.98, 0.84, 0.74), hair=(0.52, 0.24, 0.12), style="long", fringe="tuck", lips=(0.78, 0.25, 0.25), earring="drop", lashes=True, blush=True),
+}
+CUST_LOOK = CUST_LOOKS[__import__("os").environ.get("CUST_LOOK", "curly")]
+
+def _hair_back(c, cx, cy, r, L):
+    c.set_source_rgb(*L["hair"])
+    if L["style"] == "curly":
         for a in range(-170, 11, 18):
             ang = math.radians(a)
             c.arc(cx + math.cos(ang) * r * 0.92, cy + math.sin(ang) * r * 0.92, r * 0.28, 0, 2 * math.pi); c.fill()
+        return
+    if L["style"] == "long":   # long straight hair falling past the shoulders, soft tapered ends
+        bot = cy + r * 1.5; w = r * 1.1
+        c.move_to(cx, cy - r * 1.12)
+        c.curve_to(cx + r * 0.75, cy - r * 1.12, cx + w, cy - r * 0.7, cx + w, cy - r * 0.1)
+        c.curve_to(cx + w * 1.02, cy + r * 0.6, cx + w * 0.98, bot - r * 0.3, cx + w * 0.88, bot)
+        c.curve_to(cx + w * 0.75, bot + r * 0.06, cx + w * 0.62, bot - r * 0.02, cx + w * 0.55, bot - r * 0.12)
+        c.line_to(cx - w * 0.55, bot - r * 0.12)
+        c.curve_to(cx - w * 0.62, bot - r * 0.02, cx - w * 0.75, bot + r * 0.06, cx - w * 0.88, bot)
+        c.curve_to(cx - w * 0.98, bot - r * 0.3, cx - w * 1.02, cy + r * 0.6, cx - w, cy - r * 0.1)
+        c.curve_to(cx - w, cy - r * 0.7, cx - r * 0.75, cy - r * 1.12, cx, cy - r * 1.12)
+    else:                      # sleek bob, chin length, slightly curved under
+        bot = cy + r * 0.72; w = r * 1.14
+        c.move_to(cx, cy - r * 1.14)
+        c.curve_to(cx + r * 0.8, cy - r * 1.14, cx + w, cy - r * 0.7, cx + w, cy - r * 0.1)
+        c.curve_to(cx + w * 1.02, cy + r * 0.4, cx + w, bot, cx + w * 0.82, bot + r * 0.04)
+        c.line_to(cx - w * 0.82, bot + r * 0.04)
+        c.curve_to(cx - w, bot, cx - w * 1.02, cy + r * 0.4, cx - w, cy - r * 0.1)
+        c.curve_to(cx - w, cy - r * 0.7, cx - r * 0.8, cy - r * 1.14, cx, cy - r * 1.14)
+    c.close_path()
+    c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+    c.set_source_rgba(1, 1, 1, 0.2); c.set_line_width(r * 0.06)   # shine
+    c.move_to(cx - r * 0.85, cy - r * 0.55); c.curve_to(cx - r * 1.0, cy - r * 0.1, cx - r * 1.0, cy + r * 0.5, cx - r * 0.92, cy + r * 0.9); c.stroke()
+
+HAIRLINES = {   # front hair: hairline curve from left temple to right temple (unit circle coords), then around the top
+    "side":   [(-1.0, 0.1), (-0.65, -0.3), (-0.15, -0.72), (0.3, -0.62), (0.6, -0.8), (0.9, -0.65), (1.0, -0.35)],
+    "middle": [(-1.0, 0.15), (-0.75, -0.35), (-0.25, -0.62), (0.0, -0.9), (0.25, -0.62), (0.75, -0.35), (1.0, 0.15)],
+    "blunt":  [(-1.0, 0.2), (-0.95, -0.35), (-0.85, -0.55), (0.0, -0.55), (0.85, -0.55), (0.95, -0.35), (1.0, 0.2)],
+    "tuck":   [(-1.0, 0.25), (-0.8, -0.25), (-0.45, -0.7), (-0.2, -0.85), (0.3, -0.75), (0.75, -0.75), (0.95, -0.55)],
+}
+
+def _hair_front(c, cx, cy, r, L):
+    if L["style"] == "curly" or not L.get("fringe"): return
+    P = [(cx + x * r, cy + y * r) for x, y in HAIRLINES[L["fringe"]]]
+    c.move_to(*P[0])
+    c.curve_to(*P[1], *P[2], *P[3]); c.curve_to(*P[4], *P[5], *P[6])
+    a1 = math.atan2(P[6][1] - cy, P[6][0] - cx); a0 = math.atan2(P[0][1] - cy, P[0][0] - cx)
+    if a0 > a1: a0 -= 2 * math.pi
+    c.arc_negative(cx, cy, r * 1.03, a1, a0); c.close_path()
+    c.set_source_rgb(*L["hair"]); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(5); c.stroke()
+    # a couple of strand lines
+    c.set_source_rgba(0, 0, 0, 0.25); c.set_line_width(3)
+    mx, my = P[3]
+    for k in (-0.3, 0.3):
+        c.move_to(mx + k * r * 0.4, my - r * 0.05); c.curve_to(mx + k * r * 0.5, cy - r * 0.95, mx + k * r * 0.2, cy - r * 1.0, mx + k * r * 0.1, cy - r * 1.0); c.stroke()
+
+def _earrings(c, cx, cy, r, L):
+    e = L.get("earring")
+    if not e: return
+    for sd in (-1, 1):
+        x, y = cx + sd * r * 0.99, cy + r * 0.28
+        if e == "pearl":
+            c.set_source_rgb(0.98, 0.97, 0.93); c.arc(x, y + r * 0.08, r * 0.075, 0, 6.28); c.fill_preserve()
+            c.set_source_rgb(*INK); c.set_line_width(3); c.stroke()
+        elif e == "hoop":
+            c.set_source_rgb(0.9, 0.72, 0.2); c.set_line_width(r * 0.04); c.arc(x, y + r * 0.14, r * 0.12, 0, 6.28); c.stroke()
+        elif e == "stud":
+            c.set_source_rgb(0.95, 0.95, 1); c.arc(x, y, r * 0.05, 0, 6.28); c.fill()
+        elif e == "drop":
+            c.set_source_rgb(0.9, 0.72, 0.2); c.set_line_width(3); c.move_to(x, y); c.line_to(x, y + r * 0.12); c.stroke()
+            c.set_source_rgb(0.15, 0.55, 0.45); c.save(); c.translate(x, y + r * 0.2); c.scale(1, 1.4); c.arc(0, 0, r * 0.055, 0, 6.28); c.restore(); c.fill()
+
+
+def draw_head(c, cx, cy, r, skin, p, kind):
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    LK = CUST_LOOK if kind == "cust" else None
+    if LK:
+        skin = LK["skin"]; _hair_back(c, cx, cy, r, LK)
     # head
     c.arc(cx, cy, r, 0, 2 * math.pi)
     c.set_source_rgb(*skin); c.fill_preserve()
     c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    if LK:
+        if LK.get("blush"):
+            for sd in (-1, 1):
+                c.save(); c.translate(cx + sd * r * 0.55, cy + r * 0.38); c.scale(r * 0.16, r * 0.09); c.arc(0, 0, 1, 0, 6.28); c.restore()
+                c.set_source_rgba(0.95, 0.45, 0.5, 0.35); c.fill()
+        _hair_front(c, cx, cy, r, LK); _earrings(c, cx, cy, r, LK)
     look = p.get("look", 0); lid = p.get("lid", 0); brow = p.get("brow", 0)
     raise_ = p.get("raise", 0); pup = p.get("pupil", 1.0); twitch = p.get("twitch", 0)
     for side in (-1, 1):
@@ -184,6 +267,12 @@ def draw_head(c, cx, cy, r, skin, p, kind):
         rx, ry = r * 0.25, r * 0.31
         c.save(); c.translate(ex, ey); c.scale(rx, ry); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
         c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(5); c.stroke()
+        if LK and LK.get("lashes"):
+            c.set_line_width(4)
+            for k in range(3):
+                ang = math.radians(-100 + side * (25 + k * 22))
+                x0, y0 = ex + rx * math.cos(ang) * 1.0, ey + ry * math.sin(ang) * 1.0
+                c.move_to(x0, y0); c.line_to(x0 + side * r * 0.05 + math.cos(ang) * r * 0.06, y0 + math.sin(ang) * r * 0.07); c.stroke()
         pr = r * 0.1 * pup
         jx = twitch * math.sin(p.get("t", 0) * 90) * 3
         c.arc(ex + look * rx * 0.55 + jx, ey + ry * (0.15 + 0.5 * p.get('look_y', 0)), pr, 0, 2 * math.pi)
@@ -217,7 +306,7 @@ def draw_head(c, cx, cy, r, skin, p, kind):
             c.line_to(mx - r * 0.2 + i * r * 0.05, my + (r * 0.04 if i % 2 else -r * 0.04))
         c.stroke()
     elif m < 0.08:
-        c.set_line_width(6); c.set_source_rgb(*INK)
+        c.set_line_width(9 if (LK and LK.get("lips")) else 6); c.set_source_rgb(*(LK["lips"] if (LK and LK.get("lips")) else INK))
         c.move_to(mx - r * 0.18, my); c.curve_to(mx - r * 0.06, my + smile * r * 0.12, mx + r * 0.06, my + smile * r * 0.12, mx + r * 0.18, my)
         c.stroke()
     else:
@@ -228,7 +317,7 @@ def draw_head(c, cx, cy, r, skin, p, kind):
         c.set_source_rgb(0.9, 0.4, 0.45); c.arc(mx, my + h * 0.9, w * 0.6, 0, 2 * math.pi); c.fill()
         c.restore()
         c.save(); c.translate(mx, my); c.scale(w, max(1, h)); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
-        c.set_source_rgb(*INK); c.set_line_width(5); c.stroke()
+        c.set_source_rgb(*(LK["lips"] if (LK and LK.get("lips")) else INK)); c.set_line_width(8 if (LK and LK.get("lips")) else 5); c.stroke()
     if kind == "own":  # shop cap
         c.set_source_rgb(*CAP_COL)
         c.arc(cx, cy - r * 0.35, r * 0.82, math.pi * 1.08, math.pi * 1.92)
@@ -412,7 +501,7 @@ def draw_caption(c, t):
 
 # ---------------- timeline ----------------
 OWN_SKIN = (0.91, 0.70, 0.54)
-CUST_SKIN = (0.55, 0.36, 0.25)
+CUST_SKIN = CUST_LOOK["skin"]
 
 def own_params(t):
     if t > 14.3 and TIPS:
