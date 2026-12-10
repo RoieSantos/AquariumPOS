@@ -119,14 +119,18 @@ async function copyMedia(supabase: SupabaseClient, row: QueueRow): Promise<{ pat
   }
   const cleanPath = row.MediaPath.split(/[?#]/)[0];
   let ext = (cleanPath.match(/\.([a-z0-9]{2,4})$/i)?.[1] ?? (row.MediaType === 'video' ? 'mp4' : 'jpg')).toLowerCase();
-  if (row.MediaType === 'photo' && (ext === 'png' || /png/i.test(blob.type))) {
-    // TikTok photo posts take JPG / WEBP only (the New Arrivals banner is a PNG): convert to JPG.
+  if (row.MediaType === 'photo') {
+    // TikTok photo posts take JPG / WEBP only, at most 1080p (picture_size_check_failed otherwise).
+    // Every photo is re-encoded as JPG and shrunk to fit 1080 x 1920 (portrait) / 1920 x 1080 (landscape).
     try {
       const img = await Image.decode(new Uint8Array(await blob.arrayBuffer()));
-      blob = new Blob([await img.encodeJPEG(90)], { type: 'image/jpeg' });
+      const [maxW, maxH] = img.width > img.height ? [1920, 1080] : [1080, 1920];
+      const scale = Math.min(1, maxW / img.width, maxH / img.height);
+      if (scale < 1) img.resize(Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale)));
+      blob = new Blob([await img.encodeJPEG(88)], { type: 'image/jpeg' });
       ext = 'jpg';
     } catch (err) {
-      throw new Error(`TikTok needs JPG or WEBP and this PNG could not be converted: ${errorText(err)}`);
+      throw new Error(`Could not prepare the photo for TikTok (JPG, max 1080p): ${errorText(err)}`);
     }
   }
   const path = `${row.PostId}/${row.Source}-${Date.now()}.${ext}`;
