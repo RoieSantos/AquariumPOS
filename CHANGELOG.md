@@ -2,6 +2,15 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-10
+
+- **Alice: no-refund policy.** [chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts) return/exchange rule now matches the "Returns, Exchange, Warranty & Quality Policy" quick reply: no returns/refunds, payments non-refundable, 3-day exchange rules, 3-day leak replacement (it used to say the delivery fee is refunded and offer change-of-mind returns).
+- **Alice: non-refundable notice before paying.** `ORDER_POLICY_NOTE` (sent with every new/changed order's receipt right before "Reply YES", and with the payment-screenshot receipt) now says payments are non-refundable and customized items can't be exchanged; added the same rule to ORDER POLICIES in the bot prompt. When Alice gives the bank/GCash details (online payment off) she now adds the same non-refundable line.
+- Deployed `facebook-messenger-webhook` v174 and `chatbot-web-reply` v100 (`--no-verify-jwt` kept) for the refund changes above, then the other 5 Alice functions (`chatbot-sandbox-reply`, `chatbot-suggest-reply`, `telegram-alice-webhook`, `portal-chat-alice-reply`, `delivery-fee-from-pin`).
+- **Alice/Vic: fish are examined before dispatch.** New prompt rule in [chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts): store staff check every fish's health before dispatch and staff confirm the dispatch; the bot tells customers this when they order fish, ask for delivery or ask when fish will be sent, and never confirms a fish dispatch itself. Deployed to all 7 Alice functions (`--no-verify-jwt` kept).
+- **Alice/Vic: lessons from the clown loach order (AO-00377).** Three prompt rules: (1) the no-refund rule doesn't apply when we can't supply the item (out of stock / fish failed the health check) - apologize, staff offer wait/substitute/refund; (2) don't contradict an earlier "not available" in the chat just because the stock count shows some - staff double-check first; (3) live fish orders go to staff (escalate_to_staff) instead of create_order/pay link, so staff check availability and health before the customer pays. Deployed to all 7 Alice functions.
+- **Alice/Vic: no delivery time promises.** New NO DELIVERY TIME PROMISES rule: the bot never agrees to "first thing in the morning" or any time of day for Lalamove, our truck or fish; it notes the preference (order notes when creating the order) and says staff confirm the actual time. Deployed to all 7 Alice functions.
+
 ## 2026-12-09
 
 - **Reel reach fix.** `reel_stats` asks each reach metric for the lifetime total and skips a 0 on a Reel that has plays (it had saved reach 0 next to 121 plays); `Raw.reach_source` / `reach_tries` record which metric answered.
