@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-10
 
+- **New staff role "Livestock: Log Only" (given to tina).** Those staff can log Livestock Losses but can't reverse (Undo) any report. [supabase_livestock_log_only_role.sql](sql/supabase_livestock_log_only_role.sql) adds the role, hides the Undo button for it and blocks the reverse on the server. User Setup has a new checkbox and role filter for it (userSetup.js ?v=livelog1).
 - **Alice: no-refund policy.** [chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts) return/exchange rule now matches the "Returns, Exchange, Warranty & Quality Policy" quick reply: no returns/refunds, payments non-refundable, 3-day exchange rules, 3-day leak replacement (it used to say the delivery fee is refunded and offer change-of-mind returns).
 - **Alice: non-refundable notice before paying.** `ORDER_POLICY_NOTE` (sent with every new/changed order's receipt right before "Reply YES", and with the payment-screenshot receipt) now says payments are non-refundable and customized items can't be exchanged; added the same rule to ORDER POLICIES in the bot prompt. When Alice gives the bank/GCash details (online payment off) she now adds the same non-refundable line.
 - Deployed `facebook-messenger-webhook` v174 and `chatbot-web-reply` v100 (`--no-verify-jwt` kept) for the refund changes above, then the other 5 Alice functions (`chatbot-sandbox-reply`, `chatbot-suggest-reply`, `telegram-alice-webhook`, `portal-chat-alice-reply`, `delivery-fee-from-pin`).
