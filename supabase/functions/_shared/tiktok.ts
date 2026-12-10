@@ -72,7 +72,32 @@ export async function tiktokUserInfo(accessToken: string): Promise<{ display_nam
   return body.data?.user ?? {};
 }
 
-const secondsFromNow = (s: number) => new Date(Date.now() + Math.max(0, Number(s) || 0) * 1000).toISOString();
+// Adds one thing to the TikTok queue (sql/supabase_tiktok_post_queue.sql) - called by facebook-page-post
+// right after a Facebook post succeeds. Never throws: TikTok trouble must never break Facebook posting.
+// Returns the new PostId, or null when TikTok posting is off for this source or it is already queued.
+export async function queueTikTokPost(supabase: any, item: {
+  source: 'reel' | 'ship' | 'delivery'; key: string; mediaType: 'video' | 'photo';
+  bucket: string; path: string; caption: string; label: string; dueAt?: string | null;
+}): Promise<number | null> {
+  try {
+    const { data, error } = await supabase.rpc('service_tiktok_queue_add', {
+      p_source: item.source, p_source_key: item.key, p_media_type: item.mediaType,
+      p_media_bucket: item.bucket, p_media_path: item.path, p_caption: item.caption,
+      p_label: item.label, p_due_at: item.dueAt ?? new Date().toISOString(), p_force: false
+    });
+    if (error) {
+      // Before supabase_tiktok_post_queue.sql is run the function doesn't exist - quietly skip.
+      if (!/service_tiktok_queue_add/i.test(error.message)) console.error('TikTok queue add failed:', error.message);
+      return null;
+    }
+    return data == null ? null : Number(data);
+  } catch (err) {
+    console.error('TikTok queue add failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+const secondsFromNow =(s: number) => new Date(Date.now() + Math.max(0, Number(s) || 0) * 1000).toISOString();
 
 // Saves tokens from a code exchange (connectedBy set) or a refresh (connectedBy null).
 export async function saveTikTokTokens(

@@ -77,6 +77,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import Anthropic from 'npm:@anthropic-ai/sdk@0.124.0';
 import { trackAiUsage } from '../_shared/ai-usage.ts';
+import { queueTikTokPost } from '../_shared/tiktok.ts';
 
 const DEFAULT_MODEL = 'claude-sonnet-5';
 // Small, cheap model for pulling just the city out of a delivery address (deliveryCity).
@@ -1079,6 +1080,15 @@ async function handleReelAction(supabase: SupabaseClient, action: string, body: 
       }
     }
 
+    // TikTok (sql/supabase_tiktok_post_queue.sql): once Facebook took the Reel, queue it once for TikTok at
+    // the same time. The tiktok-post function posts it; nothing here waits on TikTok.
+    if (results.some((r) => r.status === 'published' || r.status === 'scheduled')) {
+      await queueTikTokPost(supabase, {
+        source: 'reel', key: `reel:${queueId}`, mediaType: 'video', bucket: REEL_BUCKET, path: row.VideoPath,
+        caption: row.Caption, label: `Reel ${row.FolderName ?? queueId}`, dueAt: row.ScheduledAtUtc ?? null
+      });
+    }
+
     const failed = results.filter((r) => r.status === 'failed');
     const busy = results.filter((r) => r.status === 'in_progress');
     const firstUrl = results.find((r) => r.url)?.url ?? null;
@@ -1350,6 +1360,26 @@ Deno.serve(async (req) => {
       shipCaption = (await writeCaption(supabase, staff, 'ship', '', imageBase64, mediaType, shipClaim.warehouse_name, shipItems)).caption;
       const posted = await postPhotoToFacebook(bytes!, mediaType, shipCaption, null, shipPage);
       await finishShip({ postId: posted.postId ?? posted.photoId, postUrl: posted.postUrl, caption: shipCaption });
+      // TikTok: the same watermarked photo + caption, as a photo post. The photo isn't stored anywhere
+      // else, so keep a copy in tiktok-media (only when TikTok posting is on - the queue says so).
+      try {
+        const tiktokPath = `src/ship-${orderId.replace(/[^A-Za-z0-9._-]/g, '_')}.jpg`;
+        const tiktokId = await queueTikTokPost(supabase, {
+          source: 'ship', key: `ship:${orderId}`, mediaType: 'photo', bucket: 'tiktok-media', path: tiktokPath,
+          caption: shipCaption, label: `Shipped ${orderId}`
+        });
+        if (tiktokId) {
+          const { error: tkUpError } = await supabase.storage.from('tiktok-media').upload(tiktokPath, bytes!, { contentType: mediaType, upsert: true });
+          if (tkUpError) {
+            await supabase.rpc('service_tiktok_post_update', {
+              p_post_id: tiktokId, p_status: 'failed', p_publish_id: null, p_tiktok_post_id: null, p_post_mode: null,
+              p_privacy_level: null, p_copy_path: null, p_error: `Could not save the photo for TikTok: ${tkUpError.message}`, p_retry_at: null
+            });
+          }
+        }
+      } catch (tkErr) {
+        console.error('TikTok ship queue failed:', errorText(tkErr));
+      }
       return jsonResponse({ ok: true, status: 'posted', page: shipPage, caption: shipCaption, post_url: posted.postUrl });
     } catch (err) {
       await finishShip({ caption: shipCaption || null, error: errorText(err) });
@@ -1437,6 +1467,16 @@ Deno.serve(async (req) => {
   const busy = results.filter((r) => r.status === 'in_progress');
   const newCaption = results.find((r) => r.status === 'posted' && r.caption)?.caption ?? '';
   const urls = Object.fromEntries(results.map((r) => [r.page, r.post_url ?? null]));
+
+  // TikTok: one photo post per stop (Facebook gets two Pages, TikTok has one account), with the GMA caption.
+  if (newCaption && photoForPost.path) {
+    const tiktokCaption = results.find((r) => r.status === 'posted' && r.page === 'gma' && r.caption)?.caption ?? newCaption;
+    const ref = (stopRow?.OrderID ?? stopRow?.AdvanceTransactionNo ?? stopRow?.AutomatedOrderNo ?? stopId) as string;
+    await queueTikTokPost(supabase, {
+      source: 'delivery', key: `delivery:${stopId}`, mediaType: 'photo', bucket: PHOTO_BUCKET, path: photoForPost.path,
+      caption: tiktokCaption, label: `Delivered ${ref}`
+    });
+  }
   if (failed.length || busy.length) {
     return jsonResponse({
       ok: false,

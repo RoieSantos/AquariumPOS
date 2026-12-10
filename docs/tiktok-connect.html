@@ -20,7 +20,7 @@
     <h1>Connect TikTok</h1>
     <p class="muted">
       Links the RS Pet Stop TikTok account so the portal can post to it. Connect once; the login renews
-      itself every day and only has to be connected again about once a year. Only visible to super users.
+      itself before every post and only has to be reconnected by the date shown below. Only visible to super users.
     </p>
 
     <div id="notAuthorizedBox" class="hidden">
@@ -45,6 +45,69 @@
         </div>
       </div>
 
+      <div class="card" style="padding:16px; margin-bottom:16px;">
+        <h2 style="margin-top:0;">Auto-posting</h2>
+        <p class="muted">
+          After each Facebook post goes out, the same Reel / photo is queued here and posted to TikTok within
+          about 5 minutes (a Reel at its scheduled time). One TikTok post per Reel, Shipped order and delivered stop.
+        </p>
+        <div style="display:grid; gap:8px; max-width:560px;">
+          <label><input type="checkbox" id="setEnabled"> <strong>Post to TikTok</strong> (master switch)</label>
+          <label><input type="checkbox" id="setReels"> Reels (stickman, Video Ad Builder, outbox)</label>
+          <label><input type="checkbox" id="setShip"> Shipped photos (Release / Ship)</label>
+          <label><input type="checkbox" id="setDelivery"> Delivery Done photos</label>
+          <label>Mode
+            <select id="setMode">
+              <option value="direct">Post directly</option>
+              <option value="draft">Send to the TikTok app's inbox as a draft (finish by hand)</option>
+            </select>
+          </label>
+          <label>Who can see direct posts
+            <select id="setPrivacy">
+              <option value="SELF_ONLY">Only me (private) - required until TikTok approves the app</option>
+              <option value="PUBLIC_TO_EVERYONE">Everyone (public) - after TikTok's audit</option>
+              <option value="FOLLOWER_OF_CREATOR">Followers</option>
+              <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
+            </select>
+          </label>
+          <label>Most posts per day <input type="number" id="setDailyLimit" min="1" max="50" style="width:80px;"></label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary" type="button" id="saveSettingsBtn">Save</button>
+          <button class="btn btn-secondary" type="button" id="testReelBtn">Send latest Reel to TikTok now</button>
+          <button class="btn btn-secondary" type="button" id="dispatchBtn">Run the queue now</button>
+          <button class="btn btn-secondary" type="button" id="creatorInfoBtn">What TikTok allows</button>
+        </div>
+        <div id="settingsNote" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" style="padding:16px; margin-bottom:16px;">
+        <h2 style="margin-top:0;">TikTok queue</h2>
+        <button class="btn btn-secondary btn-sm" type="button" id="refreshQueueBtn">Refresh</button>
+        <div id="queueError" class="error-text hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>What</th><th>Caption</th><th>Goes out</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="queueBody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px; margin-bottom:16px;">
+        <h2 style="margin-top:0;">TikTok media folder check</h2>
+        <p class="muted">
+          TikTok only downloads photos/videos from a verified address. In TikTok for Developers > URL properties,
+          verify the URL prefix <code id="mediaPrefix"></code> - TikTok shows a file name like
+          <code>tiktokXXXX.txt</code>. Paste that name here and click Add, then click Verify in TikTok.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="verifyFileName" placeholder="tiktokXXXXXXXX.txt" style="min-width:320px;">
+          <button class="btn btn-secondary" type="button" id="verifyFileBtn">Add</button>
+        </div>
+      </div>
+
       <div class="card" style="padding:16px;">
         <h2 style="margin-top:0;">Values for the TikTok developer app</h2>
         <p class="muted">Copy these into TikTok for Developers when setting up the app (see marketing/tiktok/SETUP.md).</p>
@@ -65,7 +128,7 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/tiktokConnect.js?v=1"></script>
+  <script src="js/tiktokConnect.js?v=2"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -20,8 +20,8 @@ function showResult(message, isError) {
   box.textContent = message;
 }
 
-async function callAuth(action) {
-  const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/tiktok-auth`, {
+async function callFunction(fn, action, extra) {
+  const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/${fn}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -31,12 +31,131 @@ async function callAuth(action) {
     body: JSON.stringify({
       admin_username: currentSession.username,
       admin_password: currentSession.password,
-      action
+      action,
+      ...(extra || {})
     })
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
   return result;
+}
+
+const callAuth = (action) => callFunction('tiktok-auth', action);
+const callPost = (action, extra) => callFunction('tiktok-post', action, extra);
+const creds = () => ({ p_admin_username: currentSession.username, p_admin_password: currentSession.password });
+
+// ---- Auto-posting settings (sql/supabase_tiktok_post_queue.sql) ----
+async function loadSettings() {
+  const { data, error } = await supabaseClient.rpc('admin_tiktok_settings_get', creds());
+  const note = document.getElementById('settingsNote');
+  if (error) {
+    note.innerHTML = `<span class="error-text">${escapeHtml(error.message)}</span>`;
+    return;
+  }
+  const s = data || {};
+  document.getElementById('setEnabled').checked = Boolean(s.enabled);
+  document.getElementById('setReels').checked = Boolean(s.post_reels);
+  document.getElementById('setShip').checked = Boolean(s.post_ship);
+  document.getElementById('setDelivery').checked = Boolean(s.post_delivery);
+  document.getElementById('setMode').value = s.post_mode || 'direct';
+  document.getElementById('setPrivacy').value = s.privacy_level || 'SELF_ONLY';
+  document.getElementById('setDailyLimit').value = s.daily_limit || 10;
+  note.textContent = s.updated_by ? `Last saved ${when(s.updated_at)} by ${s.updated_by}.` : '';
+}
+
+async function saveSettings() {
+  const limit = Math.max(1, Math.min(50, Number(document.getElementById('setDailyLimit').value) || 10));
+  const { error } = await supabaseClient.rpc('admin_tiktok_settings_save', {
+    ...creds(),
+    p_enabled: document.getElementById('setEnabled').checked,
+    p_post_mode: document.getElementById('setMode').value,
+    p_privacy_level: document.getElementById('setPrivacy').value,
+    p_post_reels: document.getElementById('setReels').checked,
+    p_post_ship: document.getElementById('setShip').checked,
+    p_post_delivery: document.getElementById('setDelivery').checked,
+    p_daily_limit: limit
+  });
+  if (error) showResult(`Save failed: ${error.message}`, true);
+  else showResult('TikTok settings saved.', false);
+  await loadSettings();
+}
+
+async function runAction(btn, label, fn) {
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = label;
+  try {
+    await fn();
+  } catch (err) {
+    showResult(err.message, true);
+  }
+  btn.disabled = false;
+  btn.textContent = old;
+  await loadQueue();
+}
+
+function summarizeDispatch(r) {
+  const parts = [];
+  for (const s of r.started || []) parts.push(`#${s.post_id}: ${s.status}${s.error ? ` - ${s.error}` : ''}`);
+  for (const c of r.checked || []) parts.push(`#${c.post_id}: ${c.status}${c.error ? ` - ${c.error}` : ''}`);
+  if (r.error) parts.push(r.error);
+  return parts.join(' · ') || 'Nothing due right now.';
+}
+
+// ---- Queue ----
+const QUEUE_BADGES = {
+  queued: 'badge-neutral', posting: 'badge-warning', processing: 'badge-warning',
+  published: 'badge-success', inbox: 'badge-primary', failed: 'badge-danger', skipped: 'badge-neutral'
+};
+const QUEUE_STATUS_TEXT = {
+  queued: 'Waiting', posting: 'Sending', processing: 'TikTok processing', published: 'Posted',
+  inbox: 'In TikTok inbox (draft)', failed: 'Failed', skipped: 'Skipped'
+};
+
+async function loadQueue() {
+  const errBox = document.getElementById('queueError');
+  errBox.classList.add('hidden');
+  const { data, error } = await supabaseClient.rpc('admin_tiktok_queue_list', creds());
+  const tbody = document.getElementById('queueBody');
+  if (error) {
+    errBox.textContent = error.message;
+    errBox.classList.remove('hidden');
+    return;
+  }
+  const rows = Array.isArray(data) ? data : [];
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted">Nothing queued yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((r) => {
+    const cap = String(r.caption || '');
+    const short = cap.length > 100 ? `${cap.slice(0, 100)}...` : cap;
+    const privacy = r.post_mode === 'draft' ? 'draft' : (r.privacy_level === 'SELF_ONLY' ? 'private' : (r.privacy_level ? r.privacy_level.toLowerCase() : ''));
+    const actions = [
+      ['failed', 'skipped'].includes(r.status) ? `<button class="btn btn-secondary btn-sm" type="button" data-act="retry" data-id="${r.post_id}">Retry</button>` : '',
+      ['queued', 'failed'].includes(r.status) ? `<button class="btn btn-secondary btn-sm" type="button" data-act="skip" data-id="${r.post_id}">Skip</button>` : ''
+    ].join(' ');
+    return `<tr>
+      <td>${r.post_id}</td>
+      <td>${escapeHtml(r.label || r.source)}<div class="muted">${escapeHtml(r.source)} · ${escapeHtml(r.media_type)}</div></td>
+      <td title="${escapeHtml(cap)}" style="max-width:280px; white-space:pre-wrap;">${escapeHtml(short)}</td>
+      <td>${escapeHtml(when(r.due_at))}</td>
+      <td><span class="badge ${QUEUE_BADGES[r.status] || ''}">${escapeHtml(QUEUE_STATUS_TEXT[r.status] || r.status)}</span>
+        ${privacy ? `<div class="muted">${escapeHtml(privacy)}</div>` : ''}
+        ${r.done_at ? `<div class="muted">${escapeHtml(when(r.done_at))}</div>` : ''}
+        ${r.error ? `<div class="error-text">${escapeHtml(r.error)}</div>` : ''}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('[data-act]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const { error: actError } = await supabaseClient.rpc('admin_tiktok_queue_action', {
+        ...creds(), p_post_id: Number(btn.getAttribute('data-id')), p_action: btn.getAttribute('data-act')
+      });
+      if (actError) showResult(actError.message, true);
+      await loadQueue();
+    });
+  });
 }
 
 async function loadStatus() {
@@ -141,5 +260,27 @@ async function disconnect() {
   document.getElementById('connectBtn').addEventListener('click', connect);
   document.getElementById('testBtn').addEventListener('click', testConnection);
   document.getElementById('disconnectBtn').addEventListener('click', disconnect);
-  await loadStatus();
+
+  document.getElementById('mediaPrefix').textContent =
+    `${window.APP_CONFIG.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/tiktok-media/`;
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+  document.getElementById('refreshQueueBtn').addEventListener('click', loadQueue);
+  document.getElementById('testReelBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Sending...', async () => {
+    const r = await callPost('queue_latest_reel');
+    showResult(`Queued test #${r.post_id}. ${summarizeDispatch(r)}`, false);
+  }));
+  document.getElementById('dispatchBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Running...', async () => {
+    showResult(summarizeDispatch(await callPost('dispatch_now')), false);
+  }));
+  document.getElementById('creatorInfoBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Asking...', async () => {
+    const { info } = await callPost('creator_info');
+    showResult(`Account ${info.creator_username || info.creator_nickname || ''}: allowed privacy ${(info.privacy_level_options || []).join(', ') || '-'}; ` +
+      `longest video ${info.max_video_post_duration_sec || '?'} s.`, false);
+  }));
+  document.getElementById('verifyFileBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Adding...', async () => {
+    const r = await callPost('put_verification_file', { file_name: document.getElementById('verifyFileName').value.trim() });
+    showResult(`Added: ${r.url} - now click Verify in TikTok.`, false);
+  }));
+
+  await Promise.all([loadStatus(), loadSettings(), loadQueue()]);
 })();

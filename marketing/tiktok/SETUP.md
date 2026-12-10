@@ -72,6 +72,23 @@ TikTok has two separate gates:
    drafts (`video.upload`), and you tap **Post** in the app. When the audit passes, flip one switch and
    everything posts publicly by itself.
 
+## F. Auto-posting (step 2, built 2026-12-10)
+
+- [sql/supabase_tiktok_post_queue.sql](../../sql/supabase_tiktok_post_queue.sql): `TikTokSettings` (master switch, which
+  sources, Direct vs Draft, privacy, daily limit) + `TikTokPostQueue`. pg_cron `dispatch-tiktok-posts` runs
+  every 5 min, only when something is due.
+- [supabase/functions/tiktok-post](../../supabase/functions/tiktok-post/index.ts): copies the media into the public
+  `tiktok-media` bucket, starts the TikTok post (PULL_FROM_URL), polls until done, removes the copy.
+- `facebook-page-post` queues: every Reel (once Facebook took it, due at the Reel's scheduled time),
+  every Shipped photo (`ship:<order>`), and every Delivery Done stop once (`delivery:<stop>`, GMA caption).
+  A queue failure never affects the Facebook post.
+- **Media URL prefix**: TikTok must verify
+  `https://hymcmesqgpliyyeghpgq.supabase.co/storage/v1/object/public/tiktok-media/` (URL properties, per
+  Sandbox and again for Production). Use the "TikTok media folder check" box on Connect TikTok to put
+  TikTok's `tiktokXXXX.txt` file there, then click Verify in TikTok.
+- Starts **off**. While the app is unaudited: Direct + "Only me" (the TikTok account must be private), or
+  Draft (goes to the TikTok app inbox; finish the post there). After the audit: Direct + Everyone.
+
 ## Notes
 
 - One TikTok account serves both branches. A Reel posted to both Facebook Pages posts **once** on TikTok.
