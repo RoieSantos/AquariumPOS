@@ -9,7 +9,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 1. overstock - "When a customer wants 30 fish in a tiny bowl" (render_overstock.py, cover "30 FISH IN / ONE BOWL?!", banner "WHY OVERSTOCKING KILLS FISH")
 2. glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
 3b. sealant - "Black or clear sealant? Rimless or braced?" (render_sealant.py, cover "BLACK OR CLEAR? / RIMLESS OR BRACED?", banner "WHICH LOOKS BETTER?"; cover frame at 27 s)
-3. fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
+3. (done - scheduled 2026-12-12) fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
 
 ## To build (new reels) - most-asked customer questions first (Roie's list, 2026-12-09)
 4. Gallons explained: how big is 15g vs 20g vs 75g? Stick guy stands next to each tank; answers "ilang gallons ito?". Needs Roie: the standard sizes the shop sells and their dimensions.
