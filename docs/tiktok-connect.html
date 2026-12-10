@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect TikTok - RS Pet Stop Portal</title>
+  <link rel="stylesheet" href="css/styles.css?v=navgroups1" />
+  <script src="js/theme.js?v=auto1"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4f91" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Pet Stop" />
+</head>
+<body>
+  <div id="topnav"></div>
+
+  <div class="page">
+    <h1>Connect TikTok</h1>
+    <p class="muted">
+      Links the RS Pet Stop TikTok account so the portal can post to it. Connect once; the login renews
+      itself every day and only has to be connected again about once a year. Only visible to super users.
+    </p>
+
+    <div id="notAuthorizedBox" class="hidden">
+      <p class="error-text">You do not have access to this page. Ask a super user to grant you access.</p>
+    </div>
+
+    <div id="unlockBox" class="hidden">
+      <p class="error-text" id="unlockError"></p>
+      <button class="btn btn-primary" id="unlockBtn" type="button">Log Out and Log Back In</button>
+    </div>
+
+    <div id="setupContent" class="hidden">
+      <div id="resultBox" class="hidden" style="margin-bottom:12px;"></div>
+
+      <div class="card" style="padding:16px; margin-bottom:16px;">
+        <h2 style="margin-top:0;">Account</h2>
+        <div id="statusBox" class="muted">Loading...</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary" type="button" id="connectBtn">Connect TikTok</button>
+          <button class="btn btn-secondary hidden" type="button" id="testBtn">Test connection</button>
+          <button class="btn btn-secondary hidden" type="button" id="disconnectBtn">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <h2 style="margin-top:0;">Values for the TikTok developer app</h2>
+        <p class="muted">Copy these into TikTok for Developers when setting up the app (see marketing/tiktok/SETUP.md).</p>
+        <table>
+          <tbody>
+            <tr><th style="text-align:left;">Login Kit Redirect URI</th><td><code id="redirectUri"></code></td></tr>
+            <tr><th style="text-align:left;">Website URL</th><td><code>https://rspetstop.com/</code></td></tr>
+            <tr><th style="text-align:left;">Terms of Service URL</th><td><code>https://rspetstop.com/terms-and-conditions.html</code></td></tr>
+            <tr><th style="text-align:left;">Privacy Policy URL</th><td><code>https://rspetstop.com/privacy-policy.html</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js?v=livestock4"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
+  <script src="js/tiktokConnect.js?v=1"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
