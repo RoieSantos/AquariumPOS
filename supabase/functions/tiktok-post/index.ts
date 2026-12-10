@@ -24,6 +24,7 @@
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { getTikTokAccessToken } from '../_shared/tiktok.ts';
+import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 
 const TIKTOK_API = 'https://open.tiktokapis.com/v2';
 const MEDIA_BUCKET = 'tiktok-media';
@@ -105,9 +106,29 @@ async function removeSourceIfOurs(supabase: SupabaseClient, row: QueueRow) {
 
 // Copies the source photo/video into the public tiktok-media bucket; returns its path + public URL.
 async function copyMedia(supabase: SupabaseClient, row: QueueRow): Promise<{ path: string; url: string }> {
-  const { data: blob, error } = await supabase.storage.from(row.MediaBucket).download(row.MediaPath);
-  if (error || !blob) throw new Error(`Could not read ${row.MediaBucket}/${row.MediaPath}: ${error?.message ?? 'not found'}`);
-  const ext = (row.MediaPath.match(/\.([a-z0-9]{2,4})$/i)?.[1] ?? (row.MediaType === 'video' ? 'mp4' : 'jpg')).toLowerCase();
+  let blob: Blob;
+  if (row.MediaBucket === 'url') {
+    // A web address (e.g. the New Arrivals banner): download it.
+    const res = await fetch(row.MediaPath);
+    if (!res.ok) throw new Error(`Could not download ${row.MediaPath}: HTTP ${res.status}`);
+    blob = await res.blob();
+  } else {
+    const { data, error } = await supabase.storage.from(row.MediaBucket).download(row.MediaPath);
+    if (error || !data) throw new Error(`Could not read ${row.MediaBucket}/${row.MediaPath}: ${error?.message ?? 'not found'}`);
+    blob = data;
+  }
+  const cleanPath = row.MediaPath.split(/[?#]/)[0];
+  let ext = (cleanPath.match(/\.([a-z0-9]{2,4})$/i)?.[1] ?? (row.MediaType === 'video' ? 'mp4' : 'jpg')).toLowerCase();
+  if (row.MediaType === 'photo' && (ext === 'png' || /png/i.test(blob.type))) {
+    // TikTok photo posts take JPG / WEBP only (the New Arrivals banner is a PNG): convert to JPG.
+    try {
+      const img = await Image.decode(new Uint8Array(await blob.arrayBuffer()));
+      blob = new Blob([await img.encodeJPEG(90)], { type: 'image/jpeg' });
+      ext = 'jpg';
+    } catch (err) {
+      throw new Error(`TikTok needs JPG or WEBP and this PNG could not be converted: ${errorText(err)}`);
+    }
+  }
   const path = `${row.PostId}/${row.Source}-${Date.now()}.${ext}`;
   const contentType = row.MediaType === 'video' ? 'video/mp4' : (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
   const { error: upError } = await supabase.storage.from(MEDIA_BUCKET).upload(path, blob, { contentType, upsert: true });

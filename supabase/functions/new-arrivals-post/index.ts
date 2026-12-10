@@ -20,6 +20,7 @@
 // Deploy: supabase functions deploy new-arrivals-post --project-ref hymcmesqgpliyyeghpgq --no-verify-jwt
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { queueTikTokPost } from '../_shared/tiktok.ts';
 
 const DEFAULT_GRAPH_VERSION = 'v21.0';
 const MAX_LISTED_ITEMS = 25;
@@ -54,7 +55,7 @@ function itemEmoji(category: string | undefined): string {
   return '✨';
 }
 
-function buildCaption(branch: string, items: ArrivalItem[], store: StoreInfo): string {
+function buildCaption(branch: string, items: ArrivalItem[], store: StoreInfo, note: string | null = null): string {
   const seen = new Set<string>();
   const lines: string[] = [];
   for (const it of items) {
@@ -74,10 +75,21 @@ function buildCaption(branch: string, items: ArrivalItem[], store: StoreInfo): s
     `📣 NEW ARRIVALS at RS Pet Stop ${branch}! 🐠`,
     '',
     `Fresh ${what} just arrived at our ${branch} branch:`,
-    ...shown,
+    ...shown
+  ];
+  // One-time "Also available" list (NewArrivalSettings."NextPostNote<Page>"), minus names already listed.
+  const extra: string[] = [];
+  for (const raw of String(note ?? '').split(/\r?\n/)) {
+    const name = raw.trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    extra.push(name);
+  }
+  if (extra.length > 0) parts.push('', `Also available at our ${branch} branch:`, ...extra.map((s) => `🐟 ${s}`));
+  parts.push(
     '',
     'Limited stocks only - visit us or send us a message to reserve yours! 💬'
-  ];
+  );
   const contact = [store.address ? `📍 ${store.address}` : null, store.contact ? `📞 ${store.contact}` : null].filter(Boolean) as string[];
   if (contact.length > 0) parts.push('', ...contact);
   parts.push('', `#RSPetStop #NewArrivals #RSPetStop${branch.replace(/\s+/g, '')} #AquariumPH #FishKeeping`);
@@ -101,6 +113,19 @@ async function bannerUrl(supabase: SupabaseClient): Promise<string | null> {
   if (settings?.BannerUrl) return String(settings.BannerUrl);
   const { data: company } = await supabase.from('CompanyInfo').select('"LogoUrl"').eq('Id', 1).maybeSingle();
   return (company?.LogoUrl as string) || null;
+}
+
+const NOTE_COLUMN: Record<PostPage, string> = { gma: 'NextPostNoteGma', amaya: 'NextPostNoteAmaya' };
+
+async function nextPostNote(supabase: SupabaseClient, page: PostPage): Promise<string | null> {
+  const { data } = await supabase.from('NewArrivalSettings').select(`"${NOTE_COLUMN[page]}"`).eq('Id', 1).maybeSingle();
+  const note = (data as Record<string, unknown> | null)?.[NOTE_COLUMN[page]];
+  return note ? String(note) : null;
+}
+
+// Clears the note only if it is still the one that was posted (an edit made meanwhile is kept).
+async function clearNextPostNote(supabase: SupabaseClient, page: PostPage, note: string) {
+  await supabase.from('NewArrivalSettings').update({ [NOTE_COLUMN[page]]: null }).eq('Id', 1).eq(NOTE_COLUMN[page], note);
 }
 
 class PostError extends Error {
@@ -160,7 +185,8 @@ Deno.serve(async (req) => {
     const page: PostPage = /amaya/i.test(warehouse) ? 'amaya' : 'gma';
     const branch = branchLabel(page, warehouse);
     const items = Array.isArray(body.items) ? (body.items as ArrivalItem[]).slice(0, 100) : [];
-    return jsonResponse({ ok: true, caption: buildCaption(branch, items, await storeInfo(supabase, branch)) });
+    const note = await nextPostNote(supabase, page);
+    return jsonResponse({ ok: true, caption: buildCaption(branch, items, await storeInfo(supabase, branch), note) });
   }
 
   if (action !== 'dispatch') return jsonResponse({ error: "action must be 'dispatch' or 'preview'." }, 400);
@@ -181,8 +207,16 @@ Deno.serve(async (req) => {
       if (!PAGE_SECRETS[page]) throw new PostError(`Unknown Page '${row.Page}'.`, false);
       if (!image) throw new PostError('No New Arrivals banner and no company logo - open New Arrivals and save the banner.', true);
       const branch = branchLabel(page, row.Warehouse as string | null);
-      caption = buildCaption(branch, (row.Items as ArrivalItem[]) ?? [], await storeInfo(supabase, branch));
+      const note = await nextPostNote(supabase, page);
+      caption = buildCaption(branch, (row.Items as ArrivalItem[]) ?? [], await storeInfo(supabase, branch), note);
       const posted = await postToFacebook(page, image, caption);
+      if (note) await clearNextPostNote(supabase, page, note);
+      // TikTok (sql/supabase_tiktok_more_sources.sql): the same banner + caption, once per announcement.
+      // Never throws; does nothing while TikTok posting or its New Arrivals switch is off.
+      await queueTikTokPost(supabase, {
+        source: 'new_arrival', key: `new_arrival:${id}`, mediaType: 'photo', bucket: 'url', path: image,
+        caption, label: `New Arrivals ${branch}${row.DocumentNo ? ` (${row.DocumentNo})` : ''}`
+      });
       await supabase.rpc('service_finish_new_arrival_post', {
         p_id: id, p_ok: true, p_caption: caption, p_post_id: posted.postId, p_post_url: posted.postUrl, p_error: null, p_retryable: false
       });

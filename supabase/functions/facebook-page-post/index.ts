@@ -1279,6 +1279,33 @@ Deno.serve(async (req) => {
     if (!first) {
       return jsonResponse({ error: results.map((r) => `${r.page === 'amaya' ? 'Amaya' : 'GMA'} Page: ${r.error}`).join(' '), results }, 502);
     }
+
+    // TikTok (sql/supabase_tiktok_more_sources.sql): Quick Post only - it sends no `pages`;
+    // Facebook Post Test always does. Same photo + caption, at the same (scheduled) time.
+    if (!Array.isArray(body.pages)) {
+      try {
+        const key = `quick:${first.post_id ?? first.photo_id ?? Date.now()}`;
+        const ext = /png/i.test(mediaType) ? 'png' : /webp/i.test(mediaType) ? 'webp' : 'jpg';
+        const path = `src/quick-${String(key.slice(6)).replace(/[^A-Za-z0-9_-]/g, '_')}.${ext}`;
+        const postId = await queueTikTokPost(supabase, {
+          source: 'quick_post', key, mediaType: 'photo', bucket: 'tiktok-media', path, caption,
+          label: `Quick Post by ${adminUsername}`,
+          dueAt: scheduledAt != null ? new Date(scheduledAt * 1000).toISOString() : null
+        });
+        if (postId) {
+          const { error: upError } = await supabase.storage.from('tiktok-media').upload(path, bytes!, { contentType: mediaType, upsert: true });
+          if (upError) {
+            await supabase.rpc('service_tiktok_post_update', {
+              p_post_id: postId, p_status: 'failed', p_publish_id: null, p_tiktok_post_id: null, p_post_mode: null,
+              p_privacy_level: null, p_copy_path: null, p_error: `Could not save the photo for TikTok: ${upError.message}`, p_retry_at: null
+            });
+          }
+        }
+      } catch (err) {
+        console.error('TikTok queue (quick post) failed:', errorText(err));
+      }
+    }
+
     return jsonResponse({
       ok: true, scheduled: scheduledAt != null, results,
       photo_id: first.photo_id, post_id: first.post_id, post_url: first.post_url

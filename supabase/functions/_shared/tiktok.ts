@@ -76,7 +76,7 @@ export async function tiktokUserInfo(accessToken: string): Promise<{ display_nam
 // right after a Facebook post succeeds. Never throws: TikTok trouble must never break Facebook posting.
 // Returns the new PostId, or null when TikTok posting is off for this source or it is already queued.
 export async function queueTikTokPost(supabase: any, item: {
-  source: 'reel' | 'ship' | 'delivery'; key: string; mediaType: 'video' | 'photo';
+  source: 'reel' | 'ship' | 'delivery' | 'new_arrival' | 'quick_post'; key: string; mediaType: 'video' | 'photo';
   bucket: string; path: string; caption: string; label: string; dueAt?: string | null;
 }): Promise<number | null> {
   try {

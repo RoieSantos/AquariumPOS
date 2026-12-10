@@ -82,6 +82,9 @@ TikTok has two separate gates:
 - `facebook-page-post` queues: every Reel (once Facebook took it, due at the Reel's scheduled time),
   every Shipped photo (`ship:<order>`), and every Delivery Done stop once (`delivery:<stop>`, GMA caption).
   A queue failure never affects the Facebook post.
+- Also ([sql/supabase_tiktok_more_sources.sql](../../sql/supabase_tiktok_more_sources.sql)): every New Arrivals
+  announcement (`new_arrival:<id>`, the banner from its web address, converted PNG -> JPG) and every
+  Quick Post (`quick:<FB post id>`; Facebook Post Test is not sent). Each has its own switch.
 - **Media URL prefix**: TikTok must verify
   `https://hymcmesqgpliyyeghpgq.supabase.co/storage/v1/object/public/tiktok-media/` (URL properties, per
   Sandbox and again for Production). Use the "TikTok media folder check" box on Connect TikTok to put

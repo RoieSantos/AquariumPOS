@@ -49,13 +49,15 @@
         <h2 style="margin-top:0;">Auto-posting</h2>
         <p class="muted">
           After each Facebook post goes out, the same Reel / photo is queued here and posted to TikTok within
-          about 5 minutes (a Reel at its scheduled time). One TikTok post per Reel, Shipped order and delivered stop.
+          about 5 minutes (a Reel at its scheduled time). One TikTok post per Reel, Shipped order, delivered stop, New Arrivals announcement and Quick Post.
         </p>
         <div style="display:grid; gap:8px; max-width:560px;">
           <label><input type="checkbox" id="setEnabled"> <strong>Post to TikTok</strong> (master switch)</label>
           <label><input type="checkbox" id="setReels"> Reels (stickman, Video Ad Builder, outbox)</label>
           <label><input type="checkbox" id="setShip"> Shipped photos (Release / Ship)</label>
           <label><input type="checkbox" id="setDelivery"> Delivery Done photos</label>
+          <label><input type="checkbox" id="setNewArrivals"> New Arrivals announcements (banner + fish list)</label>
+          <label><input type="checkbox" id="setQuickPost"> Quick Post photos</label>
           <label>Mode
             <select id="setMode">
               <option value="direct">Post directly</option>
@@ -128,7 +130,7 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/tiktokConnect.js?v=2"></script>
+  <script src="js/tiktokConnect.js?v=3"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -57,6 +57,8 @@ async function loadSettings() {
   document.getElementById('setReels').checked = Boolean(s.post_reels);
   document.getElementById('setShip').checked = Boolean(s.post_ship);
   document.getElementById('setDelivery').checked = Boolean(s.post_delivery);
+  document.getElementById('setNewArrivals').checked = s.post_new_arrivals !== false;
+  document.getElementById('setQuickPost').checked = s.post_quick_post !== false;
   document.getElementById('setMode').value = s.post_mode || 'direct';
   document.getElementById('setPrivacy').value = s.privacy_level || 'SELF_ONLY';
   document.getElementById('setDailyLimit').value = s.daily_limit || 10;
@@ -73,7 +75,9 @@ async function saveSettings() {
     p_post_reels: document.getElementById('setReels').checked,
     p_post_ship: document.getElementById('setShip').checked,
     p_post_delivery: document.getElementById('setDelivery').checked,
-    p_daily_limit: limit
+    p_daily_limit: limit,
+    p_post_new_arrivals: document.getElementById('setNewArrivals').checked,
+    p_post_quick_post: document.getElementById('setQuickPost').checked
   });
   if (error) showResult(`Save failed: ${error.message}`, true);
   else showResult('TikTok settings saved.', false);
