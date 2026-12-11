@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-11
+
+- **Emergency CA on Employee Timesheets.** New Emergency CA column (amount + method) next to Cash Advance in the weekly grid: a second advance per employee per week, saved as a `PayrollCashAdvances` row with new `IsEmergency` flag and ledger label "Emergency Cash Advance". Deducted by the next payroll run like the regular one, shares the same Max CA, included in To Pay and the Cash/GCash footer totals. Payroll Setup's journal tags it "Emergency". SQL: [supabase_payroll_emergency_cash_advance.sql](sql/supabase_payroll_emergency_cash_advance.sql).
+
 ## 2026-12-10
 
 - Reels: "Which fish won't die" scheduled for 2026-12-12 8 PM on both Pages (outbox + schedule.md, topic marked done).

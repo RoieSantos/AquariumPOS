@@ -79,14 +79,14 @@ async function loadEmployeeOptionsOnce() {
 // supabase_payroll_cash_advances_bulk_entry.sql). Each hours cell is pre-filled from any existing
 // timesheet entry; the Cash Advance cell is pre-filled from any Outstanding advance already dated
 // somewhere inside this week.
-function renderWeekGrid(dates, existingByKey, advanceByUsername) {
+function renderWeekGrid(dates, existingByKey, advanceByUsername, emergencyByUsername = {}) {
   const thead = document.getElementById('bulkEntryTableHead');
   const tbody = document.getElementById('bulkEntryTableBody');
 
   const headerCells = dates
     .map((d, i) => `<th class="num">${WEEKDAY_LABELS[i]} <span class="muted" style="font-weight:normal;">${d.getMonth() + 1}/${d.getDate()}</span></th>`)
     .join('');
-  thead.innerHTML = `<tr><th>Employee</th>${headerCells}<th class="num">Total</th><th class="num" title="Weekly-cycle employees only: gross pay for this week assuming perfect attendance (standard hours every day, no overtime, plus paid rest day), before the cash advance is deducted">Weekly Pay</th><th class="num">Cash Advance</th><th>Method</th><th class="num" title="Approx. still to pay on payday: Weekly Pay minus this week's Cash Advance (weekly-cycle employees only)">To Pay</th></tr>`;
+  thead.innerHTML = `<tr><th>Employee</th>${headerCells}<th class="num">Total</th><th class="num" title="Weekly-cycle employees only: gross pay for this week assuming perfect attendance (standard hours every day, no overtime, plus paid rest day), before the cash advance is deducted">Weekly Pay</th><th class="num">Cash Advance</th><th>Method</th><th class="num" title="An extra, one-off advance for an emergency, on top of the regular Cash Advance. Deducted from the next payroll run the same way, and counts toward the same Max CA.">Emergency CA</th><th class="num" title="Approx. still to pay on payday: Weekly Pay minus this week's Cash Advance and Emergency CA (weekly-cycle employees only)">To Pay</th></tr>`;
 
   document.getElementById('bulkEntryTableFoot').innerHTML = employeeOptions.length === 0 ? '' : `
     <tr style="font-weight:600;">
@@ -94,15 +94,16 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
       <td id="weeklyPayTotalCell" class="num">0.00</td>
       <td id="caTotalCell" class="num">0.00</td>
       <td id="caTotalByMethodCell" class="muted" style="font-weight:normal; white-space:nowrap;"></td>
+      <td id="ecTotalCell" class="num">0.00</td>
       <td id="toPayTotalCell" class="num">0.00</td>
     </tr>
     <tr style="font-weight:700;">
-      <td colspan="${dates.length + 5}" class="num" title="Perfect-attendance Weekly Pay of every weekly-cycle employee, minus the cash advances given this week. Semi-monthly employees and other deductions are not included.">Approx. budget needed to close the week (Weekly Pay - Cash Advances)</td>
+      <td colspan="${dates.length + 6}" class="num" title="Perfect-attendance Weekly Pay of every weekly-cycle employee, minus the cash advances (regular + emergency) given this week. Semi-monthly employees and other deductions are not included.">Approx. budget needed to close the week (Weekly Pay - Cash Advances)</td>
       <td id="budgetToCloseCell" class="num">0.00</td>
     </tr>`;
 
   if (employeeOptions.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${dates.length + 6}" class="cell-msg">No active employees found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${dates.length + 7}" class="cell-msg">No active employees found.</td></tr>`;
     return;
   }
 
@@ -131,12 +132,20 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
       const showXendit = flags.has_account || caMethod === 'Xendit';
       const weeklyPay = e.pay_cycle === 'Weekly' ? perfectAttendanceWeeklyPay(e, dates) : null;
       // Reopen: shown once the employee has anything saved this week - unlocks just this row.
-      const hasSaved = dates.some((d) => existingByKey[`${e.username}|${toDateInputValue(d)}`]) || (caLocked && !caApplied);
+      // Emergency CA: a second, separate advance for the week (IsEmergency, supabase_payroll_emergency_cash_advance.sql).
+      const ec = emergencyByUsername[e.username];
+      const ecPayout = ec ? advancePayouts.find((p) => p.advance_id === ec.id) : null;
+      const ecMethod = ec ? ec.method : caMethod;
+      const ecLocked = !!ec;
+      const ecApplied = ec?.status === 'Applied' ? 'data-applied="1" title="Already deducted in a payroll run"'
+        : advancePayoutLocked(ecPayout) ? 'data-applied="1" title="Already sent through Xendit"' : '';
+      const ecShowXendit = flags.has_account || ecMethod === 'Xendit';
+      const hasSaved = dates.some((d) => existingByKey[`${e.username}|${toDateInputValue(d)}`]) || (caLocked && !caApplied) || (ecLocked && !ecApplied);
       const reopenBtn = hasSaved
         ? ` <button class="bc-link" type="button" data-reopen-row title="Unlock this employee's saved hours for this week so they can be changed, then press Save All">Reopen</button>`
         : '';
       return `
-        <tr data-username="${e.username}"${weeklyPay != null ? ` data-weekly-pay="${weeklyPay}"` : ''} data-ca-saved="${advance && advance.status !== 'Applied' ? Number(advance.amount) || 0 : 0}">
+        <tr data-username="${e.username}"${weeklyPay != null ? ` data-weekly-pay="${weeklyPay}"` : ''} data-ca-saved="${advance && advance.status !== 'Applied' ? Number(advance.amount) || 0 : 0}" data-ec-saved="${ec && ec.status !== 'Applied' ? Number(ec.amount) || 0 : 0}">
           <td style="white-space:nowrap;">${e.display_name || e.username}${reopenBtn}</td>
           ${cells}
           <td class="row-total num" style="font-weight:600;">0.00</td>
@@ -151,6 +160,15 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername) {
               ${showXendit ? `<option value="Xendit" ${caMethod === 'Xendit' ? 'selected' : ''}>Xendit</option>` : ''}
             </select>
             ${advance && advance.method === 'Xendit' ? `<div style="font-size:11px; margin-top:2px;">${advanceStatusHtml(payout || {})}</div>` : ''}
+          </td>
+          <td class="qty-cell-wrap num" style="white-space:nowrap;">
+            <input type="number" class="bulk-ec bc-qty-cell" min="0" step="0.01" value="${ec ? ec.amount : ''}" style="width:90px;" placeholder="0.00" ${ecLocked ? 'disabled' : ''} ${ecApplied} />
+            <select class="bulk-ec-method bc-cell-select" style="display:block; margin-top:2px; margin-left:auto;" title="Emergency CA method" ${ecLocked ? 'disabled' : ''} ${ecApplied}>
+              <option value="Cash" ${ecMethod === 'Cash' ? 'selected' : ''}>Cash</option>
+              <option value="Digital" ${ecMethod === 'Digital' ? 'selected' : ''}>Digital (GCash)</option>
+              ${ecShowXendit ? `<option value="Xendit" ${ecMethod === 'Xendit' ? 'selected' : ''}>Xendit</option>` : ''}
+            </select>
+            ${ec && ec.method === 'Xendit' ? `<div style="font-size:11px; margin-top:2px;">${advanceStatusHtml(ecPayout || {})}</div>` : ''}
           </td>
           <td class="row-to-pay num">${weeklyPay != null ? '' : '<span class="muted">-</span>'}</td>
         </tr>
@@ -172,6 +190,7 @@ function updateCashAdvanceTotal() {
   let cash = 0;
   let digital = 0;
   let xendit = 0;
+  let ecTotal = 0;
   let weeklyPayTotal = 0;
   let toPayTotal = 0;
   const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -181,10 +200,16 @@ function updateCashAdvanceTotal() {
     if (method === 'Digital') digital += amount;
     else if (method === 'Xendit') xendit += amount;
     else cash += amount;
+    const ecAmount = Number(row.querySelector('.bulk-ec')?.value) || 0;
+    const ecMethod = row.querySelector('.bulk-ec-method')?.value;
+    if (ecMethod === 'Digital') digital += ecAmount;
+    else if (ecMethod === 'Xendit') xendit += ecAmount;
+    else cash += ecAmount;
+    ecTotal += ecAmount;
 
     if (row.dataset.weeklyPay != null) {
       const weeklyPay = Number(row.dataset.weeklyPay) || 0;
-      const toPay = Math.max(Math.round((weeklyPay - amount) * 100) / 100, 0);
+      const toPay = Math.max(Math.round((weeklyPay - amount - ecAmount) * 100) / 100, 0);
       weeklyPayTotal += weeklyPay;
       toPayTotal += toPay;
       const cell = row.querySelector('.row-to-pay');
@@ -195,7 +220,8 @@ function updateCashAdvanceTotal() {
   document.getElementById('weeklyPayTotalCell').textContent = fmt(weeklyPayTotal);
   document.getElementById('toPayTotalCell').textContent = fmt(toPayTotal);
   document.getElementById('budgetToCloseCell').textContent = fmt(toPayTotal);
-  totalCell.textContent = fmt(cash + digital + xendit);
+  totalCell.textContent = fmt(cash + digital + xendit - ecTotal);
+  document.getElementById('ecTotalCell').textContent = fmt(ecTotal);
   updateCashAdvanceLimits();
   document.getElementById('caTotalByMethodCell').textContent = `Cash ${fmt(cash)} / GCash ${fmt(digital)}${xendit ? ` / Xendit ${fmt(xendit)}` : ''}`;
 }
@@ -227,7 +253,10 @@ function caRowMax(row) {
   row.querySelectorAll('.bulk-hours:not(:disabled)').forEach((input) => {
     unsaved += caDayPay(employee, input.dataset.date, input.value) - caDayPay(employee, input.dataset.date, input.dataset.orig);
   });
-  const max = (Number(lim.earned) || 0) - (Number(lim.undeducted) || 0) + (Number(row.dataset.caSaved) || 0) + unsaved;
+  // Only advances still editable on screen are "being replaced"; a locked one stays counted in undeducted.
+  const caSaved = row.querySelector('.bulk-ca:not(:disabled)') ? Number(row.dataset.caSaved) || 0 : 0;
+  const ecSaved = row.querySelector('.bulk-ec:not(:disabled)') ? Number(row.dataset.ecSaved) || 0 : 0;
+  const max = (Number(lim.earned) || 0) - (Number(lim.undeducted) || 0) + caSaved + ecSaved + unsaved;
   return Math.max(Math.floor(max * 100) / 100, 0);
 }
 
@@ -235,20 +264,25 @@ function updateCashAdvanceLimits() {
   const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.querySelectorAll('#bulkEntryTableBody tr[data-username]').forEach((row) => {
     const input = row.querySelector('.bulk-ca');
+    const ecInput = row.querySelector('.bulk-ec');
     const hint = row.querySelector('.ca-max');
     if (!input || !hint) return;
     const max = caRowMax(row);
-    if (max == null || input.disabled) {
+    // Max CA covers the regular Cash Advance and the Emergency CA together.
+    const editing = [input, ecInput].filter((i) => i && !i.disabled);
+    if (max == null || editing.length === 0) {
       hint.textContent = '';
       input.style.borderColor = '';
+      if (ecInput) ecInput.style.borderColor = '';
       return;
     }
-    const over = (Number(input.value) || 0) > max + 0.004;
+    const typed = editing.reduce((sum, i) => sum + (Number(i.value) || 0), 0);
+    const over = typed > max + 0.004;
     hint.textContent = `Max ${fmt(max)}`;
     hint.style.color = over ? 'var(--danger)' : '';
     hint.className = over ? 'ca-max' : 'ca-max muted';
-    hint.title = 'Pay already earned (days logged, not yet paid) minus cash advances not yet deducted';
-    input.style.borderColor = over ? 'var(--danger)' : '';
+    hint.title = 'Pay already earned (days logged, not yet paid) minus cash advances not yet deducted. Covers the Cash Advance and Emergency CA together.';
+    editing.forEach((i) => { i.style.borderColor = over ? 'var(--danger)' : ''; });
   });
 }
 
@@ -642,6 +676,7 @@ async function loadWeekGrid() {
   (data || []).forEach((t) => { existingByKey[`${t.username}|${t.work_date}`] = t; });
 
   const advanceByUsername = {};
+  const emergencyByUsername = {};
   // Applied advances (already deducted in a payroll run) still show, but stay locked even after
   // Unlock Editing - admin_upsert_cash_advances_bulk only updates Outstanding / Pending ones, so re-saving an
   // Applied amount would create a duplicate advance. An Outstanding / Pending (Xendit, not paid yet) one wins if a
@@ -649,11 +684,12 @@ async function loadWeekGrid() {
   const editable = (s) => s === 'Outstanding' || s === 'Pending';
   (advanceData || []).forEach((a) => {
     if (!editable(a.status) && a.status !== 'Applied') return;
-    if (editable(advanceByUsername[a.username]?.status)) return;
-    advanceByUsername[a.username] = { id: a.advance_id, amount: a.amount, method: a.method, status: a.status };
+    const target = a.is_emergency ? emergencyByUsername : advanceByUsername;
+    if (editable(target[a.username]?.status)) return;
+    target[a.username] = { id: a.advance_id, amount: a.amount, method: a.method, status: a.status };
   });
 
-  renderWeekGrid(dates, existingByKey, advanceByUsername);
+  renderWeekGrid(dates, existingByKey, advanceByUsername, emergencyByUsername);
   refreshWeeklyProjectedFunding();
 }
 
@@ -668,7 +704,7 @@ function unlockEditing() {
 // unlocks that row's saved hours and its not-yet-deducted / not-yet-sent cash advance. Nothing changes
 // in the database until Save All; clearing a reopened day deletes that saved entry on save.
 function reopenRow(row) {
-  row.querySelectorAll('.bulk-hours:disabled, .bulk-ca:disabled:not([data-applied]), .bulk-ca-method:disabled:not([data-applied])').forEach((input) => {
+  row.querySelectorAll('.bulk-hours:disabled, .bulk-ca:disabled:not([data-applied]), .bulk-ca-method:disabled:not([data-applied]), .bulk-ec:disabled:not([data-applied]), .bulk-ec-method:disabled:not([data-applied])').forEach((input) => {
     input.disabled = false;
     input.style.background = '';
     input.style.color = '';
@@ -700,6 +736,9 @@ async function saveBulkEntry() {
     const caInput = row.querySelector('.bulk-ca:not(:disabled)');
     const caMethodInput = row.querySelector('.bulk-ca-method:not(:disabled)');
     if (caInput) caEntries.push({ username, amount: Number(caInput.value) || 0, method: caMethodInput ? caMethodInput.value : 'Cash' });
+    const ecInput = row.querySelector('.bulk-ec:not(:disabled)');
+    const ecMethodInput = row.querySelector('.bulk-ec-method:not(:disabled)');
+    if (ecInput) caEntries.push({ username, amount: Number(ecInput.value) || 0, method: ecMethodInput ? ecMethodInput.value : 'Cash', emergency: true });
   });
 
   if (entries.length === 0 && deleteIds.length === 0 && caEntries.every((c) => !(c.amount > 0))) {
@@ -1158,7 +1197,7 @@ function handlePayCycleChange() {
 function hasPendingTimesheetChanges() {
   const hoursPending = Array.from(document.querySelectorAll('#bulkEntryTableBody .bulk-hours:not(:disabled)'))
     .some((input) => input.value !== '' && Number(input.value) > 0);
-  const caPending = Array.from(document.querySelectorAll('#bulkEntryTableBody .bulk-ca:not(:disabled)'))
+  const caPending = Array.from(document.querySelectorAll('#bulkEntryTableBody .bulk-ca:not(:disabled), #bulkEntryTableBody .bulk-ec:not(:disabled)'))
     .some((input) => Number(input.value) > 0);
   return hoursPending || caPending;
 }
@@ -1278,14 +1317,14 @@ async function saveNewRun() {
   document.getElementById('newRunPayDate').addEventListener('change', refreshProjectedFunding);
   document.getElementById('bulkEntryTableBody').addEventListener('input', (e) => {
     if (e.target.classList.contains('bulk-hours')) { updateRowTotals(); updateCashAdvanceLimits(); }
-    if (e.target.classList.contains('bulk-ca')) updateCashAdvanceTotal();
+    if (e.target.classList.contains('bulk-ca') || e.target.classList.contains('bulk-ec')) updateCashAdvanceTotal();
   });
   document.getElementById('bulkEntryTableBody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-reopen-row]');
     if (btn) reopenRow(btn.closest('tr[data-username]'));
   });
   document.getElementById('bulkEntryTableBody').addEventListener('change', (e) => {
-    if (e.target.classList.contains('bulk-ca-method')) updateCashAdvanceTotal();
+    if (e.target.classList.contains('bulk-ca-method') || e.target.classList.contains('bulk-ec-method')) updateCashAdvanceTotal();
   });
   document.getElementById('saveBulkEntryBtn').addEventListener('click', saveBulkEntry);
   document.getElementById('sendAdvancesBtn').addEventListener('click', openAdvancePayoutDialog);

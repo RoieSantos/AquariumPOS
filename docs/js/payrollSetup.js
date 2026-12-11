@@ -658,7 +658,7 @@ function renderAdvanceRows(rows) {
         <td>${a.employee_no || ''}</td>
         <td class="num">${formatCurrency(a.amount)}</td>
         <td>${formatPaymentMethod(a.method)}</td>
-        <td>${a.notes || ''}</td>
+        <td>${a.is_emergency ? '<strong>Emergency</strong>' : ''}${a.is_emergency && a.notes ? ' - ' : ''}${a.notes || ''}</td>
         <td>${a.status}</td>
         <td>${a.created_by || ''}</td>
       </tr>
