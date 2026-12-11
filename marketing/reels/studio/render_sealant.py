@@ -461,13 +461,75 @@ def camera2(t):
         k = ease((t - S("adult")) / 0.6); s = lerp(s, 1.1, k); cy = lerp(V.ROOM_CY, V.ROOM_CY - 50, k)
     return s, cx, cy
 
+def workshop_room():
+    """Static glass workshop backdrop (same size/world coords as V.static_room)."""
+    sf_ = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(sf_)
+    g = cairo.LinearGradient(0, 0, 0, 1250)
+    g.add_color_stop_rgb(0, 0.5, 0.52, 0.55); g.add_color_stop_rgb(1, 0.36, 0.38, 0.41)
+    c.set_source(g); c.rectangle(0, 0, W, 1250); c.fill()
+    # ceiling lights
+    for x in (180, 540, 900):
+        c.set_source_rgb(0.95, 0.97, 1); R.rrect(c, x - 110, 40, 220, 26, 10); c.fill()
+        lg = cairo.RadialGradient(x, 60, 10, x, 60, 420); lg.add_color_stop_rgba(0, 1, 1, 0.95, 0.25); lg.add_color_stop_rgba(1, 1, 1, 0.95, 0)
+        c.set_source(lg); c.paint()
+    # sign
+    c.set_source_rgb(0.12, 0.45, 0.3); R.rrect(c, 300, 120, 480, 110, 18); c.fill()
+    c.select_font_face("Anton"); c.set_font_size(64); txt = "CUSTOM TANK SHOP"; te = c.text_extents(txt)
+    c.set_source_rgb(1, 1, 1); c.move_to(540 - te.width / 2 - te.x_bearing, 175 - te.height / 2 - te.y_bearing); c.show_text(txt)
+    # pegboard with tools (left)
+    c.set_source_rgb(0.72, 0.58, 0.4); c.rectangle(30, 280, 420, 420); c.fill()
+    c.set_source_rgba(0, 0, 0, 0.25)
+    for yy in range(300, 690, 30):
+        for xx in range(50, 440, 30):
+            c.arc(xx, yy, 3, 0, 6.28); c.fill()
+    for i in range(3):   # silicone guns
+        c.save(); c.translate(90 + i * 85, 360); c.rotate(0.15)
+        c.set_source_rgb(0.85, 0.2, 0.2); R.rrect(c, -18, 0, 36, 140, 8); c.fill()
+        c.set_source_rgb(0.95, 0.95, 0.95); c.move_to(-8, 0); c.line_to(0, -40); c.line_to(8, 0); c.close_path(); c.fill()
+        c.set_source_rgb(0.2, 0.2, 0.2); c.set_line_width(6); c.move_to(18, 90); c.line_to(45, 130); c.stroke()
+        c.restore()
+    for i in range(2):   # suction-cup lifters
+        x = 140 + i * 150; y = 590
+        c.set_source_rgb(0.2, 0.2, 0.25); R.rrect(c, x - 60, y - 12, 120, 24, 10); c.fill()
+        c.set_source_rgb(0.95, 0.75, 0.1); c.arc(x - 45, y + 30, 28, 0, 6.28); c.fill(); c.arc(x + 45, y + 30, 28, 0, 6.28); c.fill()
+    c.set_source_rgb(0.95, 0.8, 0.1); c.arc(370, 470, 36, 0, 6.28); c.fill()   # tape measure
+    c.set_source_rgb(0.1, 0.1, 0.1); c.arc(370, 470, 12, 0, 6.28); c.fill()
+    # glass sheets leaning on a rack (right)
+    c.set_source_rgb(0.25, 0.25, 0.28); c.rectangle(600, 690, 440, 30); c.fill()
+    for i in range(5):
+        x = 640 + i * 70
+        c.save(); c.translate(x, 700); c.rotate(-0.12)
+        c.set_source_rgba(0.75, 0.93, 0.97, 0.55); c.rectangle(0, -420, 230, 420); c.fill()
+        c.set_source_rgba(0.35, 0.6, 0.65, 0.9); c.set_line_width(3); c.rectangle(0, -420, 230, 420); c.stroke()
+        c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(6); c.move_to(30, -380); c.line_to(80, -300); c.stroke()
+        c.restore()
+    # workbench with a half-built tank and clamps
+    c.set_source_rgb(0.55, 0.38, 0.22); c.rectangle(0, 1120, W, 40); c.fill()
+    c.set_source_rgb(0.4, 0.27, 0.15)
+    for x in (60, 1000):
+        c.rectangle(x, 1160, 30, 120); c.fill()
+    c.set_source_rgba(0.75, 0.93, 0.97, 0.6); c.rectangle(380, 960, 320, 160); c.fill()
+    c.set_source_rgba(0.3, 0.55, 0.6, 0.9); c.set_line_width(3); c.rectangle(380, 960, 320, 160); c.stroke()
+    c.set_source_rgb(0.1, 0.1, 0.1); c.set_line_width(5); c.move_to(380, 960); c.line_to(380, 1120); c.line_to(700, 1120); c.stroke()
+    for x in (420, 660):   # clamps
+        c.set_source_rgb(0.9, 0.55, 0.1); c.rectangle(x - 12, 930, 24, 60); c.fill()
+        c.set_source_rgb(0.3, 0.3, 0.3); c.rectangle(x - 22, 925, 44, 12); c.fill()
+    # floor
+    g = cairo.LinearGradient(0, 1250, 0, H)
+    g.add_color_stop_rgb(0, 0.5, 0.5, 0.52); g.add_color_stop_rgb(1, 0.32, 0.33, 0.36)
+    c.set_source(g); c.rectangle(0, 1250, W, H - 1250); c.fill()
+    c.set_source_rgba(0, 0, 0, 0.12)
+    for i in range(8):
+        c.rectangle(0, 1300 + i * 80, W, 3); c.fill()
+    return sf_
+
 def location_tag(c, t):
     if NO_TEXT: return   # cover frames: no captions/cards
     a0, a1 = TSW + 0.4, S("adult") - 0.1
     if not (a0 < t < a1): return
     k = ease((t - a0) / 0.2) * (1 - ease((t - a1 + 0.2) / 0.2))
     c.save(); c.translate(540, 400); c.scale(k, k)
-    c.select_font_face("Anton"); c.set_font_size(80); txt = "THE FISH ROOM"
+    c.select_font_face("Anton"); c.set_font_size(80); txt = "THE WORKSHOP"
     te = c.text_extents(txt); bw = te.width + 80
     rrect(c, -bw / 2, -65, bw, 130, 65); c.set_source_rgb(*GREEN); c.fill_preserve()
     c.set_source_rgb(1, 1, 1); c.set_line_width(6); c.stroke()
@@ -477,7 +539,7 @@ def location_tag(c, t):
 def main():
     R.load_logo(ASSETS + "/logo.png")
     bg1 = V.bg_from_photo(ASSETS + "/shop_cartoon.png")
-    room = V.static_room(); layers = V.tank_layers()
+    room = workshop_room(); layers = None
     proc = None
     if not ONLY:
         proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
@@ -497,7 +559,6 @@ def main():
             s, cx, cy = camera2(t)
             c.save(); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-cx, -cy)
             c.set_source_surface(room, 0, 0); c.paint()
-            V.room_small_tanks(c, t); V.draw_tank(c, t, layers)
             measure_overlay(c, t)
             room_chars(c, t)
             c.restore()

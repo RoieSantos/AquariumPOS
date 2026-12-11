@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-11
 
+- Reel studio: sealant / rimless reel moves to a drawn glass workshop ("workshop tour"), adds the bottom brace (needed depending on tank size) and "choose your size, we advise the safe glass".
 - Reel Voices: [make_voices.py](marketing/reels/studio/make_voices.py) reuses an existing clip when a line only moved (a new line inserted above it), so it isn't paid for twice.
 - Reel studio: sealant / rimless reel shows both tanks being built panel by panel (sealant along the joints), with the braced one's extra step of laying brace glass on the top edges.
 - Reel studio: sealant / rimless reel gets top views (clear vs black sealant at the joints; rimless vs braced with the brace strip and the panel bowing) plus two new voice lines.
