@@ -34,9 +34,9 @@
   {
    "who": "cust",
    "tag": "follow",
-   "text": "Ooh, a showroom tour!",
+   "text": "Ooh, a workshop tour!",
    "gap": 0.3,
-   "el": "[excited] Ooh, a showroom tour!"
+   "el": "[excited] Ooh, a workshop tour!"
   },
   {
    "who": "own",
