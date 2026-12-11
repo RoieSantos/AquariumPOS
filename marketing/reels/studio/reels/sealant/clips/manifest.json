@@ -60,36 +60,42 @@
   "text": "From the top, the brace is a strip of glass along the top edges. It keeps the long panels from bowing out."
  },
  "11": {
+  "hash": "544170b1f6952821",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] And depending on the tank size, an extra brace on the bottom is a must too."
+ },
+ "12": {
   "hash": "24b4ff7f8fc84c14",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[curious] How much thicker?"
  },
- "12": {
+ "13": {
   "hash": "a6e5beaef3907cd1",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "For a forty-eight by eighteen by twenty inch tank: braced needs six millimeter. Rimless needs ten millimeter."
  },
- "13": {
-  "hash": "bddd4a0044d609d7",
+ "14": {
+  "hash": "12a1ff8f3e2360b2",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[warmly] No wrong answer, it's your style! Tell us your size, and we'll pick the safe glass."
+  "text": "[warmly] No wrong answer, it's your style! Choose your size, and we'll advise the safe glass."
  },
- "14": {
+ "15": {
   "hash": "eb1baf773b993911",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "[proudly] We build them all: black or clear, rimless or braced."
  },
- "15": {
+ "16": {
   "hash": "cb15fe2164e588e1",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[excited] Black sealant and rimless. So classy!"
  },
- "16": {
+ "17": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
