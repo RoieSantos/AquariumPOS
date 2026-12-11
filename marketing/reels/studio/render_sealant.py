@@ -275,6 +275,51 @@ def show_tank(c, x, y, w, h, t, seal="clear", rim=False, glass=6, sparkle=0.0, k
             c.rectangle(-6, -6, 12, 12); c.fill(); c.restore()
     c.restore()
 
+def top_tank(c, x, y, w, d, t, seal="clear", braced=False, k=1.0, label=None):
+    """Looking straight down into a tank (centre x, y): water, a fish, the 4 glass panels, sealant, optional brace."""
+    if k <= 0.01: return
+    c.save(); c.translate(x, y); c.scale(k, k)
+    x0, y0 = -w / 2, -d / 2; g = 12
+    c.set_source_rgba(0.4, 0.72, 0.95, 0.95); c.rectangle(x0, y0, w, d); c.fill()
+    c.set_source_rgba(0.2, 0.6, 0.3, 0.9)
+    for px, py in ((x0 + 40, y0 + 35), (x0 + w - 45, y0 + d - 35)):
+        c.arc(px, py, 14, 0, 6.28); c.fill()
+    fx = 0.3 * w * math.sin(t * 1.2); c.set_source_rgb(1, 0.55, 0.15)
+    c.save(); c.translate(fx, 6 * math.sin(t * 2)); c.scale(1 if math.cos(t * 1.2) > 0 else -1, 1)
+    c.save(); c.scale(1, 0.45); c.arc(0, 0, 16, 0, 6.28); c.restore(); c.fill()
+    c.move_to(-12, 0); c.line_to(-26, -8); c.line_to(-26, 8); c.close_path(); c.fill(); c.restore()
+    # the four glass panels seen edge-on (front/back run the full length, sides sit between them)
+    c.set_source_rgba(0.8, 0.97, 0.97, 0.95)
+    c.rectangle(x0, y0, w, g); c.fill(); c.rectangle(x0, y0 + d - g, w, g); c.fill()
+    c.rectangle(x0, y0 + g, g, d - 2 * g); c.fill(); c.rectangle(x0 + w - g, y0 + g, g, d - 2 * g); c.fill()
+    c.set_source_rgb(0.2, 0.45, 0.5); c.set_line_width(2.5); c.rectangle(x0, y0, w, d); c.stroke()
+    # sealant along every inside joint
+    if seal == "black": c.set_source_rgb(0.03, 0.03, 0.03); c.set_line_width(7)
+    else: c.set_source_rgba(1, 1, 1, 0.85); c.set_line_width(4)
+    c.rectangle(x0 + g, y0 + g, w - 2 * g, d - 2 * g); c.stroke()
+    for cx_, cy_ in ((x0 + g, y0 + g), (x0 + w - g, y0 + g), (x0 + g, y0 + d - g), (x0 + w - g, y0 + d - g)):
+        c.arc(cx_, cy_, 7 if seal == "black" else 5, 0, 6.28); c.fill()
+    if braced:   # glass strip laid flat along the top of all four edges
+        b = d * 0.2
+        c.set_source_rgba(0.85, 0.98, 1, 0.75)
+        c.rectangle(x0, y0, w, b); c.rectangle(x0, y0 + d - b, w, b); c.fill()
+        c.rectangle(x0, y0 + b, b, d - 2 * b); c.rectangle(x0 + w - b, y0 + b, b, d - 2 * b); c.fill()
+        c.set_source_rgb(0.15, 0.4, 0.45); c.set_line_width(3)
+        c.rectangle(x0 + b, y0 + b, w - 2 * b, d - 2 * b); c.stroke()
+        # hatching so it reads as a solid glass strip
+        c.set_source_rgba(0.15, 0.4, 0.45, 0.35); c.set_line_width(2)
+        for i in range(0, int(w), 22):
+            c.move_to(x0 + i, y0); c.line_to(x0 + i + b, y0 + b); c.stroke()
+            c.move_to(x0 + i, y0 + d - b); c.line_to(x0 + i + b, y0 + d); c.stroke()
+    c.restore()
+    if label: _label(c, label, x, y + d / 2 * k + 50, 44, (1, 1, 1))
+
+def _arrow(c, x0, y0, x1, y1, col=(1, 0.87, 0.15)):
+    c.set_source_rgb(*col); c.set_line_width(7); c.move_to(x0, y0); c.line_to(x1, y1); c.stroke()
+    a = math.atan2(y1 - y0, x1 - x0)
+    c.move_to(x1, y1); c.line_to(x1 - 22 * math.cos(a - 0.45), y1 - 22 * math.sin(a - 0.45))
+    c.line_to(x1 - 22 * math.cos(a + 0.45), y1 - 22 * math.sin(a + 0.45)); c.close_path(); c.fill()
+
 def _overlays(c, t):
     L, Rx, Y, TW, TH = 305, 775, 1065, 360, 270
     a = S("adult") + 0.2
@@ -285,14 +330,36 @@ def _overlays(c, t):
         c.set_source_rgba(1, 0.87, 0.15, 0.95 * glow); c.set_line_width(14)
         c.move_to(260, Y - TH); c.line_to(260, Y); c.line_to(820, Y); c.line_to(820, Y - TH); c.stroke()
         _label(c, "SEALANT", 540, Y - 55, 56)
+    a = S("topseal") + 0.1
+    if a < t < E("topseal") + 0.3:
+        _label(c, "TOP VIEW", 540, 810, 54)
+        top_tank(c, L, 950, TW, 170, t, "clear", k=ease((t - a) / 0.4), label="CLEAR")
+        top_tank(c, Rx, 950, TW, 170, t, "black", k=ease((t - a - 0.4) / 0.4), label="BLACK")
+        if t > a + 1.6:
+            _arrow(c, 540, 900, Rx - TW / 2 + 20, 880)
     a = S("height") + 0.2
-    if a < t < E("height") + 0.3:
+    if a < t < S("topseal"):
         k = ease((t - a) / 0.4)
         show_tank(c, L, Y, TW, TH, t, "clear", k=k); show_tank(c, Rx, Y, TW, TH, t, "black", k=ease((t - a - 0.5) / 0.4))
         _label(c, "CLEAR", L, Y - 50, 54, (1, 1, 1)); _label(c, "BLACK", Rx, Y - 50, 54, (1, 0.87, 0.15))
         _label(c, "VS", 540, Y - TH / 2 + 20, 56, (1, 0.4, 0.4))
-    a = S("rule") + 0.2
+    a = S("topbrace") + 0.1
     if a < t < E("space") + 0.3:
+        _label(c, "TOP VIEW", 540, 810, 54)
+        top_tank(c, L, 950, TW, 170, t, "black", braced=False, k=ease((t - a) / 0.4), label="RIMLESS")
+        top_tank(c, Rx, 950, TW, 170, t, "black", braced=True, k=ease((t - a - 0.4) / 0.4), label="BRACED")
+        dur = E("topbrace") - S("topbrace")
+        if t > a + 1.2:
+            _label(c, "BRACE", Rx, 1005, 40, (1, 0.87, 0.15))
+            _arrow(c, Rx + 40, 985, Rx + 130, 885)
+        if t > S("topbrace") + dur * 0.55:   # long panels want to bow out: show it on the rimless one
+            bw = 22 + 12 * math.sin(t * 6)
+            c.set_source_rgba(0.95, 0.3, 0.3, 0.9); c.set_line_width(5)
+            for yy, sg in ((950 - 85, -1), (950 + 85, 1)):
+                c.move_to(L - TW / 2 + 20, yy); c.curve_to(L - 60, yy + sg * bw, L + 60, yy + sg * bw, L + TW / 2 - 20, yy); c.stroke()
+            _label(c, "BOWS OUT", L, 800 + 0 * bw, 40, (1, 0.45, 0.45))
+    a = S("rule") + 0.2
+    if a < t < S("topbrace"):
         k = ease((t - a) / 0.4)
         show_tank(c, L, Y, TW, TH, t, "black", rim=True, glass=10, k=k); show_tank(c, Rx, Y, TW, TH, t, "black", rim=False, glass=6, k=ease((t - a - 0.5) / 0.4))
         _label(c, "RIMLESS", L, Y - 50, 54, (1, 1, 1)); _label(c, "BRACED", Rx, Y - 50, 54, (1, 0.87, 0.15))
@@ -393,8 +460,9 @@ def main():
             if t >= TSW and t < S("outro") - 0.7:
                 location_tag(c, t)
                 V.card(c, t, S("adult") - 0.1, E("adult") + 0.3, "WHAT'S SEALANT?", "Silicone that holds the glass panels together", "1")
-                V.card(c, t, S("height") - 0.1, E("height") + 0.3, "CLEAR vs BLACK SEALANT", "Clear = classic & clean. Black = framed & modern", "2")
-                V.card(c, t, S("rule") - 0.1, E("space") + 0.2, "RIMLESS vs BRACED", "Rimless = sleek, thicker glass. Braced = top strip", "3")
+                V.card(c, t, S("height") - 0.1, E("topseal") + 0.3, "CLEAR vs BLACK SEALANT", "Clear = classic & clean. Black = framed & modern", "2")
+                V.card(c, t, S("rule") - 0.1, S("topbrace"), "RIMLESS vs BRACED", "Rimless = sleek, thicker glass. Braced = top strip", "3")
+                V.card(c, t, S("topbrace"), E("space") + 0.2, "THE BRACE (TOP VIEW)", "Glass strip on the top edges stops bowing", "3")
                 V.card(c, t, S("custom") - 0.1, E("custom") + 0.3, "EXAMPLE: 48 x 18 x 20 IN", "Braced: 6mm glass. Rimless: 10mm glass", "!")
                 V.card(c, t, S("measure") - 0.1, E("measure") + 0.3, "NO WRONG ANSWER", "Pick your style, we pick the safe glass", "+")
                 V.card(c, t, S("fit") - 0.1, E("buy") + 0.3, "WE BUILD THEM ALL", "Black or clear, rimless or braced", "+")

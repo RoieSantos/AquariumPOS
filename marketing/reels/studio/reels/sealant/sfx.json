@@ -194,5 +194,32 @@
    ],
    0.14
   ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "topseal",
+  "off": -0.1,
+  "vol": 0.3,
+  "args": [
+   0.4
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "topbrace",
+  "off": -0.1,
+  "vol": 0.3,
+  "args": [
+   0.4
+  ]
+ },
+ {
+  "kind": "creak",
+  "tag": "topbrace",
+  "off": 3.5,
+  "vol": 0.25,
+  "args": [
+   1.2
+  ]
  }
 ]
