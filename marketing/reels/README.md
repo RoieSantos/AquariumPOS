@@ -76,6 +76,15 @@ In JSON, write line breaks as `\n`, e.g.
 Check it with `jq -r .caption post.json` before pushing. To change a caption after it's posted, edit
 it in Meta Business Suite.
 
+## Waiting for approval (review folder)
+
+The daily reel run saves each finished Reel it sends to Roie in `marketing/reels/review/<date>-<name>/`
+(`reel.mp4`, `cover.jpg`, `post.draft.json` with page, caption, scheduled_at and script). Nothing there
+is posted: the Publish Reel Action only watches `outbox/`. While a Reel waits in `review/`, the next
+daily run does NOT build another one; it reminds Roie instead. When Roie says "approved" in ANY chat,
+move the folder to `outbox/`, rename `post.draft.json` to `post.json` (commit the media first, then
+`post.json`), update schedule.md and topics.md. If he wants changes, fix and re-render it in place.
+
 ## After posting
 
 After the Reel is published or scheduled, the Action deletes the folder in a follow-up commit, so
