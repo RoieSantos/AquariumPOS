@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-11
 
+- Reels: sealant / rimless reel scheduled for 2026-12-13 8 PM on both Pages.
 - Reel Voices Action: checks out more history so a push with several commits still finds every changed reel script (it missed one when two commits were pushed together).
 - Reel studio: sealant / rimless reel moves to a drawn glass workshop ("workshop tour"), adds the bottom brace (needed depending on tank size) and "choose your size, we advise the safe glass".
 - Reel Voices: [make_voices.py](marketing/reels/studio/make_voices.py) reuses an existing clip when a line only moved (a new line inserted above it), so it isn't paid for twice.

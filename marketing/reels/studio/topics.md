@@ -8,7 +8,7 @@ or what Roie confirms in chat. If a topic says "needs Roie", ask him in the revi
 Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write the caption, send for approval.
 1. overstock - "When a customer wants 30 fish in a tiny bowl" (render_overstock.py, cover "30 FISH IN / ONE BOWL?!", banner "WHY OVERSTOCKING KILLS FISH")
 2. glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
-3b. sealant - "Black or clear sealant? Rimless or braced?" (render_sealant.py, cover "BLACK OR CLEAR? / RIMLESS OR BRACED?", banner "WHICH LOOKS BETTER?"; cover frame at 27 s)
+3b. (done - scheduled 2026-12-13) sealant - "Black or clear sealant? Rimless or braced?" (render_sealant.py, cover "BLACK OR CLEAR? / RIMLESS OR BRACED?", banner "WHICH LOOKS BETTER?"; cover frame at 27 s)
 3. (done - scheduled 2026-12-12) fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
 
 ## To build (new reels) - most-asked customer questions first (Roie's list, 2026-12-09)
