@@ -52,9 +52,21 @@
   },
   {
    "who": "own",
+   "tag": "topseal",
+   "text": "From the top, you can see the sealant at every corner where the glass meets.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
    "tag": "rule",
    "text": "Rimless means no top brace. Sleek and modern, but it needs thicker glass. A braced tank has a glass strip on top for strength.",
    "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "topbrace",
+   "text": "From the top, the brace is a strip of glass along the top edges. It keeps the long panels from bowing out.",
+   "gap": 0.3
   },
   {
    "who": "cust",
