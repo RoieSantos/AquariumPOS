@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-11
 
+- **Emergency CA is no longer capped by Max CA.** Payroll officers couldn't save one: the regular weekly CA already used up the earned-pay limit, so it was always refused. [supabase_payroll_emergency_ca_no_limit.sql](sql/supabase_payroll_emergency_ca_no_limit.sql) makes the limit trigger skip emergency advances; the grid's Max hint now checks the regular CA only. The Cash/GCash on-hand check still applies.
 - Reels: new `marketing/reels/review/` folder for Reels waiting for Roie's approval, so the daily run stops rebuilding the same Reel each morning and approval works from any chat ([README](marketing/reels/README.md)).
 - Reels: sealant / rimless reel scheduled for 2026-12-13 8 PM on both Pages.
 - Reel Voices Action: checks out more history so a push with several commits still finds every changed reel script (it missed one when two commits were pushed together).

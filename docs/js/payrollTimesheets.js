@@ -86,7 +86,7 @@ function renderWeekGrid(dates, existingByKey, advanceByUsername, emergencyByUser
   const headerCells = dates
     .map((d, i) => `<th class="num">${WEEKDAY_LABELS[i]} <span class="muted" style="font-weight:normal;">${d.getMonth() + 1}/${d.getDate()}</span></th>`)
     .join('');
-  thead.innerHTML = `<tr><th>Employee</th>${headerCells}<th class="num">Total</th><th class="num" title="Weekly-cycle employees only: gross pay for this week assuming perfect attendance (standard hours every day, no overtime, plus paid rest day), before the cash advance is deducted">Weekly Pay</th><th class="num">Cash Advance</th><th>Method</th><th class="num" title="An extra, one-off advance for an emergency, on top of the regular Cash Advance. Deducted from the next payroll run the same way, and counts toward the same Max CA.">Emergency CA</th><th class="num" title="Approx. still to pay on payday: Weekly Pay minus this week's Cash Advance and Emergency CA (weekly-cycle employees only)">To Pay</th></tr>`;
+  thead.innerHTML = `<tr><th>Employee</th>${headerCells}<th class="num">Total</th><th class="num" title="Weekly-cycle employees only: gross pay for this week assuming perfect attendance (standard hours every day, no overtime, plus paid rest day), before the cash advance is deducted">Weekly Pay</th><th class="num">Cash Advance</th><th>Method</th><th class="num" title="An extra, one-off advance for an emergency, on top of the regular Cash Advance. Deducted from the next payroll run the same way. Not capped by Max CA.">Emergency CA</th><th class="num" title="Approx. still to pay on payday: Weekly Pay minus this week's Cash Advance and Emergency CA (weekly-cycle employees only)">To Pay</th></tr>`;
 
   document.getElementById('bulkEntryTableFoot').innerHTML = employeeOptions.length === 0 ? '' : `
     <tr style="font-weight:600;">
@@ -253,10 +253,9 @@ function caRowMax(row) {
   row.querySelectorAll('.bulk-hours:not(:disabled)').forEach((input) => {
     unsaved += caDayPay(employee, input.dataset.date, input.value) - caDayPay(employee, input.dataset.date, input.dataset.orig);
   });
-  // Only advances still editable on screen are "being replaced"; a locked one stays counted in undeducted.
-  const caSaved = row.querySelector('.bulk-ca:not(:disabled)') ? Number(row.dataset.caSaved) || 0 : 0;
-  const ecSaved = row.querySelector('.bulk-ec:not(:disabled)') ? Number(row.dataset.ecSaved) || 0 : 0;
-  const max = (Number(lim.earned) || 0) - (Number(lim.undeducted) || 0) + caSaved + ecSaved + unsaved;
+  // Max CA applies to the regular Cash Advance only (Emergency CA is not capped - supabase_payroll_emergency_ca_no_limit.sql),
+  // but a saved emergency advance still counts in undeducted, the same as on the server.
+  const max = (Number(lim.earned) || 0) - (Number(lim.undeducted) || 0) + (Number(row.dataset.caSaved) || 0) + unsaved;
   return Math.max(Math.floor(max * 100) / 100, 0);
 }
 
@@ -264,25 +263,20 @@ function updateCashAdvanceLimits() {
   const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.querySelectorAll('#bulkEntryTableBody tr[data-username]').forEach((row) => {
     const input = row.querySelector('.bulk-ca');
-    const ecInput = row.querySelector('.bulk-ec');
     const hint = row.querySelector('.ca-max');
     if (!input || !hint) return;
     const max = caRowMax(row);
-    // Max CA covers the regular Cash Advance and the Emergency CA together.
-    const editing = [input, ecInput].filter((i) => i && !i.disabled);
-    if (max == null || editing.length === 0) {
+    if (max == null || input.disabled) {
       hint.textContent = '';
       input.style.borderColor = '';
-      if (ecInput) ecInput.style.borderColor = '';
       return;
     }
-    const typed = editing.reduce((sum, i) => sum + (Number(i.value) || 0), 0);
-    const over = typed > max + 0.004;
+    const over = (Number(input.value) || 0) > max + 0.004;
     hint.textContent = `Max ${fmt(max)}`;
     hint.style.color = over ? 'var(--danger)' : '';
     hint.className = over ? 'ca-max' : 'ca-max muted';
-    hint.title = 'Pay already earned (days logged, not yet paid) minus cash advances not yet deducted. Covers the Cash Advance and Emergency CA together.';
-    editing.forEach((i) => { i.style.borderColor = over ? 'var(--danger)' : ''; });
+    hint.title = 'Pay already earned (days logged, not yet paid) minus cash advances not yet deducted. Emergency CA is not capped by this.';
+    input.style.borderColor = over ? 'var(--danger)' : '';
   });
 }
 
