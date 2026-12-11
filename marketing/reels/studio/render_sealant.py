@@ -394,8 +394,19 @@ def _overlays(c, t):
         show_tank(c, L, Y, TW, TH, t, "clear", k=k); show_tank(c, Rx, Y, TW, TH, t, "black", k=ease((t - a - 0.5) / 0.4))
         _label(c, "CLEAR", L, Y - 50, 54, (1, 1, 1)); _label(c, "BLACK", Rx, Y - 50, 54, (1, 0.87, 0.15))
         _label(c, "VS", 540, Y - TH / 2 + 20, 56, (1, 0.4, 0.4))
+    a = S("bottombrace") + 0.1
+    if a < t < E("space") + 0.3:   # bottom brace slides in under a big tank
+        c.set_source_rgba(0.05, 0.08, 0.12, 0.72); R.rrect(c, 70, 770, 940, 360, 26); c.fill()
+        show_tank(c, 540, 1040, 620, 220, t, "black", rim=False, glass=10)
+        k = ease((t - a - 0.8) / 0.5)
+        if k > 0:
+            yy = 1040 + 6 + 60 * (1 - k)
+            c.set_source_rgba(1, 0.85, 0.3, 0.9 * k); c.rectangle(230, yy, 620, 22); c.fill()
+            c.set_source_rgba(1, 0.75, 0.1, k); c.set_line_width(4); c.rectangle(230, yy, 620, 22); c.stroke()
+            _label(c, "BOTTOM BRACE", 540, 1110, 46, (1, 0.87, 0.15))
+        if t > a + 1.6: _label(c, "BIGGER TANKS", 540, 805, 46, (1, 1, 1))
     a = S("topbrace") + 0.1
-    if a < t < E("space") + 0.3:
+    if a < t < S("bottombrace"):
         _label(c, "TOP VIEW", 540, 810, 54)
         top_tank(c, L, 950, TW, 170, t, "black", braced=False, k=ease((t - a) / 0.4), label="RIMLESS")
         top_tank(c, Rx, 950, TW, 170, t, "black", braced=True, k=ease((t - a - 0.4) / 0.4), label="BRACED")
@@ -574,9 +585,10 @@ def main():
                 V.card(c, t, S("adult") - 0.1, E("adult") + 0.3, "WHAT'S SEALANT?", "Silicone that holds the glass panels together", "1")
                 V.card(c, t, S("height") - 0.1, E("topseal") + 0.3, "CLEAR vs BLACK SEALANT", "Clear = classic & clean. Black = framed & modern", "2")
                 V.card(c, t, S("rule") - 0.1, S("topbrace"), "RIMLESS vs BRACED", "Rimless = sleek, thicker glass. Braced = top strip", "3")
-                V.card(c, t, S("topbrace"), E("space") + 0.2, "THE BRACE (TOP VIEW)", "Glass strip on the top edges stops bowing", "3")
+                V.card(c, t, S("topbrace"), S("bottombrace"), "THE BRACE (TOP VIEW)", "Glass strip on the top edges stops bowing", "3")
+                V.card(c, t, S("bottombrace"), E("space") + 0.2, "BOTTOM BRACE", "A must on bigger tanks, depending on size", "!")
                 V.card(c, t, S("custom") - 0.1, E("custom") + 0.3, "EXAMPLE: 48 x 18 x 20 IN", "Braced: 6mm glass. Rimless: 10mm glass", "!")
-                V.card(c, t, S("measure") - 0.1, E("measure") + 0.3, "NO WRONG ANSWER", "Pick your style, we pick the safe glass", "+")
+                V.card(c, t, S("measure") - 0.1, E("measure") + 0.3, "NO WRONG ANSWER", "Choose your size, we advise the safe glass", "+")
                 V.card(c, t, S("fit") - 0.1, E("buy") + 0.3, "WE BUILD THEM ALL", "Black or clear, rimless or braced", "+")
         if not (t >= S("outro") - 0.2):
             R.draw_caption(c, t)
