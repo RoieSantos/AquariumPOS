@@ -314,6 +314,57 @@ def top_tank(c, x, y, w, d, t, seal="clear", braced=False, k=1.0, label=None):
     c.restore()
     if label: _label(c, label, x, y + d / 2 * k + 50, 44, (1, 1, 1))
 
+def iso_build(c, x, y, w, h, t0, t, braced=False, seal="black"):
+    """3/4-view build: bottom, back, sides, front drop in, sealant runs along the joints, then (braced) the
+    brace strips drop onto the top edges as the extra step. x, y = front-bottom centre; t0 = build start."""
+    DX, DY = 70, -50
+    x0 = x - w / 2; yb = y; yt = y - h
+    def drop(i, dur=0.35, gap=0.45):
+        p = ease((t - t0 - i * gap) / dur)
+        return p, -(1 - p) * 260
+    def quad(pts, a, fill=(0.7, 0.92, 0.98), line=(0.85, 0.97, 1.0)):
+        c.move_to(*pts[0]); [c.line_to(*q) for q in pts[1:]]; c.close_path()
+        c.set_source_rgba(*fill, 0.5 * a); c.fill_preserve(); c.set_source_rgba(*line, a); c.set_line_width(4); c.stroke()
+    panels = [
+        [(x0, yb), (x0 + w, yb), (x0 + w + DX, yb + DY), (x0 + DX, yb + DY)],                       # bottom
+        [(x0 + DX, yt + DY), (x0 + w + DX, yt + DY), (x0 + w + DX, yb + DY), (x0 + DX, yb + DY)],     # back
+        [(x0, yt), (x0 + DX, yt + DY), (x0 + DX, yb + DY), (x0, yb)],                                 # left side
+        [(x0 + w, yt), (x0 + w + DX, yt + DY), (x0 + w + DX, yb + DY), (x0 + w, yb)],                 # right side
+        [(x0, yt), (x0 + w, yt), (x0 + w, yb), (x0, yb)],                                             # front
+    ]
+    for i, pts in enumerate(panels):
+        p, off = drop(i)
+        if p <= 0: continue
+        quad([(px, py + off) for px, py in pts], p)
+    # sealant runs along the joints
+    sp = keyed(t, [(t0 + 2.5, 0), (t0 + 3.6, 1)])
+    if sp > 0:
+        if seal == "black": c.set_source_rgb(0.03, 0.03, 0.03); c.set_line_width(7)
+        else: c.set_source_rgba(1, 1, 1, 0.9); c.set_line_width(4)
+        segs = [((x0, yt), (x0, yb)), ((x0, yb), (x0 + w, yb)), ((x0 + w, yb), (x0 + w, yt)),
+                ((x0 + w, yb), (x0 + w + DX, yb + DY)), ((x0 + w + DX, yb + DY), (x0 + w + DX, yt + DY))]
+        n = sp * len(segs)
+        for i, (a, b) in enumerate(segs):
+            f = max(0, min(1, n - i))
+            if f <= 0: break
+            c.move_to(*a); c.line_to(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); c.stroke()
+    if braced:   # the extra step: brace glass strips laid on the top edges
+        tb = t0 + 4.2; bw = 0.22
+        strips = [
+            [(x0, yt), (x0 + w, yt), (x0 + w + DX * bw, yt + DY * bw), (x0 + DX * bw, yt + DY * bw)],                  # front strip
+            [(x0 + DX * (1 - bw), yt + DY * (1 - bw)), (x0 + w + DX * (1 - bw), yt + DY * (1 - bw)), (x0 + w + DX, yt + DY), (x0 + DX, yt + DY)],  # back strip
+            [(x0, yt), (x0 + 0.12 * w, yt), (x0 + 0.12 * w + DX, yt + DY), (x0 + DX, yt + DY)],                       # left strip
+            [(x0 + w * 0.88, yt), (x0 + w, yt), (x0 + w + DX, yt + DY), (x0 + w * 0.88 + DX, yt + DY)],               # right strip
+        ]
+        for i, pts in enumerate(strips):
+            p = ease((t - tb - i * 0.3) / 0.35)
+            if p <= 0: continue
+            off = -(1 - p) * 200
+            quad([(px, py + off) for px, py in pts], p, fill=(1, 0.85, 0.3), line=(1, 0.75, 0.1))
+        if t > tb - 0.2:
+            k = ease((t - tb + 0.2) / 0.3)
+            _pill(c, x + DX / 2, yt - 60, "+ BRACE GLASS", (0.85, 0.55, 0.05), k)
+
 def _arrow(c, x0, y0, x1, y1, col=(1, 0.87, 0.15)):
     c.set_source_rgb(*col); c.set_line_width(7); c.move_to(x0, y0); c.line_to(x1, y1); c.stroke()
     a = math.atan2(y1 - y0, x1 - x0)
@@ -360,11 +411,11 @@ def _overlays(c, t):
             _label(c, "BOWS OUT", L, 800 + 0 * bw, 40, (1, 0.45, 0.45))
     a = S("rule") + 0.2
     if a < t < S("topbrace"):
-        k = ease((t - a) / 0.4)
-        show_tank(c, L, Y, TW, TH, t, "black", rim=True, glass=10, k=k); show_tank(c, Rx, Y, TW, TH, t, "black", rim=False, glass=6, k=ease((t - a - 0.5) / 0.4))
-        _label(c, "RIMLESS", L, Y - 50, 54, (1, 1, 1)); _label(c, "BRACED", Rx, Y - 50, 54, (1, 0.87, 0.15))
-        if t > a + 1.5:   # arrow at the brace
-            c.set_source_rgb(1, 0.87, 0.15); c.set_line_width(7); c.move_to(Rx + 150, Y - TH + 70); c.line_to(Rx + 110, Y - TH + 12); c.stroke()
+        c.set_source_rgba(0.05, 0.08, 0.12, 0.72 * ease((t - a) / 0.3)); R.rrect(c, 70, 770, 940, 330, 26); c.fill()
+        iso_build(c, L - 15, Y, 260, 200, a, t, braced=False)
+        iso_build(c, Rx - 80, Y, 260, 200, a, t, braced=True)
+        _label(c, "RIMLESS", L, Y + 45, 50, (1, 1, 1)); _label(c, "BRACED", Rx, Y + 45, 50, (1, 0.87, 0.15))
+        if t > a + 4.0: _label(c, "EXTRA STEP", Rx - 40, 815, 46, (1, 0.87, 0.15))
     a = S("custom") + 0.2
     if a < t < E("custom") + 0.3:
         show_tank(c, L, Y, TW, TH, t, "black", rim=True, glass=10); show_tank(c, Rx, Y, TW, TH, t, "black", rim=False, glass=6)
