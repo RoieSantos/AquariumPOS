@@ -47,8 +47,14 @@ def run(reel):
     voices = {"own": script.get("el_owner_voice", DEFAULT_VOICES["own"]),
               "cust": script.get("el_customer_voice", DEFAULT_VOICES["cust"])}
     models = [script["el_model"]] if script.get("el_model") else MODELS
-    report = {"reel": os.path.basename(reel.rstrip("/")), "made": [], "kept": [], "failed": []}
+    report = {"reel": os.path.basename(reel.rstrip("/")), "made": [], "kept": [], "moved": [], "failed": []}
     lines = script["lines"]
+    # clips already made, by content hash, so a line that only moved (new line inserted above it) is reused, not re-paid
+    old = {}
+    for k, v in manifest.items():
+        f = f"{clips}/{k}.mp3"
+        if os.path.exists(f) and v.get("hash"):
+            old[v["hash"]] = (open(f, "rb").read(), v)
     for i, ln in enumerate(lines):
         nn = f"{i + 1:02d}"
         text = ln.get("el") or ln.get("say") or ln["text"]
@@ -57,6 +63,9 @@ def run(reel):
         out = f"{clips}/{nn}.mp3"
         if manifest.get(nn, {}).get("hash") == h and os.path.exists(out):
             report["kept"].append(nn); continue
+        if h in old:
+            open(out, "wb").write(old[h][0]); manifest[nn] = old[h][1]
+            report["moved"].append(nn); continue
         if not KEY:
             report["failed"].append({"line": nn, "error": "no ELEVENLABS_API_KEY"}); continue
         err = None

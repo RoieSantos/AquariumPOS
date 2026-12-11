@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-11
 
+- Reel Voices: [make_voices.py](marketing/reels/studio/make_voices.py) reuses an existing clip when a line only moved (a new line inserted above it), so it isn't paid for twice.
 - Reel studio: sealant / rimless reel shows both tanks being built panel by panel (sealant along the joints), with the braced one's extra step of laying brace glass on the top edges.
 - Reel studio: sealant / rimless reel gets top views (clear vs black sealant at the joints; rimless vs braced with the brace strip and the panel bowing) plus two new voice lines.
 - **Emergency CA on Employee Timesheets.** New Emergency CA column (amount + method) next to Cash Advance in the weekly grid: a second advance per employee per week, saved as a `PayrollCashAdvances` row with new `IsEmergency` flag and ledger label "Emergency Cash Advance". Deducted by the next payroll run like the regular one, shares the same Max CA, included in To Pay and the Cash/GCash footer totals. Payroll Setup's journal tags it "Emergency". SQL: [supabase_payroll_emergency_cash_advance.sql](sql/supabase_payroll_emergency_cash_advance.sql).

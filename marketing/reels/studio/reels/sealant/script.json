@@ -69,6 +69,13 @@
    "gap": 0.3
   },
   {
+   "who": "own",
+   "tag": "bottombrace",
+   "text": "And depending on the tank size, an extra brace on the bottom is a must too.",
+   "el": "[seriously] And depending on the tank size, an extra brace on the bottom is a must too.",
+   "gap": 0.3
+  },
+  {
    "who": "cust",
    "tag": "space",
    "text": "How much thicker?",
@@ -85,9 +92,9 @@
   {
    "who": "own",
    "tag": "measure",
-   "text": "No wrong answer, it's your style! Tell us your size, and we'll pick the safe glass.",
+   "text": "No wrong answer, it's your style! Choose your size, and we'll advise the safe glass.",
    "gap": 0.4,
-   "el": "[warmly] No wrong answer, it's your style! Tell us your size, and we'll pick the safe glass."
+   "el": "[warmly] No wrong answer, it's your style! Choose your size, and we'll advise the safe glass."
   },
   {
    "who": "own",
