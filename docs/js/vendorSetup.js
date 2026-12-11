@@ -14,6 +14,7 @@ let currentPageSize = 50;
 
 let manageVendorCode = null;
 let manageVendorBills = [];
+let manageVendorPayout = null; // the vendor's Xendit payout account, for Pay via Xendit
 
 function formatMoney(value) {
   const amount = Number(value) || 0;
@@ -455,6 +456,8 @@ function openManageVendorModal(vendorCode) {
   loadVendorBills(vendorCode);
   loadVendorPayments(vendorCode);
   loadVendorPayoutAccount(vendorCode);
+  closeBillXenditForm();
+  loadVendorBillXendit(vendorCode);
 }
 
 // ---------------------------------------------------------------------------
@@ -518,6 +521,7 @@ async function loadVendorPayoutAccount(vendorCode) {
   const errorEl = document.getElementById('vendorPayoutError');
   errorEl.classList.add('hidden');
   statusEl.textContent = 'Loading...';
+  manageVendorPayout = null;
   document.getElementById('vendorPayoutNumber').value = '';
   document.getElementById('vendorPayoutName').value = '';
 
@@ -542,6 +546,7 @@ async function loadVendorPayoutAccount(vendorCode) {
   }
 
   const account = (data || [])[0] || {};
+  manageVendorPayout = account.channel_code ? account : null;
   renderVendorPayoutChannels(vendorPayoutChannels, account.channel_code || '');
   document.getElementById('vendorPayoutNumber').value = account.account_number || '';
   document.getElementById('vendorPayoutName').value = account.account_name || '';
@@ -662,7 +667,7 @@ function renderVendorBills(bills) {
           <td style="text-align:right;">${formatMoney(b.paid_amount)}</td>
           <td style="text-align:right;">${formatMoney(b.balance)}</td>
           <td>${billStatusBadge(b)}</td>
-          <td>${b.is_void || Number(b.paid_amount) > 0 ? '' : `<button class="btn btn-secondary btn-sm" data-void-bill="${b.bill_no}" type="button">Void</button>`}</td>
+          <td style="white-space:nowrap;">${!b.is_void && Number(b.balance) > 0 ? `<button class="btn btn-success btn-sm" data-xendit-bill="${b.bill_no}" type="button" title="Send the balance to the supplier's Xendit Payout Account">Pay via Xendit</button> ` : ''}${b.is_void || Number(b.paid_amount) > 0 ? '' : `<button class="btn btn-secondary btn-sm" data-void-bill="${b.bill_no}" type="button">Void</button>`}</td>
         </tr>
       `)
       .join('');
@@ -760,6 +765,177 @@ async function voidBill(billNo) {
 
   await loadVendorBills(manageVendorCode);
   await refreshManageVendor(manageVendorCode);
+}
+
+// ---------------------------------------------------------------------------
+// Pay a bill via Xendit - e.g. a posted PO's bill (posting pays it by the PO's Payment Method; if that was wrong,
+// void that payment below first, then pay here). The money goes to the Xendit Payout Account above; when Xendit
+// confirms, the payment is recorded on the bill by itself (Method Xendit). Edge Function xendit-vendor-payout
+// (bill-send / bill-refresh), sql/supabase_vendor_bill_xendit_payments.sql.
+
+let billXenditBillNo = null;
+let billXenditRequestId = null; // one id per payment: a double click or a retry re-uses it, so it can't pay twice
+
+function setBillXenditMessage(text, isError) {
+  const el = document.getElementById('billXenditMessage');
+  el.textContent = text || '';
+  el.className = isError ? 'error-text' : 'muted';
+  el.style.fontSize = '12.5px';
+  el.classList.toggle('hidden', !text);
+}
+
+function closeBillXenditForm() {
+  billXenditBillNo = null;
+  billXenditRequestId = null;
+  document.getElementById('billXenditForm').classList.add('hidden');
+}
+
+function openBillXenditForm(billNo) {
+  const bill = manageVendorBills.find((b) => b.bill_no === billNo);
+  if (!bill) return;
+  const errorEl = document.getElementById('billXenditError');
+  errorEl.classList.add('hidden');
+  billXenditBillNo = billNo;
+  billXenditRequestId = crypto.randomUUID();
+  document.getElementById('billXenditBillNo').textContent = billNo + (bill.reference_no ? ` (${bill.reference_no})` : '');
+  document.getElementById('billXenditAmount').value = Number(bill.balance).toFixed(2);
+  document.getElementById('billXenditNote').value = '';
+  document.getElementById('billXenditTo').innerHTML = manageVendorPayout
+    ? `To ${escapeVendorHtml(manageVendorPayout.channel_name || manageVendorPayout.channel_code)} ••${escapeVendorHtml(String(manageVendorPayout.account_number || '').slice(-4))} (${escapeVendorHtml(manageVendorPayout.account_name)}) · balance ${formatMoney(bill.balance)}`
+    : '<span class="error-text">No Xendit Payout Account for this supplier yet - add it above first.</span>';
+  document.getElementById('billXenditSendBtn').disabled = !manageVendorPayout;
+  document.getElementById('billXenditForm').classList.remove('hidden');
+  document.getElementById('billXenditForm').scrollIntoView({ block: 'nearest' });
+}
+
+async function callVendorPayoutFn(payload) {
+  const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/xendit-vendor-payout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${window.APP_CONFIG.SUPABASE_ANON_KEY}`, 'apikey': window.APP_CONFIG.SUPABASE_ANON_KEY },
+    body: JSON.stringify({ ...payload, username: currentSession.username, password: currentSession.password })
+  });
+  if (response.status === 404) throw new Error('The xendit-vendor-payout Edge Function isn\'t deployed yet.');
+  const data = await response.json().catch(() => null);
+  return { ok: response.ok, data: data || {} };
+}
+
+// resendId: re-send a payment stuck at "Sending" with no answer from Xendit (same id = same Idempotency-key).
+async function sendBillXendit(resendId) {
+  const errorEl = document.getElementById('billXenditError');
+  errorEl.classList.add('hidden');
+  let payload;
+  if (resendId) {
+    if (!window.confirm('Send this payment again? Xendit gets the same payment key, so if the first one went through it will not pay twice.')) return;
+    payload = { action: 'bill-send', requestId: resendId };
+  } else {
+    const bill = manageVendorBills.find((b) => b.bill_no === billXenditBillNo);
+    const amount = Math.round(Number(document.getElementById('billXenditAmount').value) * 100) / 100;
+    if (!bill || !billXenditRequestId) return;
+    if (!amount || amount <= 0) {
+      errorEl.textContent = 'Enter an amount above zero.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    if (amount > Number(bill.balance)) {
+      errorEl.textContent = `That is more than the bill's balance (${formatMoney(bill.balance)}).`;
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    const to = manageVendorPayout
+      ? `${manageVendorPayout.channel_name || manageVendorPayout.channel_code} ••${String(manageVendorPayout.account_number || '').slice(-4)} (${manageVendorPayout.account_name})`
+      : 'the supplier';
+    if (!window.confirm(`Send ${formatMoney(amount)} for bill ${bill.bill_no} to ${to} through Xendit now?\n\nThis sends real money.`)) return;
+    payload = { action: 'bill-send', requestId: billXenditRequestId, billNo: bill.bill_no, amount,
+                note: document.getElementById('billXenditNote').value.trim() || null };
+  }
+
+  const btn = document.getElementById('billXenditSendBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  let result;
+  try {
+    result = await callVendorPayoutFn(payload);
+  } catch (err) {
+    result = { ok: false, data: { error: err.message || 'Could not reach Xendit.' } };
+  }
+  btn.disabled = false;
+  btn.textContent = 'Send via Xendit';
+
+  const { ok, data } = result;
+  if (!ok || data.error) {
+    const message = data.error || 'The payment could not be sent.';
+    if (resendId) setBillXenditMessage(message, true);
+    else {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+    }
+    // A refused payment is final for this id - a new attempt needs a new one. An unsure one keeps the id.
+    if (data.done && !resendId) billXenditRequestId = crypto.randomUUID();
+  } else {
+    closeBillXenditForm();
+    setBillXenditMessage(data.note || (data.isTest
+      ? `Sent in TEST mode (${data.status || 'sent'}) - no real money, the bill stays unpaid.`
+      : `Sent to Xendit (${data.status || 'sent'}). The bill is marked paid once Xendit confirms - press Refresh Status.`));
+  }
+  await Promise.all([loadVendorBillXendit(manageVendorCode), loadVendorBills(manageVendorCode), loadVendorPayments(manageVendorCode)]);
+  refreshManageVendor(manageVendorCode);
+}
+
+async function refreshBillXendit() {
+  const btn = document.getElementById('billXenditRefreshBtn');
+  btn.disabled = true;
+  let result;
+  try {
+    result = await callVendorPayoutFn({ action: 'bill-refresh', vendorCode: manageVendorCode });
+  } catch (err) {
+    result = { ok: false, data: { error: err.message } };
+  }
+  btn.disabled = false;
+  const { ok, data } = result;
+  if (!ok || data.error) setBillXenditMessage(data.error || 'Could not refresh.', true);
+  else setBillXenditMessage(data.note || (data.checked ? `Checked ${data.checked} payment(s) with Xendit, ${data.updated} updated.` : 'Nothing is being sent right now.'));
+  await Promise.all([loadVendorBillXendit(manageVendorCode), loadVendorBills(manageVendorCode), loadVendorPayments(manageVendorCode)]);
+  refreshManageVendor(manageVendorCode);
+}
+
+function billXenditStatusBadge(p) {
+  const test = p.is_test ? ' (test)' : '';
+  if (p.status === 'SUCCEEDED') return `<span class="badge badge-success">Paid${test}</span>`;
+  if (['Creating', 'ACCEPTED', 'REQUESTED'].includes(p.status)) return `<span class="badge badge-warning">Sending${test}</span>`;
+  if (p.status === 'REVERSED') return `<span class="badge badge-danger">Reversed${test}</span>`;
+  return `<span class="badge badge-danger" title="${escapeVendorHtml(p.failure || '')}">Failed${test}</span>`;
+}
+
+async function loadVendorBillXendit(vendorCode) {
+  const tbody = document.getElementById('vendorBillXenditBody');
+  tbody.innerHTML = '<tr><td colspan="7" class="muted">Loading...</td></tr>';
+  const { data, error } = await supabaseClient.rpc('admin_list_vendor_bill_xendit_payouts', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_vendor_code: vendorCode,
+    p_limit: 50
+  });
+  if (manageVendorCode !== vendorCode) return;
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="7" class="error-text">${escapeVendorHtml(error.message.includes('admin_list_vendor_bill_xendit_payouts')
+      ? 'Run sql/supabase_vendor_bill_xendit_payments.sql first.' : error.message)}</td></tr>`;
+    return;
+  }
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">No Xendit payments for this supplier\'s bills yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map((p) => `
+    <tr>
+      <td>${new Date(p.created_at).toLocaleString()}<div class="muted" style="font-size:12px;">${escapeVendorHtml(p.sent_by || '')}</div></td>
+      <td>${escapeVendorHtml(p.bill_no)}${p.po_no ? `<div class="muted" style="font-size:12px;">${escapeVendorHtml(p.po_no)}</div>` : ''}</td>
+      <td style="text-align:right;">${formatMoney(p.amount)}</td>
+      <td>${escapeVendorHtml(p.paid_to || '')}</td>
+      <td>${billXenditStatusBadge(p)}${p.failure && p.status !== 'SUCCEEDED' ? `<div class="muted" style="font-size:12px;">${escapeVendorHtml(p.failure)}</div>` : ''}</td>
+      <td>${escapeVendorHtml(p.payment_no || '')}</td>
+      <td>${p.status === 'Creating' ? `<button class="btn btn-secondary btn-sm" data-xendit-resend="${p.payout_id}" type="button" title="No answer from Xendit yet - send again with the same key (won't pay twice)">Send again</button>` : ''}</td>
+    </tr>
+  `).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -944,6 +1120,15 @@ async function voidPayment(paymentNo) {
   document.getElementById('vendorBillsBody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-void-bill]');
     if (btn) voidBill(btn.getAttribute('data-void-bill'));
+    const payBtn = e.target.closest('[data-xendit-bill]');
+    if (payBtn) openBillXenditForm(payBtn.getAttribute('data-xendit-bill'));
+  });
+  document.getElementById('billXenditCancelBtn').addEventListener('click', closeBillXenditForm);
+  document.getElementById('billXenditSendBtn').addEventListener('click', () => sendBillXendit());
+  document.getElementById('billXenditRefreshBtn').addEventListener('click', refreshBillXendit);
+  document.getElementById('vendorBillXenditBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-xendit-resend]');
+    if (btn) sendBillXendit(btn.getAttribute('data-xendit-resend'));
   });
 
   document.getElementById('toggleAddPaymentBtn').addEventListener('click', () =>

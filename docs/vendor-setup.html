@@ -276,6 +276,53 @@
         </table>
       </div>
 
+      <!-- Pay via Xendit - pay an open bill (e.g. a posted PO's) to the Xendit Payout Account above. When Xendit
+           confirms, the payment is recorded on the bill by itself (Method Xendit).
+           sql/supabase_vendor_bill_xendit_payments.sql, Edge Function xendit-vendor-payout (bill-send / bill-refresh). -->
+      <div id="billXenditForm" class="hidden" style="margin:12px 0 14px; padding:12px; border:1px solid var(--border, #ddd); border-radius:8px;">
+        <div style="font-weight:600; margin-bottom:8px;">Pay <span id="billXenditBillNo"></span> via Xendit</div>
+        <div class="muted" id="billXenditTo" style="font-size:12.5px; margin-bottom:8px;"></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="billXenditAmount">Amount</label>
+            <input type="number" id="billXenditAmount" min="0" step="0.01" />
+          </div>
+          <div class="form-row">
+            <label for="billXenditNote">Note (optional)</label>
+            <input type="text" id="billXenditNote" maxlength="200" />
+          </div>
+        </div>
+        <div id="billXenditError" class="error-text hidden"></div>
+        <div style="margin-top:8px; text-align:right; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-secondary btn-sm" id="billXenditCancelBtn" type="button">Cancel</button>
+          <button class="btn btn-success btn-sm" id="billXenditSendBtn" type="button">Send via Xendit</button>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top:12px;">
+        <h3 style="margin:0; font-size:14px;">Xendit Payments</h3>
+        <button class="btn btn-secondary btn-sm" id="billXenditRefreshBtn" type="button" title="Ask Xendit for the latest status of payments being sent">Refresh Status</button>
+      </div>
+      <div id="billXenditMessage" class="muted hidden" style="font-size:12.5px; margin-bottom:6px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sent</th>
+              <th>Bill No.</th>
+              <th style="text-align:right;">Amount</th>
+              <th>Paid To</th>
+              <th>Status</th>
+              <th>Payment No.</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vendorBillXenditBody">
+            <tr><td colspan="7" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="section-divider"></div>
 
       <div class="toolbar">
@@ -345,7 +392,7 @@
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=livestock4"></script>
   <script src="js/pagination.js"></script>
-  <script src="js/vendorSetup.js?v=vendorpayout1"></script>
+  <script src="js/vendorSetup.js?v=vendorbillxendit1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>
