@@ -2,6 +2,11 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-12
+
+- **TikTok Reel check (read-only).** Added [supabase_check_tiktok_reel_queue.sql](sql/supabase_check_tiktok_reel_queue.sql): TikTok switches, the last 8 Reels handed to Facebook with their TikTok queue row (or "never queued"), and the latest TikTok queue rows with errors. Written because today's Dec 12 stickman Reel didn't show up on TikTok.
+- **Reels review folder.** Overstock Reel saved to `marketing/reels/review/2026-12-14-overstock/`, waiting for Roie's approval (Dec 14 8 PM, both Pages).
+
 ## 2026-12-11
 
 - **Emergency CA is no longer capped by Max CA.** Payroll officers couldn't save one: the regular weekly CA already used up the earned-pay limit, so it was always refused. [supabase_payroll_emergency_ca_no_limit.sql](sql/supabase_payroll_emergency_ca_no_limit.sql) makes the limit trigger skip emergency advances; the grid's Max hint now checks the regular CA only. The Cash/GCash on-hand check still applies.
