@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-12
 
+- **TikTok: send "Which fish won't die".** One-off [supabase_tiktok_queue_fishwontdie.sql](sql/supabase_tiktok_queue_fishwontdie.sql) queues the Dec 12 stickman Reel for TikTok (it reached Facebook before TikTok posting was on, so it was never queued). Posts on the next 5-minute run if the TikTok switch is on.
 - **TikTok Reel check (read-only).** Added [supabase_check_tiktok_reel_queue.sql](sql/supabase_check_tiktok_reel_queue.sql): TikTok switches, the last 8 Reels handed to Facebook with their TikTok queue row (or "never queued"), and the latest TikTok queue rows with errors. Written because today's Dec 12 stickman Reel didn't show up on TikTok.
 - **Reels review folder.** Overstock Reel saved to `marketing/reels/review/2026-12-14-overstock/`, waiting for Roie's approval (Dec 14 8 PM, both Pages).
 
