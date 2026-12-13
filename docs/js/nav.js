@@ -616,6 +616,8 @@ function renderTopNavLinks(activeLabel) {
     finance.push({ section: 'Payroll', href: 'payroll-timesheets.html', label: 'Timesheets' });
     finance.push({ section: 'Payroll', href: 'payroll-ledger.html', label: 'Payroll Ledger' });
     finance.push({ section: 'Payroll', href: 'payroll-spending-report.html', label: 'Payroll Spending' });
+    // 13th Month Pay: Super User only for now (sql/supabase_payroll_thirteenth_month.sql).
+    if (isSuperUser) finance.push({ section: 'Payroll', href: 'thirteenth-month.html', label: '13th Month Pay' });
     finance.push({ section: 'Payroll', href: 'payroll-setup.html', label: 'Payroll Setup' });
   }
 
@@ -878,7 +880,8 @@ const TELL_ME_KEYWORDS = {
   'payroll-setup.html': 'salary rates employees',
   'payroll-timesheets.html': 'attendance hours time',
   'payroll-ledger.html': 'salary history',
-  'payroll-spending-report.html': 'salary cost'
+  'payroll-spending-report.html': 'salary cost',
+  'thirteenth-month.html': '13th month pay bonus christmas december salary'
 };
 
 let tellMeEntries = [];

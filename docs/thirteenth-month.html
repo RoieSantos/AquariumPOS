@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13th Month Pay - RS Pet Stop Portal</title>
+  <link rel="stylesheet" href="css/styles.css?v=navgroups1" />
+  <script src="js/theme.js?v=auto1"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4f91" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Pet Stop" />
+</head>
+<body>
+  <div id="topnav"></div>
+
+  <div class="page">
+    <h1>13th Month Pay</h1>
+    <p class="muted">What each employee is owed this year: monthly rate &times; months worked &divide; 12, less absences from the timesheets, due on or before December 24.</p>
+
+    <div class="toolbar pm-toolbar">
+      <div class="pm-filter-group">
+        <span class="muted">Year</span>
+        <select id="yearSelect" aria-label="Year"></select>
+      </div>
+      <div class="pm-filter-group">
+        <label><input type="checkbox" id="inactiveChk" /> Show inactive</label>
+      </div>
+      <div class="pm-filter-group">
+        <label><input type="checkbox" id="absChk" checked /> Deduct absences</label>
+      </div>
+    </div>
+
+    <div id="tmLoading" class="muted">Loading...</div>
+    <div id="tmError" class="error-text hidden"></div>
+
+    <div id="tmResults" class="hidden">
+      <div class="stat-card-grid">
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-icon">🎁</span> Total 13th Month</div>
+          <div class="stat-value" id="statTotal">-</div>
+          <div class="muted" id="statTotalSub" style="font-size:13px;"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-icon">👥</span> Employees</div>
+          <div class="stat-value" id="statEmployees">-</div>
+          <div class="muted" id="statEmployeesSub" style="font-size:13px;"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="stat-icon">⚠️</span> No Hire Date</div>
+          <div class="stat-value" id="statNoHire">-</div>
+          <div class="muted" id="statNoHireSub" style="font-size:13px;"></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <h2 style="margin:0;">By employee</h2>
+        <button class="btn btn-secondary btn-sm" id="exportBtn" type="button">Export CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="tmTableHead"></thead>
+          <tbody id="tmTableBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="absNote" style="font-size:13px;margin-top:8px;"></p>
+      <p class="muted" style="font-size:13px;">
+        Monthly rate = the salary in Payroll Setup (hourly staff: daily rate &times; 26).
+        Months worked = from the hire date (or Jan 1) to Dec 31, with part months counted by days (Apr 10 - Dec 31 = 8.7 months).
+        Inactive staff are counted up to their last finalized pay run.
+        An employee with no hire date is assumed to have worked since Jan 1. Set their hire date in Payroll Setup before paying.
+        A salary change splits the year: the months before it are counted at the old salary.
+      </p>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Salary Changes</h2>
+        <p class="muted">Add a raise (or a cut) here so the months before it use the old salary. The new salary is the one in Payroll Setup. This only affects 13th month, not pay runs.</p>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="scEmployee">Employee</label>
+            <select id="scEmployee"></select>
+          </div>
+          <div class="form-row">
+            <label for="scDate">New salary started on</label>
+            <input type="date" id="scDate" />
+          </div>
+          <div class="form-row">
+            <label for="scPrevious">Monthly salary before</label>
+            <input type="number" id="scPrevious" min="0" step="0.01" placeholder="e.g. 15000" />
+          </div>
+          <div class="form-row">
+            <label for="scNotes">Notes</label>
+            <input type="text" id="scNotes" placeholder="optional" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="scSaveBtn" type="button">Save Salary Change</button>
+        <span id="scMessage" class="muted" style="margin-left:8px;"></span>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>New Salary From</th>
+                <th style="text-align:right;">Before</th>
+                <th style="text-align:right;">Now (on file)</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="scTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Extra Absences</h2>
+        <p class="muted">Absent days the timesheets don't show (e.g. before timesheets were kept). They're added to the timesheet absences for the selected year when "Deduct absences" is ticked. Saving 0 removes them.</p>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="exEmployee">Employee</label>
+            <select id="exEmployee"></select>
+          </div>
+          <div class="form-row">
+            <label for="exDays">Extra absent days</label>
+            <input type="number" id="exDays" min="0" step="0.5" placeholder="e.g. 5" />
+          </div>
+          <div class="form-row">
+            <label for="exNotes">Notes</label>
+            <input type="text" id="exNotes" placeholder="optional" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="exSaveBtn" type="button">Save Extra Absences</button>
+        <span id="exMessage" class="muted" style="margin-left:8px;"></span>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th style="text-align:right;">Extra Days</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="exTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js?v=livestock4"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
+  <script src="js/thirteenthMonth.js?v=tm5"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
