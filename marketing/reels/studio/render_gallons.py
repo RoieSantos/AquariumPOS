@@ -276,6 +276,30 @@ def location_tag(c, t):
 
 CAM2 = (1.2, 540, V.ROOM_CY)
 
+def card_rows(c, t, a, b, header, rows, icon="!", col=GREEN, y=320):
+    """Like V.card, but with fixed rows (inches on one line, cm on the next)."""
+    if NO_TEXT: return
+    k = V.slide(t, a, b)
+    if k <= 0.001: return
+    c.save(); c.translate(540 + 1100 * (1 - ease((t - a) / 0.25)) - 1100 * ease((t - b) / 0.25), 0)
+    c.select_font_face("Archivo Black"); fs = 54; c.set_font_size(fs)
+    while max(c.text_extents(r).width for r in rows) > 740:
+        fs -= 2; c.set_font_size(fs)
+    bw = 960; bx = -bw / 2; bh = 120 + 70 * len(rows)
+    rrect(c, bx, y, bw, bh, 30); c.set_source_rgba(1, 1, 1, 0.97); c.fill_preserve()
+    c.set_source_rgb(*col); c.set_line_width(9); c.stroke()
+    c.arc(bx + 95, y + bh / 2, 62, 0, 6.28); c.set_source_rgb(*col); c.fill()
+    c.select_font_face("Anton"); c.set_font_size(84); te2 = c.text_extents(icon)
+    c.move_to(bx + 95 - te2.width / 2 - te2.x_bearing, y + bh / 2 - te2.height / 2 - te2.y_bearing)
+    c.set_source_rgb(1, 1, 1); c.show_text(icon)
+    c.select_font_face("Anton"); c.set_font_size(40)
+    c.move_to(bx + 185, y + 62); c.set_source_rgb(*col); c.show_text(header)
+    c.select_font_face("Archivo Black"); c.set_font_size(fs)
+    for i, r in enumerate(rows):
+        c.set_source_rgb(0.08, 0.08, 0.1) if i == 0 else c.set_source_rgb(0.35, 0.35, 0.4)
+        c.move_to(bx + 185, y + 135 + i * 70); c.show_text(r)
+    c.restore()
+
 def main():
     R.load_logo(ASSETS + "/logo.png")
     bg1 = V.bg_from_photo(ASSETS + "/shop_cartoon.png")
@@ -313,7 +337,8 @@ def main():
                 location_tag(c, t)
                 for i, g in enumerate(GTAGS):
                     gal, Ls, Ws, Hs, lit = TANKS[i]
-                    V.card(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else S("std")) - 0.05, f"{gal} GALLONS = ABOUT {lit} LITERS", f"{Ls} x {Ws} x {Hs} inches", str(i + 1))
+                    cm = " x ".join(str(round(v * 2.54)) for v in (Ls, Ws, Hs))
+                    card_rows(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else S("std")) - 0.05, f"{gal} GALLONS = ABOUT {lit} LITERS", [f"{Ls} x {Ws} x {Hs} inches", f"{cm} cm"], str(i + 1))
                 V.card(c, t, S("glass15") + 0.2, S("glass20") - 0.05, "MINIMUM GLASS: 15 GAL", "3mm braced or 6mm rimless", "!", RED)
                 V.card(c, t, S("glass20") - 0.05, S("glass35") - 0.05, "MINIMUM GLASS: 20 GAL", "6mm braced or rimless", "!", RED)
                 V.card(c, t, S("std") - 0.05, S("glass15") - 0.05, "OUR STANDARD SIZES", "Some sizes may vary", "i")
