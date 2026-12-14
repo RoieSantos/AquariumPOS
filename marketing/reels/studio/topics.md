@@ -27,7 +27,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 ## Later
 13. Which filter should I get? (bonus) - sponge / hang-on-back / canister / sump (we build custom sumps). Needs Roie: the flow rule of thumb the shop uses, if any.
 14. What size aquarium should I get? - pick fish first (adult size), bigger is more stable, check space and stand (1 L of water = about 1 kg). Needs Roie: recommended tank size for one adult flowerhorn.
-15. Don't overfeed - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
+15. (built - reels/overfeed, render_overfeed.py; review/2026-12-19-overfeed, waiting for Roie's approval) Don't overfeed - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
 16. Quarantine new fish (advanced). Needs Roie: how the shop advises quarantine (tank, how long).
 (The beginner "first aquarium" idea is done: beginner Part 1-3.)
 
