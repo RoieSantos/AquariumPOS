@@ -1,0 +1,102 @@
+{
+ "title": "When a customer dumps the whole jar of fish food",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My fish look hungry! I'll give them the whole jar!",
+   "at": 0.3,
+   "el": "[excited] My fish look hungry! I'll give them the whole jar!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "...The WHOLE jar?",
+   "gap": 0.3,
+   "el": "[deadpan] ...The WHOLE jar?"
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "They love it! More food, happy fish!",
+   "gap": 0.3,
+   "el": "[happily] They love it! More food, happy fish!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "Stop! They can't eat all that!",
+   "gap": 0.9,
+   "el": "[shouting] Stop! They can't eat all that!"
+  },
+  {
+   "who": "cust",
+   "tag": "shock",
+   "text": "Ew! Why is the water turning brown?!",
+   "gap": 1.0,
+   "el": "[disgusted] Ew! Why is the water turning brown?!"
+  },
+  {
+   "who": "own",
+   "tag": "wontfit",
+   "text": "The leftover food turns into ammonia. That's bad for your fish.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Feed only what they can finish in about 2 minutes.",
+   "gap": 1.6,
+   "el": "Feed only what they can finish in about two minutes.",
+   "say": "Feed only what they can finish in about two minutes."
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Once or twice a day is enough.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Food they don't eat just sits there, and turns into ammonia.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "So less food means a cleaner tank?",
+   "gap": 0.3,
+   "el": "[curious] So less food means a cleaner tank?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Exactly. Feed a little, and watch them finish it.",
+   "gap": 0.3,
+   "el": "[warmly] Exactly. Feed a little, and watch them finish it."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Two minutes. Got it!",
+   "gap": 0.4,
+   "el": "[excited] Two minutes. Got it!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.7,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
