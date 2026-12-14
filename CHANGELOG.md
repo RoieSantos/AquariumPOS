@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reels: filters Part 1 + 2 approved** and moved to outbox. Part 1 scheduled Dec 20 8 PM on both Pages (#10); Part 2 scheduled Dec 21 on GMA (#11), the run was cancelled before RS Pet Stop finished. Roie then asked for Dec 17/18 - pending his choice.
 - **Filters Part 1: added the top filter** (per Roie) as filter #2 between AIO and canister: a filter box on top of the tank, pump below, works like a small overhead sump.
 - **Reel draft: Aquarium filters Part 2 (sponge, HOB, internal, undergravel, box).** New `reels/filters2` script/sfx and `render_filters2.py` (based on render_filters1.py). ElevenLabs voices made; rendered (71 s) and saved to `review/2026-12-21-filters2`.
 - **Reel draft: Aquarium filters Part 1 (AIO, canister, trickle).** New `reels/filters1` script/sfx and `render_filters1.py` (one tank per filter with animated water flow, zoomed in), from the filter descriptions sent to Roie. ElevenLabs voices made; rendered (71 s) and saved to `review/2026-12-20-filters1`.
