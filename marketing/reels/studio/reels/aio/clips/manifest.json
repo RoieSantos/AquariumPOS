@@ -1,0 +1,92 @@
+{
+ "01": {
+  "hash": "69aedc9408b984fa",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Where's the filter?! No sump, no hoses, nothing!"
+ },
+ "02": {
+  "hash": "835ca7104b1ad6c5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] Look closer. It's built INTO the tank."
+ },
+ "03": {
+  "hash": "99b9c4453ca4670a",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[shocked] Wait... what?!"
+ },
+ "04": {
+  "hash": "8165fb9dfbbfc6a8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] This is an A-I-O, an all-in-one tank. We build these!"
+ },
+ "05": {
+  "hash": "58568b2da4797fba",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Glass chambers inside the tank hold the filter media, the heater, and the return pump."
+ },
+ "06": {
+  "hash": "959ef9ced967bcef",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Water flows into the chambers, through the media, and the pump sends it back. No sump, no external filter."
+ },
+ "07": {
+  "hash": "9b76d7aab507c192",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "You can get a side filter, with the chambers at the left or right end."
+ },
+ "08": {
+  "hash": "ddee24e15f72e5fe",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Or a back filter, with the chambers running along the back, behind the display."
+ },
+ "09": {
+  "hash": "e1e4a2e40159e3a7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Same price either way."
+ },
+ "10": {
+  "hash": "68310446a95014d2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] Any catch?"
+ },
+ "11": {
+  "hash": "9fe5bc0d4e0db298",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The chambers take some space inside, so the swimming area is a bit smaller. And it needs at least 6mm glass."
+ },
+ "12": {
+  "hash": "30e27551ba1227e8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The pump, heater, and media aren't included, but we can add them for you."
+ },
+ "13": {
+  "hash": "d47dfc3a2b10ea69",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Tell us your size, and pick back or side!"
+ },
+ "14": {
+  "hash": "de24db585ba1ad3b",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Side filter, please!"
+ },
+ "15": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
