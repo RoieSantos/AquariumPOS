@@ -4,7 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
-- **Reel draft: Aquarium filters Part 1 (AIO, canister, trickle).** New `reels/filters1` script/sfx and `render_filters1.py` (one tank per filter with animated water flow, zoomed in), from the filter descriptions sent to Roie.
+- **Reel draft: Aquarium filters Part 1 (AIO, canister, trickle).** New `reels/filters1` script/sfx and `render_filters1.py` (one tank per filter with animated water flow, zoomed in), from the filter descriptions sent to Roie. ElevenLabs voices made; rendered (71 s) and saved to `review/2026-12-20-filters1`.
 - **Reel draft: Don't overfeed (topic #15).** New `reels/overfeed` script/sfx and `render_overfeed.py` (customer dumps the whole jar, fish balloon, water turns brown; 2-minute / once-or-twice-a-day tips). ElevenLabs voices made; rendered (49 s) and saved to `review/2026-12-19-overfeed` for approval.
 - **Reel: Overhead vs undersump scheduled** for Dec 16 8 PM on both Pages (ReelQueue #9) after Roie ran the stale-claim SQL and deployed facebook-page-post.
 - **Reels: byte-upload fallback uses a fresh upload session.** For about 2 hours today Facebook's fetch of the Supabase signed URL failed (403 "Restricted by robots.txt" / "Request processing failed") and the bytes fallback reused the failed session. [facebook-page-post](supabase/functions/facebook-page-post/index.ts) now starts a new video before sending the bytes (deployed v57; stale-claim SQL ran on live). The sump Reel then went out on a re-run via the normal file_url upload.

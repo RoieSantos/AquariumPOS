@@ -219,6 +219,7 @@ def brain(c, t, kx, ky):
     if t > S("follow") + 0.3: return
     hx, hy = to_screen(kx, ky)
     k = ease((t - 0.3) / 0.3)
+    if k <= 0.01: return
     c.set_source_rgba(1, 0.87, 0.15, k); c.set_line_width(8)
     for i in range(3):
         a0 = t * 6 + i * 2.1; r0 = 200 + 20 * i
