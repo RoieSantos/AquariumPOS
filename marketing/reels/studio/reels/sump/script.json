@@ -102,9 +102,9 @@
   {
    "who": "own",
    "tag": "more",
-   "text": "There are other filters too: canister, trickle, sponge, hang-on-back, and internal filters. Want to know more?",
+   "text": "There are other filters too: canister, trickle, sponge, hang-on-back, internal, undergravel, and box filters. Want to know more?",
    "gap": 0.4,
-   "el": "[cheerfully] There are other filters too: canister, trickle, sponge, hang-on-back, and internal filters. Want to know more?"
+   "el": "[cheerfully] There are other filters too: canister, trickle, sponge, hang-on-back, internal, undergravel, and box filters. Want to know more?"
   },
   {
    "who": "own",

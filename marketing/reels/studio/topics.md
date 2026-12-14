@@ -19,6 +19,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 8. Best tank for a betta, arowana or goldfish (betta asked 119x, arowana 69x - all big-tank buyers). Arowana approved: grows up to about 3 ft; adult needs at least 6 ft long and 20-24 in wide, height depends on the setup; we build custom tanks. Needs Roie: betta and goldfish recommendations.
 9. Custom aquarium: how to order one - measure the space, choose glass, sealant and stand, get a quote. Needs Roie: how many days a build takes.
 10. Stand guide: 1, 2 or 3 layers? Needs Roie: when the shop recommends each.
+10b. What to put in your filter chambers? (Roie's idea, 2026-12-14) Needs Roie: which filter media the shop uses/recommends and in what order (mechanical, biological, chemical...).
 11. Delivery and the 5k minimum, explained (most-tapped ad button, "is 100 real?" doubt). Needs Roie: the exact delivery rules. Never guess these.
 12. (built - see 3b in Ready to post) Black vs clear sealant, rimless vs rimmed.
 
