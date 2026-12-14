@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reel draft: Turtle tanks and enclosures.** New `reels/turtle` script/sfx and `render_turtle.py` (gecko-in-water gag; turtle tank with basking ledge + ramp; dry enclosure with sliding doors, lock, mesh top, substrate lip - from the shop rules in chatbot-engine.ts).
 - **Reel draft: How an aquarium can help you relax (topic #18).** New `reels/relax` script/sfx and `render_relax.py` (calm: stressed customer with a rain cloud -> watching the monster tank; UK study, routine, slow down; ends with "talk to someone you trust, or a professional"; no claims that it treats depression or anxiety). Voices made; rendered (52 s), saved to `review/2026-12-23-relax`.
 - **Stand Reel fixed (per Roie):** extra layers = room for more aquariums (a second tank on the new layer); the sump holder is an extra tubular frame OVER the tank for an overhead sump, customizable (not under the stand).
 - **Reel draft: Holiday schedule announcement.** New `reels/holiday` script/sfx and `render_holiday.py` (Santa hats, snow, calendar panel with the AI Bot Setup closures: Dec 16-17, 24-25, Dec 31-Jan 1; message us anytime, orders go out next open day). Voices made; rendered (33 s), saved to `review/2026-12-15-holiday` (proposed extra slot Dec 15 12 noon). Ending now Vic's greeting from the RSPetStop family + a greeting card (per Roie).

@@ -1,0 +1,92 @@
+{
+ "title": "Turtle tanks and reptile enclosures",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "I got a turtle AND a gecko! I'll put them both in a fish tank!",
+   "at": 0.3,
+   "el": "[excited] I got a turtle AND a gecko! I'll put them both in a fish tank!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "With water?! Geckos live out of the water!",
+   "gap": 0.3,
+   "el": "[shouting] With water?! Geckos live out of the water!"
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "Oops! So what do they need?",
+   "gap": 0.4,
+   "el": "[embarrassed] Oops! So what do they need?"
+  },
+  {
+   "who": "own",
+   "tag": "show",
+   "text": "Come, I'll show you.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "For your turtle: a turtle tank. A custom aquarium with a built-in basking area.",
+   "gap": 1.0
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "A ledge above the water, with a ramp down. So your turtle can swim, then climb out to bask.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "e1",
+   "text": "For your gecko: an enclosure. A dry glass terrarium, no water.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "e2",
+   "text": "Two sliding glass doors with handles and a lock, a mesh top for fresh air, and a lip at the bottom to hold the substrate.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "e3",
+   "text": "Great for reptiles, amphibians, and insects.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "Can you build them in my size?",
+   "gap": 0.4,
+   "el": "[curious] Can you build them in my size?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Yes! We custom-build both. Just tell us your size.",
+   "gap": 0.3,
+   "el": "[warmly] Yes! We custom-build both. Just tell us your size."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "One for each. Let's go!",
+   "gap": 0.4,
+   "el": "[excited] One for each. Let's go!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.6,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
