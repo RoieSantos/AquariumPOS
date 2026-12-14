@@ -22,6 +22,7 @@ S, E = V.S, V.E
 DUR = R.SYNC["dur"]
 GREEN = V.GREEN
 RED = (0.78, 0.15, 0.18)
+_o0, _o1 = V.T["outro"]; V.T["outro"] = (_o0 + 0.8 * (_o1 - _o0), _o1)   # the follow screen comes in at "Follow us for more!"
 
 CLOSURES = [("c1", "DEC 16 - 17", "Holiday break", (0.15, 0.5, 0.75)),
             ("c2", "DEC 24 - 25", "Christmas", RED),
@@ -105,6 +106,22 @@ def calendar(c, t):
         c.restore()
     c.restore()
 
+def greeting(c, t):
+    """Big holiday greeting from the RSPetStop family while Vic says it."""
+    if NO_TEXT: return
+    k = V.slide(t, _o0 - 0.1, V.S("outro") - 0.6)
+    if k <= 0.001: return
+    c.save(); c.translate(540, 520); c.scale(k, k); c.translate(-540, -520)
+    rrect(c, 70, 300, 940, 440, 40); c.set_source_rgba(0.75, 0.12, 0.15, 0.96); c.fill_preserve()
+    c.set_source_rgb(1, 0.87, 0.15); c.set_line_width(10); c.stroke()
+    for txt, y, fs, font, col in (("FROM THE RSPETSTOP FAMILY", 375, 40, "Anton", (1, 0.87, 0.15)),
+                                  ("MERRY CHRISTMAS", 480, 92, "Anton", (1, 1, 1)),
+                                  ("& HAPPY NEW YEAR!", 590, 82, "Anton", (1, 1, 1)),
+                                  ("Happy fishkeeping!  - Vic", 690, 40, "Archivo Black", (1, 0.87, 0.15))):
+        c.select_font_face(font); c.set_font_size(fs); te = c.text_extents(txt)
+        c.move_to(540 - te.width / 2 - te.x_bearing, y); c.set_source_rgb(*col); c.show_text(txt)
+    c.restore()
+
 def main():
     R.load_logo(ASSETS + "/logo.png")
     bg = V.bg_from_photo(ASSETS + "/shop_cartoon.png")
@@ -127,10 +144,11 @@ def main():
         covered = V.outro(c, t)
         if not covered:
             R.draw_title(c)
-            if t < S("outro") - 0.7:
+            greeting(c, t)
+            if t < _o0 - 0.1:
                 calendar(c, t)
                 V.card(c, t, S("msg") - 0.05, E("thanks") + 0.3, "MESSAGE US ANYTIME", "Orders go out next open day", "+")
-            if t < S("outro") - 0.2:
+            if t < V.S("outro") - 0.2:
                 R.draw_caption(c, t)
         surf.flush()
         if ONLY:

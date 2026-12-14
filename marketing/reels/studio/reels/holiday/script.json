@@ -57,9 +57,10 @@
   {
    "who": "own",
    "tag": "outro",
-   "text": "Merry Christmas and a Happy New Year! Follow us for more!",
+   "text": "On behalf of the RSPetStop family, I'm Vic. We wish you a Merry Christmas and a Happy New Year, everyone! And happy fishkeeping! Follow us for more!",
    "gap": 0.5,
-   "el": "[warmly] Merry Christmas and a Happy New Year! Follow us for more!"
+   "el": "[warmly] On behalf of the R S Pet Stop family, I'm Vic. We wish you a Merry Christmas and a Happy New Year, everyone! And happy fishkeeping! Follow us for more!",
+   "say": "On behalf of the R S Pet Stop family, I'm Vic. We wish you a Merry Christmas and a Happy New Year, everyone! And happy fishkeeping! Follow us for more!"
   }
  ]
 }
