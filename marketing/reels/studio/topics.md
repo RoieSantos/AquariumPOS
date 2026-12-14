@@ -18,7 +18,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 7. How thick should the glass be? 6mm vs 10mm vs 12mm by tank size, with a too-thin tank cracking ("50 gal nabasag na ilalim" came up). Facts = the shop rule getMinimumGlassForSize in docs/WebAquariumCalculator/custom-aquarium-calculator.js: 3mm only up to 24" long (and 15 gal once a side is over 12"); 6mm braced up to 20" tall and 20" wide (up to 72" long at 18" tall or less, 60" above 18"); rimless 6mm only up to 15" tall, 20" wide, 48" long and under 30 gal; 10mm up to 24" tall, 24" wide, 72" long, 180 gal; 12mm beyond that; 19mm at 48" tall or more. Never thin the glass to save money.
 8. Best tank for a betta, arowana or goldfish (betta asked 119x, arowana 69x - all big-tank buyers). Arowana approved: grows up to about 3 ft; adult needs at least 6 ft long and 20-24 in wide, height depends on the setup; we build custom tanks. Needs Roie: betta and goldfish recommendations.
 9. Custom aquarium: how to order one - measure the space, choose glass, sealant and stand, get a quote. Build time (Roie, 2026-12-14): most custom tanks about 3-5 days, 10mm and thicker glass about 10-15 days (new tanks need time to cure).
-9b. Why does a custom tank take days? (built - reels/cure, render_cure.py; review/2026-12-21-cure, waiting for Roie's approval) Facts: Roie's build times above; the silicone holds the glass together and needs time to fully set (strong, leak-free); thick glass is pre-ordered and cut to size and thicker joints need extra curing (shop rule in chatbot-engine.ts).
+9b. Why does a custom tank take days? (built - reels/cure, render_cure.py; approved for 2026-12-19) Facts: Roie's build times above; the silicone holds the glass together and needs time to fully set (strong, leak-free); thick glass is pre-ordered and cut to size and thicker joints need extra curing (shop rule in chatbot-engine.ts).
 10. Stand guide: 1, 2 or 3 layers? Needs Roie: when the shop recommends each.
 10b. What to put in your filter chambers? (Roie's idea, 2026-12-14) Needs Roie: which filter media the shop uses/recommends and in what order (mechanical, biological, chemical...).
 11. Delivery and the 5k minimum, explained (most-tapped ad button, "is 100 real?" doubt). Needs Roie: the exact delivery rules. Never guess these.
@@ -27,7 +27,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 ## Later
 13. Which filter should I get? (bonus) - sponge / hang-on-back / canister / sump (we build custom sumps). Needs Roie: the flow rule of thumb the shop uses, if any.
 14. What size aquarium should I get? - pick fish first (adult size), bigger is more stable, check space and stand (1 L of water = about 1 kg). Needs Roie: recommended tank size for one adult flowerhorn.
-15. (built - reels/overfeed, render_overfeed.py; review/2026-12-19-overfeed, waiting for Roie's approval) Don't overfeed - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
+15. (built - reels/overfeed, render_overfeed.py; review/2026-12-21-overfeed, waiting for Roie's approval) Don't overfeed - feed what they finish in about 2 minutes, once or twice a day; leftovers turn into ammonia.
 16. Quarantine new fish (advanced). Needs Roie: how the shop advises quarantine (tank, how long).
 (The beginner "first aquarium" idea is done: beginner Part 1-3.)
 
