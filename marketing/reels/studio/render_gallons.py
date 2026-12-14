@@ -128,7 +128,7 @@ DXF, DYF = 0.42, 0.32   # depth drawn as an up-right offset
 SHELF1, SHELF2 = 790, 1067   # screen y of the top and bottom shelf surfaces
 ST_X0, ST_X1, SH_T = 66, 1014, 18
 OX, KX = 260, 820       # characters (world x)
-EXPLAIN = tuple(GTAGS) + ("glass15", "glass20", "glass35", "custom")
+EXPLAIN = tuple(GTAGS) + ("std", "glass15", "glass20", "glass35", "big", "custom")
 # slot per tank: (shelf y, front-left x). Top layer 15/20/35, bottom layer 50/75.
 SLOTS = [(SHELF1, 107), (SHELF1, 365), (SHELF1, 623), (SHELF2, 90), (SHELF2, 462)]
 
@@ -144,6 +144,7 @@ def focus(t):
     for i, g in enumerate(GTAGS):
         nxt = S(GTAGS[i + 1]) if i < 4 else S("wow")
         if S(g) - 0.1 < t < nxt - 0.1: return [i]
+    if S("std") - 0.1 < t < S("glass15") - 0.1: return [0, 1, 2, 3, 4]
     if S("glass15") - 0.1 < t < S("glass20") - 0.1: return [0]
     if S("glass20") - 0.1 < t < S("glass35") - 0.1: return [1]
     if S("glass35") - 0.1 < t < E("glass35") + 0.3: return [2, 3, 4]
@@ -153,7 +154,7 @@ def glass_state(t):
     """(thickness mm, braced) shown during the glass tips, else None."""
     if S("glass20") + 0.6 < t < S("glass35") - 0.1:
         return (6, (t - S("glass20")) < 0.6 * (E("glass20") - S("glass20")))
-    for tag, a, b, f in (("glass15", 3, 6, 0.55), ("glass35", 6, 10, 0.6)):
+    for tag, a, b, f in (("glass15", 3, 6, 0.72), ("glass35", 6, 10, 0.62)):
         if S(tag) + 0.6 < t < E(tag) + 0.3:
             return (a, True) if t < S(tag) + f * (E(tag) - S(tag)) else (b, False)
     return None
@@ -312,11 +313,13 @@ def main():
                 location_tag(c, t)
                 for i, g in enumerate(GTAGS):
                     gal, Ls, Ws, Hs, lit = TANKS[i]
-                    V.card(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else E("wow") + 0.2) - 0.05, f"{gal} GALLONS = ABOUT {lit} LITERS", f"{Ls} x {Ws} x {Hs} inches", str(i + 1))
+                    V.card(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else S("std")) - 0.05, f"{gal} GALLONS = ABOUT {lit} LITERS", f"{Ls} x {Ws} x {Hs} inches", str(i + 1))
                 V.card(c, t, S("glass15") + 0.2, S("glass20") - 0.05, "MINIMUM GLASS: 15 GAL", "3mm braced or 6mm rimless", "!", RED)
                 V.card(c, t, S("glass20") - 0.05, S("glass35") - 0.05, "MINIMUM GLASS: 20 GAL", "6mm braced or rimless", "!", RED)
-                V.card(c, t, S("glass35") - 0.05, E("glass35") + 0.3, "MINIMUM GLASS: 35-75 GAL", "6mm braced or 10mm rimless", "!", RED)
-                V.card(c, t, S("custom") - 0.1, E("buy") + 0.3, "WE BUILD CUSTOM TANKS", "Tell us your space", "+")
+                V.card(c, t, S("std") - 0.05, S("glass15") - 0.05, "OUR STANDARD SIZES", "Some sizes may vary", "i")
+                V.card(c, t, S("glass35") - 0.05, S("big") - 0.05, "MINIMUM GLASS: 35-75 GAL", "6mm braced or 10mm rimless", "!", RED)
+                V.card(c, t, S("big") - 0.05, S("custom") - 0.05, "BIGGER TANKS TOO", "120, 150, even 280 gal: 10-12mm glass", "+")
+                V.card(c, t, S("custom") - 0.1, E("buy") + 0.3, "WE BUILD ANY SIZE", "Tell us your size, we do the rest", "+")
         if not (t >= S("outro") - 0.2):
             R.draw_caption(c, t)
         surf.flush()

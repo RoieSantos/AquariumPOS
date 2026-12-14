@@ -35,42 +35,42 @@
   {
    "who": "own",
    "tag": "g15",
-   "text": "15 gallons: 24 by 12 by 12 inches. About 57 liters.",
+   "text": "15 gallons: 24 by 12 by 12 inches.",
    "gap": 1.6,
-   "el": "Fifteen gallons: twenty-four by twelve by twelve inches. About fifty-seven liters.",
-   "say": "Fifteen gallons: twenty-four by twelve by twelve inches. About fifty-seven liters."
+   "el": "Fifteen gallons: twenty-four by twelve by twelve inches.",
+   "say": "Fifteen gallons: twenty-four by twelve by twelve inches."
   },
   {
    "who": "own",
    "tag": "g20",
-   "text": "20 gallons: same length, but 16 inches tall. About 76 liters.",
+   "text": "20 gallons: same length, but 16 inches tall.",
    "gap": 0.4,
-   "el": "Twenty gallons: same length, but sixteen inches tall. About seventy-six liters.",
-   "say": "Twenty gallons: same length, but sixteen inches tall. About seventy-six liters."
+   "el": "Twenty gallons: same length, but sixteen inches tall.",
+   "say": "Twenty gallons: same length, but sixteen inches tall."
   },
   {
    "who": "own",
    "tag": "g35",
-   "text": "35 gallons: 30 by 16 by 18. About 142 liters.",
+   "text": "35 gallons: 30 by 16 by 18.",
    "gap": 0.4,
-   "el": "Thirty-five gallons: thirty by sixteen by eighteen. About one hundred forty-two liters.",
-   "say": "Thirty-five gallons: thirty by sixteen by eighteen. About one hundred forty-two liters."
+   "el": "Thirty-five gallons: thirty by sixteen by eighteen.",
+   "say": "Thirty-five gallons: thirty by sixteen by eighteen."
   },
   {
    "who": "own",
    "tag": "g50",
-   "text": "50 gallons: 36 by 18 by 18. About 191 liters.",
+   "text": "50 gallons: 36 by 18 by 18.",
    "gap": 0.4,
-   "el": "Fifty gallons: thirty-six by eighteen by eighteen. About one hundred ninety-one liters.",
-   "say": "Fifty gallons: thirty-six by eighteen by eighteen. About one hundred ninety-one liters."
+   "el": "Fifty gallons: thirty-six by eighteen by eighteen.",
+   "say": "Fifty gallons: thirty-six by eighteen by eighteen."
   },
   {
    "who": "own",
    "tag": "g75",
-   "text": "And 75 gallons: 48 by 18 by 20. About 283 liters!",
+   "text": "And 75 gallons: 48 by 18 by 20!",
    "gap": 0.4,
-   "el": "[proudly] And seventy-five gallons: forty-eight by eighteen by twenty. About two hundred eighty-three liters!",
-   "say": "And seventy-five gallons: forty-eight by eighteen by twenty. About two hundred eighty-three liters!"
+   "el": "[proudly] And seventy-five gallons: forty-eight by eighteen by twenty!",
+   "say": "And seventy-five gallons: forty-eight by eighteen by twenty!"
   },
   {
    "who": "cust",
@@ -82,11 +82,18 @@
   },
   {
    "who": "own",
-   "tag": "glass15",
-   "text": "Bigger tanks need thicker glass. A 15 gallon needs at least 3mm with a top brace, or 6mm rimless.",
+   "tag": "std",
+   "text": "These are our standard sizes. Some sizes may vary.",
    "gap": 0.4,
-   "el": "Bigger tanks need thicker glass. A fifteen gallon needs at least three millimeter with a top brace, or six millimeter rimless.",
-   "say": "Bigger tanks need thicker glass. A fifteen gallon needs at least three millimeter with a top brace, or six millimeter rimless."
+   "el": "These are our standard sizes. Some sizes may vary."
+  },
+  {
+   "who": "own",
+   "tag": "glass15",
+   "text": "Bigger tanks need thicker glass. 15 gallons: at least 3mm braced, or 6mm rimless.",
+   "gap": 0.4,
+   "el": "Bigger tanks need thicker glass. Fifteen gallons: at least three millimeter braced, or six millimeter rimless.",
+   "say": "Bigger tanks need thicker glass. Fifteen gallons: at least three millimeter braced, or six millimeter rimless."
   },
   {
    "who": "own",
@@ -99,25 +106,32 @@
   {
    "who": "own",
    "tag": "glass35",
-   "text": "From 35 up to 75 gallons: at least 6mm braced, or 10mm rimless.",
+   "text": "35 to 75 gallons: at least 6mm braced, or 10mm rimless.",
    "gap": 0.3,
-   "el": "From thirty-five up to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless.",
-   "say": "From thirty-five up to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless."
+   "el": "Thirty-five to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless.",
+   "say": "Thirty-five to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless."
+  },
+  {
+   "who": "own",
+   "tag": "big",
+   "text": "We also have bigger ones, like 120, 150, or even 280 gallons. Those need 10 to 12mm glass.",
+   "gap": 0.3,
+   "el": "[proudly] We also have bigger ones, like one hundred twenty, one hundred fifty, or even two hundred eighty gallons. Those need ten to twelve millimeter glass.",
+   "say": "We also have bigger ones, like one hundred twenty, one hundred fifty, or even two hundred eighty gallons. Those need ten to twelve millimeter glass."
   },
   {
    "who": "own",
    "tag": "custom",
-   "text": "Tell us your space, and we'll help you pick the right size. Or we build a custom one!",
+   "text": "Bigger fish need bigger aquariums. We can build any size. Just tell us your size, and we'll do the rest!",
    "gap": 0.4,
-   "el": "[warmly] Tell us your space, and we'll help you pick the right size. Or we build a custom one!"
+   "el": "[warmly] Bigger fish need bigger aquariums. We can build any size. Just tell us your size, and we'll do the rest!"
   },
   {
    "who": "cust",
    "tag": "buy",
-   "text": "75 gallons, here I come!",
+   "text": "Any size? Let's build it!",
    "gap": 0.4,
-   "el": "[excited] Seventy-five gallons, here I come!",
-   "say": "Seventy-five gallons, here I come!"
+   "el": "[excited] Any size? Let's build it!"
   },
   {
    "who": "own",
