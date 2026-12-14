@@ -4,7 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
-- **Reel draft: Holiday schedule announcement.** New `reels/holiday` script/sfx and `render_holiday.py` (Santa hats, snow, calendar panel with the AI Bot Setup closures: Dec 16-17, 24-25, Dec 31-Jan 1; message us anytime, orders go out next open day).
+- **Reel draft: Holiday schedule announcement.** New `reels/holiday` script/sfx and `render_holiday.py` (Santa hats, snow, calendar panel with the AI Bot Setup closures: Dec 16-17, 24-25, Dec 31-Jan 1; message us anytime, orders go out next open day). Voices made; rendered (33 s), saved to `review/2026-12-15-holiday` (proposed extra slot Dec 15 12 noon).
 - **Reel draft: Stand guide (topic #10).** New `reels/stand` script/sfx and `render_stand.py`: a 1-layer stand wobbles, so we build at least 2 layers (Roie: the bottom layer is extra support); tubular 1x1 / 1½ / 2x2 by the calculator rules; taller with more layers; sump holder. ElevenLabs voices made; rendered (60 s) and saved to `review/2026-12-22-stand`. New topic 18 (fishkeeping and stress).
 - **Reel: Why does a custom tank take days? scheduled** for Dec 19 8 PM on both Pages (ReelQueue #13); overfeed draft moved to Dec 21.
 - **Reels: filters Part 1 + 2 approved** and moved to outbox. Part 1 scheduled Dec 20 8 PM on both Pages (#10); Part 2 scheduled Dec 21 on GMA (#11), the run was cancelled before RS Pet Stop finished. Roie then asked for Dec 17/18: Part 2 posted to RS Pet Stop for Dec 18 (#12); Roie reschedules the other three in Meta Business Suite.
