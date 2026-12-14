@@ -36,7 +36,7 @@ DX, DY = 26, -20           # depth offset
 SB = 1110                  # stand bottom
 TRAY = (AX0 + 6, TT - 52, AX1 - AX0 - 12, 46)
 SUMP = (BX0 + 22, 962, BX1 - BX0 - 44, 132)
-OVF = (BX1 - 52, TT + 8, 34, TB - TT - 8)   # overflow box in tank B (x, y, w, h)
+OVF = (BX1 - 66, TT + 8, 52, TB - TT - 8)   # overflow box in tank B (x, y, w, h)
 
 def quad(c, pts):
     c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.close_path()
@@ -172,10 +172,11 @@ def tank_b(c, t):
     c.set_source_rgba(0.08, 0.1, 0.14, 0.85); rrect(c, ox, oy, ow, oh, 4); c.fill()
     c.set_source_rgba(0.3, 0.3, 0.35, 1); c.set_line_width(2)
     for i in range(6): c.move_to(ox + 4, oy + 8 + i * 8); c.line_to(ox + ow - 4, oy + 8 + i * 8); c.stroke()   # teeth
-    drain = [(ox + ow / 2, oy + 6), (ox + ow / 2, y + 30), (x + w - 30, y + 60), (x + w * 0.5, y + 80), (x + w * 0.2, y + 90), (x + 40, y + h - 30)]
-    ret = [(x + 40, y + h - 40), (x + 40, TB + 16), (BX0 + 40, TB + 16), (BX0 + 40, TT - 30), (BX0 + 70, TT - 30), (BX0 + 70, TT + 30)]
-    pipe(c, [(ox + ow / 2, TB - 2), (ox + ow / 2, y + 2)], 10)
-    pipe(c, ret[:-1] + [(BX0 + 70, TT + 30)], 10)
+    drain = [(ox + 14, oy + 6), (ox + 14, y + 30), (x + w - 30, y + 60), (x + w * 0.5, y + 80), (x + w * 0.2, y + 90), (x + 40, y + h - 30)]
+    # return line runs back up INSIDE the overflow box, next to the drain, and spills into the tank
+    ret = [(x + 40, y + h - 40), (x + 40, TB + 40), (ox + 38, TB + 40), (ox + 38, TT - 26), (ox - 34, TT - 26), (ox - 34, TT + 26)]
+    pipe(c, [(ox + 14, TB - 2), (ox + 14, y + 2)], 10)
+    pipe(c, ret, 10)
     tank_glass(c, BX0, BX1)
     if t > S("under2") - 0.1 or COVER:
         strong = S("under2") < t < E("under2") + 0.5
