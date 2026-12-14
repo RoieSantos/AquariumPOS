@@ -10,3 +10,4 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-11 | Beginner fishkeeping Part 3: Adding fish | scheduled (both Pages) |
 | 2026-12-12 | Which fish won't die (overfeeding / water parameters) | scheduled (both Pages) |
 | 2026-12-13 | Black or clear sealant? Rimless or braced? | scheduled (both Pages) |
+| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (overstocking) | scheduled (both Pages) |

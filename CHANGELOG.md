@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-14
+
+- **Reel: overstock approved.** Moved "When a customer wants 30 fish in a tiny bowl" from review/ to outbox/ for both Pages, Dec 14 8 PM; marked done in topics.md, added to schedule.md.
+
 ## 2026-12-13
 
 - **13th Month Pay: absence deduction.** New "Deduct absences" checkbox (on by default) adds Absent Days / Absence Deduction / Net 13th Month columns, the net total and CSV columns. Absent days = blank or short timesheet days beyond 1 day off a week, over the weeks timesheets were fully kept (2026: Sep 7 - last Sunday); deduction = absent days x (monthly / 26) / 12. New read-only RPC `admin_get_thirteenth_month_absences` ([supabase_payroll_thirteenth_month_absences.sql](sql/supabase_payroll_thirteenth_month_absences.sql), ran on live). [thirteenth-month.html](docs/thirteenth-month.html) / [thirteenthMonth.js](docs/js/thirteenthMonth.js) `?v=tm4`.
