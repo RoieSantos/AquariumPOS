@@ -369,6 +369,18 @@ def cover_labels(c):
     arrow(ax, TT + 150, TT - 10, (1, 0.87, 0.15)); pill(ax, TT + 190, "OVERHEAD", GREEN)
     arrow(bx, TT + 150, SUMP[1] - 6, (1, 0.87, 0.15)); pill(bx, TT + 110, "UNDERSUMP", BLUE)
 
+ZOOM, FY = 1.6, 830   # close-up on the tank being explained (tank + its filter fill the screen)
+
+def focus_cam(c, t):
+    """Zoom on tank A while the owner explains the overhead sump, pan to tank B for the undersump, then zoom out."""
+    if COVER: return
+    s = keyed(t, [(S("over1") - 0.3, 1.0), (S("over1") + 0.4, ZOOM), (E("under4") + 0.2, ZOOM), (E("under4") + 0.8, 1.0)])
+    if s <= 1.0001: return
+    fx = keyed(t, [(E("over4") + 0.1, (AX0 + AX1) / 2), (S("under1") + 0.5, (BX0 + BX1) / 2)])
+    k = (s - 1) / (ZOOM - 1)
+    tx, ty = lerp(fx, 540, k), lerp(FY, 1000, k)
+    c.translate(tx, ty); c.scale(s, s); c.translate(-fx, -FY)
+
 def main():
     R.load_logo(ASSETS + "/logo.png")
     room = V.static_room()
@@ -384,6 +396,7 @@ def main():
     for f in frames:
         t = f / FPS
         c = cairo.Context(surf); c.set_source_rgb(0, 0, 0); c.paint()
+        c.save(); focus_cam(c, t)
         c.save(); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-cx, -cy)
         c.set_source_surface(room, 0, 0); c.paint(); c.restore()
         tank_a(c, t); tank_b(c, t)
@@ -394,6 +407,7 @@ def main():
         labels(c, t)
         if COVER: cover_labels(c)
         else: hook_arrows(c, t)
+        c.restore()
         rg = cairo.RadialGradient(540, 960, 500, 540, 960, 1250)
         rg.add_color_stop_rgba(0, 0, 0, 0, 0); rg.add_color_stop_rgba(1, 0, 0, 0, 0.4)
         c.set_source(rg); c.paint()
