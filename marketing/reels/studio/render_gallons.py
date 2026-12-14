@@ -16,7 +16,7 @@ import render2 as V
 from render import keyed, lerp, ease, rrect, INK, W, H, FPS
 
 R.TIPS = []
-R.CAPTION_Y = lambda t: 1600 if t < R.SYNC['t_swap'] else 1330   # counter scene: keep the bowl clear
+R.CAPTION_Y = lambda t: 1600 if t < R.SYNC['t_swap'] else 1560   # keep the bowl / the tank stand clear
 V.drain_amt = lambda t: 0.0
 R.TITLE = R.SYNC.get("title", R.TITLE)
 S, E = V.S, V.E
@@ -122,33 +122,36 @@ def part1(c, t, bg1):
                 c.move_to(440, 1060 + dy); c.line_to(395, 1060 + dy); c.stroke()
     c.restore()
 
-# ---------------- showroom: the standard tanks to scale
-PX = 13.5               # screen pixels per inch (same for every tank, so sizes compare)
-TBOT = 950              # screen y of the tank bottom
+# ---------------- showroom: all the standard tanks side by side, to scale, on a 2-layer (dual) stand
+PX = 9.5                # screen pixels per inch (same for every tank, so sizes compare)
+DXF, DYF = 0.42, 0.32   # depth drawn as an up-right offset
+SHELF1, SHELF2 = 790, 1067   # screen y of the top and bottom shelf surfaces
+ST_X0, ST_X1, SH_T = 66, 1014, 18
 OX, KX = 260, 820       # characters (world x)
 EXPLAIN = tuple(GTAGS) + ("glass15", "glass20", "glass35", "custom")
+# slot per tank: (shelf y, front-left x). Top layer 15/20/35, bottom layer 50/75.
+SLOTS = [(SHELF1, 107), (SHELF1, 365), (SHELF1, 623), (SHELF2, 90), (SHELF2, 462)]
 
-def tank_dims(t):
-    """Current (L, W, H, index) - grows from one standard size to the next, back to 15 gal for the glass tip."""
-    keys = [(S(g), i) for i, g in enumerate(GTAGS)] + [(S("glass15"), 0), (S("glass20"), 1), (S("glass35") + 0.2, 4)]
-    cur, prev, a = None, None, 0
-    for at, i in keys:
-        if t >= at: prev, cur, a = cur, i, at
-    if cur is None: return None
-    k = ease((t - a) / 0.6)
-    L1, W1, H1 = TANKS[cur][1:4]
-    if prev is None: return (L1, W1, H1, cur, k)
-    L0, W0, H0 = TANKS[prev][1:4]
-    return (lerp(L0, L1, k), lerp(W0, W1, k), lerp(H0, H1, k), cur, 1.0)
+def tank_geom(i):
+    gal, L, Wd, Ht, lit = TANKS[i]; yb, x0 = SLOTS[i]
+    w, h = L * PX, Ht * PX
+    return x0, x0 + w, yb - h, yb, Wd * PX * DXF, -Wd * PX * DYF
 
-def tank_geom(L, Wd, Ht):
-    w, h = L * PX, Ht * PX; dx, dy = Wd * PX * 0.42, -Wd * PX * 0.32
-    x0 = 540 - (w + dx) / 2
-    return x0, x0 + w, TBOT - h, TBOT, dx, dy
+def appear(i, t): return ease((t - S(GTAGS[i])) / 0.35)
+
+def focus(t):
+    """Tanks being talked about right now."""
+    for i, g in enumerate(GTAGS):
+        nxt = S(GTAGS[i + 1]) if i < 4 else S("wow")
+        if S(g) - 0.1 < t < nxt - 0.1: return [i]
+    if S("glass15") - 0.1 < t < S("glass20") - 0.1: return [0]
+    if S("glass20") - 0.1 < t < S("glass35") - 0.1: return [1]
+    if S("glass35") - 0.1 < t < E("glass35") + 0.3: return [2, 3, 4]
+    return []
 
 def glass_state(t):
     """(thickness mm, braced) shown during the glass tips, else None."""
-    if S("glass20") + 0.6 < t < E("glass20") + 0.3:
+    if S("glass20") + 0.6 < t < S("glass35") - 0.1:
         return (6, (t - S("glass20")) < 0.6 * (E("glass20") - S("glass20")))
     for tag, a, b, f in (("glass15", 3, 6, 0.55), ("glass35", 6, 10, 0.6)):
         if S(tag) + 0.6 < t < E(tag) + 0.3:
@@ -158,100 +161,71 @@ def glass_state(t):
 def quad(c, pts):
     c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.close_path()
 
-def dim_arrow(c, x0, y0, x1, y1, label, side=(0, 1), a=1.0):
-    c.set_source_rgba(1, 0.87, 0.15, a); c.set_line_width(4)
-    c.move_to(x0, y0); c.line_to(x1, y1); c.stroke()
-    ang = math.atan2(y1 - y0, x1 - x0)
-    for (px, py, d) in ((x0, y0, 1), (x1, y1, -1)):
-        c.move_to(px, py)
-        c.line_to(px + d * 16 * math.cos(ang) - 9 * math.sin(ang), py + d * 16 * math.sin(ang) + 9 * math.cos(ang))
-        c.line_to(px + d * 16 * math.cos(ang) + 9 * math.sin(ang), py + d * 16 * math.sin(ang) - 9 * math.cos(ang))
-        c.close_path(); c.fill()
-    c.select_font_face("Anton"); c.set_font_size(40); te = c.text_extents(label)
-    mx, my = (x0 + x1) / 2 + side[0] * 34, (y0 + y1) / 2 + side[1] * 34
-    c.move_to(mx - te.width / 2 - te.x_bearing, my - te.height / 2 - te.y_bearing)
-    c.text_path(label); c.set_source_rgba(0, 0, 0, a); c.set_line_width(8); c.stroke_preserve()
-    c.set_source_rgba(1, 0.87, 0.15, a); c.fill()
+def outlined(c, txt, x, y, fs, font, fill, a=1.0, lw=8):
+    c.select_font_face(font); c.set_font_size(fs); te = c.text_extents(txt)
+    c.move_to(x - te.width / 2 - te.x_bearing, y - te.height / 2 - te.y_bearing)
+    c.text_path(txt); c.set_source_rgba(0, 0, 0, 0.85 * a); c.set_line_width(lw); c.stroke_preserve()
+    c.set_source_rgba(*fill, a); c.fill()
 
-def showroom_tank(c, t):
-    # display stand
-    c.set_source_rgb(0.12, 0.12, 0.15); rrect(c, 140, TBOT, 800, 26, 6); c.fill()
-    c.set_source_rgba(1, 1, 1, 0.12); c.rectangle(140, TBOT, 800, 5); c.fill()
-    d = tank_dims(t)
-    if d is None: return
-    L, Wd, Ht, idx, pop = d
-    x0, x1, yt, yb, dx, dy = tank_geom(L, Wd, Ht)
-    c.save()
-    if pop < 1:
-        c.translate(540, yb); c.scale(pop, pop); c.translate(-540, -yb)
-    # ghost outlines of the sizes already shown (same scale)
-    if t < S("glass15"):
-        for j in range(idx):
-            gx0, gx1, gyt, gyb, gdx, gdy = tank_geom(*TANKS[j][1:4])
-            c.set_source_rgba(1, 1, 1, 0.35); c.set_line_width(3); c.set_dash([10, 8])
-            c.rectangle(gx0, gyt, gx1 - gx0, gyb - gyt); c.stroke(); c.set_dash([])
-    # back + sides
-    quad(c, [(x0 + dx, yt + dy), (x1 + dx, yt + dy), (x1 + dx, yb + dy), (x0 + dx, yb + dy)])
-    c.set_source_rgba(0.75, 0.92, 0.95, 0.18); c.fill()
+def stand(c):
+    wood, dark = (0.12, 0.12, 0.15), (0.07, 0.07, 0.09)
+    for x in (ST_X0, 530, ST_X1 - 20):   # legs
+        c.set_source_rgb(*dark); c.rectangle(x, SHELF1, 20, SHELF2 + SH_T + 40 - SHELF1); c.fill()
+    for y in (SHELF1, SHELF2):
+        c.set_source_rgb(*wood); rrect(c, ST_X0 - 10, y, ST_X1 - ST_X0 + 20, SH_T, 5); c.fill()
+        c.set_source_rgba(1, 1, 1, 0.14); c.rectangle(ST_X0 - 10, y, ST_X1 - ST_X0 + 20, 4); c.fill()
+
+COLS = [(1, 0.55, 0.1), (0.95, 0.85, 0.2), (0.9, 0.25, 0.3), (0.3, 0.8, 0.95), (0.6, 0.9, 0.4)]
+
+def one_tank(c, t, i, k, foc, gs):
+    x0, x1, yt, yb, dx, dy = tank_geom(i)
+    c.save(); c.translate((x0 + x1) / 2, yb); c.scale(k, k); c.translate(-(x0 + x1) / 2, -yb)
+    quad(c, [(x0 + dx, yt + dy), (x1 + dx, yt + dy), (x1 + dx, yb + dy), (x0 + dx, yb + dy)]); c.set_source_rgba(0.75, 0.92, 0.95, 0.18); c.fill()
     quad(c, [(x1, yt), (x1 + dx, yt + dy), (x1 + dx, yb + dy), (x1, yb)]); c.set_source_rgba(0.75, 0.92, 0.95, 0.22); c.fill()
-    # water (fills up when a new size appears)
-    a_new = max([S(g) for g in GTAGS if S(g) <= t] + [S("glass15") if t >= S("glass15") else -9])
-    wf = ease((t - a_new - 0.2) / 0.8) if t < S("glass15") else 1
+    wf = ease((t - S(GTAGS[i]) - 0.2) / 0.8)
     wl = yb - (yb - yt) * 0.9 * max(0.15, wf)
     g = cairo.LinearGradient(0, wl, 0, yb); g.add_color_stop_rgba(0, *WATER, 0.65); g.add_color_stop_rgba(1, 0.12, 0.45, 0.75, 0.8)
     quad(c, [(x0, wl), (x1, wl), (x1 + dx, wl + dy), (x1 + dx, yb + dy), (x1, yb), (x0, yb)]); c.set_source(g); c.fill()
     quad(c, [(x0, wl), (x1, wl), (x1 + dx, wl + dy), (x0 + dx, wl + dy)]); c.set_source_rgba(0.7, 0.9, 1, 0.55); c.fill()
-    # gravel
-    c.set_source_rgb(0.75, 0.65, 0.45); c.rectangle(x0 + 3, yb - 14, x1 - x0 - 6, 12); c.fill()
-    # fish: more fish in bigger tanks
-    cols = [(1, 0.55, 0.1), (0.95, 0.85, 0.2), (0.9, 0.25, 0.3), (0.3, 0.8, 0.95), (0.6, 0.9, 0.4)]
-    nf = 2 + idx * 2
-    for i in range(nf):
-        ph = i * 1.7; sp = 0.25 + 0.07 * (i % 3)
+    c.set_source_rgb(0.75, 0.65, 0.45); c.rectangle(x0 + 3, yb - 10, x1 - x0 - 6, 8); c.fill()
+    for j in range(2 + i):   # more fish in bigger tanks
+        ph = j * 1.7 + i; sp = 0.3 + 0.07 * (j % 3)
         u = (math.sin(t * sp + ph) + 1) / 2; dirn = 1 if math.cos(t * sp + ph) > 0 else -1
-        fx = lerp(x0 + 30, x1 - 30, u); fy = lerp(wl + 25, yb - 30, ((i * 0.37) % 1))
-        V.small_fish(c, fx, fy + 5 * math.sin(t * 2 + ph), dirn, cols[i % 5], t, ph, 13)
-    # glass: thickness shown as edge width during the glass tips
-    gs = glass_state(t); lw = 4 if gs is None else 2 + gs[0] * 1.2
-    edge = (0.2, 0.55, 0.6) if gs is None else ((0.15, 0.6, 0.35) if gs[0] >= 6 else (0.9, 0.6, 0.1))
-    c.set_source_rgba(0.75, 0.92, 0.95, 0.14); c.rectangle(x0, yt, x1 - x0, yb - yt); c.fill()
-    c.set_source_rgb(*edge); c.set_line_width(lw)
-    c.rectangle(x0, yt, x1 - x0, yb - yt); c.stroke()
+        fx = lerp(x0 + 22, x1 - 22, u); fy = lerp(wl + 18, yb - 22, ((j * 0.37 + i * 0.2) % 1))
+        V.small_fish(c, fx, fy + 4 * math.sin(t * 2 + ph), dirn, COLS[(i + j) % 5], t, ph, 10)
+    lw, edge = 3, (0.2, 0.55, 0.6)
+    if gs is not None and foc:
+        lw = 2 + gs[0] * 1.1; edge = (0.15, 0.6, 0.35) if gs[0] >= 6 else (0.9, 0.6, 0.1)
+    elif foc:
+        lw, edge = 6, (1, 0.87, 0.15)
+    c.set_source_rgba(0.75, 0.92, 0.95, 0.12); c.rectangle(x0, yt, x1 - x0, yb - yt); c.fill()
+    c.set_source_rgb(*edge); c.set_line_width(lw); c.rectangle(x0, yt, x1 - x0, yb - yt); c.stroke()
     c.move_to(x0, yt); c.line_to(x0 + dx, yt + dy); c.line_to(x1 + dx, yt + dy); c.line_to(x1, yt); c.stroke()
     c.move_to(x1 + dx, yt + dy); c.line_to(x1 + dx, yb + dy); c.line_to(x1, yb); c.stroke()
-    c.set_source_rgba(1, 1, 1, 0.35); c.set_line_width(6)
-    c.move_to(x0 + 22, yt + 18); c.line_to(x0 + 55, yt + 70); c.stroke()
-    if gs is not None and gs[1]:   # top brace: glass strip along the top edges
+    c.set_source_rgba(1, 1, 1, 0.3); c.set_line_width(5); c.move_to(x0 + 16, yt + 12); c.line_to(x0 + 40, yt + 50); c.stroke()
+    if gs is not None and foc and gs[1]:   # top brace
         c.set_source_rgba(0.15, 0.6, 0.35, 0.9)
-        quad(c, [(x0, yt), (x1, yt), (x1 + 12, yt - 9), (x0 + 12, yt - 9)]); c.fill()
-        quad(c, [(x0 + dx - 12, yt + dy + 9), (x1 + dx - 12, yt + dy + 9), (x1 + dx, yt + dy), (x0 + dx, yt + dy)]); c.fill()
+        quad(c, [(x0, yt), (x1, yt), (x1 + 10, yt - 8), (x0 + 10, yt - 8)]); c.fill()
+        quad(c, [(x0 + dx - 10, yt + dy + 8), (x1 + dx - 10, yt + dy + 8), (x1 + dx, yt + dy), (x0 + dx, yt + dy)]); c.fill()
+    if not NO_TEXT and k > 0.9:
+        gal = TANKS[i][0]; cx_, cy_ = (x0 + x1) / 2, (yt + yb) / 2
+        outlined(c, f"{gal} GAL", cx_, cy_ - (12 if (foc and gs) else 0), min(64, (yb - yt) * 0.5, (x1 - x0) * 0.3), "Anton", (1, 1, 1))
+        if foc and gs is not None:
+            outlined(c, f"{gs[0]}mm " + ("+ brace" if gs[1] else "rimless"), cx_, cy_ + 34, 28, "Archivo Black", (1, 0.87, 0.15), lw=6)
     c.restore()
-    if NO_TEXT or pop < 0.9: return
-    # labels (only once the tank has settled)
-    gal, Ls, Ws, Hs, lit = TANKS[idx]
-    la = ease((t - (S(GTAGS[idx]) if t < S("glass15") else S("glass15"))) / 0.4) if idx >= 0 else 1
-    if t > S("glass15") - 0.2 and t < S("glass15"): la = 0
-    dim_arrow(c, x0, yb + 42, x1, yb + 42, f"{Ls} in", (0, 0.9), la)
-    dim_arrow(c, x0 - 26, yb, x0 - 26, yt, f"{Hs} in", (-1.7, 0), la)
-    dim_arrow(c, x1 + 18, yt - 6, x1 + dx + 18, yt + dy - 6, f"{Ws} in", (1.1, -0.6), la)
-    # big gallon number on the glass
-    c.select_font_face("Anton"); fs = max(56, min(120, (x1 - x0) * 0.3, (yb - yt) * 0.5)); c.set_font_size(fs)
-    txt = f"{gal} GAL" if gs is None else (f"{TANKS[idx][0]} GAL")
-    te = c.text_extents(txt); cx_, cy_ = (x0 + x1) / 2, (yt + yb) / 2 - 6
-    c.move_to(cx_ - te.width / 2 - te.x_bearing, cy_ - te.height / 2 - te.y_bearing)
-    c.text_path(txt); c.set_source_rgba(0, 0, 0, 0.85 * la); c.set_line_width(10); c.stroke_preserve()
-    c.set_source_rgba(1, 1, 1, la); c.fill()
-    sub = f"about {lit} L" if gs is None else (f"{gs[0]}mm " + ("+ top brace" if gs[1] else "rimless"))
-    c.select_font_face("Archivo Black"); c.set_font_size(max(26, fs * 0.36)); te = c.text_extents(sub)
-    c.move_to(cx_ - te.width / 2 - te.x_bearing, cy_ + fs * 0.62)
-    c.text_path(sub); c.set_source_rgba(0, 0, 0, 0.85 * la); c.set_line_width(7); c.stroke_preserve()
-    c.set_source_rgba(1, 0.87, 0.15, la); c.fill()
+
+def showroom(c, t):
+    stand(c)
+    foc = focus(t); gs = glass_state(t)
+    for i in range(5):
+        k = appear(i, t)
+        if k > 0: one_tank(c, t, i, k, i in foc, gs)
 
 def room_chars(c, t):
     r_o, r_c = 132, 128
     ox, om = R.walk_x(t, -220, OX, TSW, 1.4)
     kx, km = R.walk_x(t, -520, KX, TSW + 0.15, 1.8)
-    base = 1040 + V.CHAR_DY
+    base = 1105 + V.CHAR_DY
     oy = base - (abs(math.sin(t * 13)) * 12 if om else 4 * math.sin(t * 1.8))
     ky = base + 5 - (abs(math.sin(t * 13 + 1)) * 12 if km else 4 * math.sin(t * 1.6 + 1))
     if S("wow") - 0.1 < t < E("wow") + 0.2: ky -= 25 * abs(math.sin((t - S("wow")) * 9))   # jumps
@@ -323,7 +297,7 @@ def main():
             c.save(); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-cx, -cy)
             c.set_source_surface(room, 0, 0); c.paint()
             c.restore()
-            showroom_tank(c, t)
+            showroom(c, t)
             c.save(); c.translate(W / 2, H / 2); c.scale(s, s); c.translate(-cx, -cy)
             room_chars(c, t)
             c.restore()
@@ -338,7 +312,7 @@ def main():
                 location_tag(c, t)
                 for i, g in enumerate(GTAGS):
                     gal, Ls, Ws, Hs, lit = TANKS[i]
-                    V.card(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else E("wow") + 0.2) - 0.05, f"{gal} GALLONS", f"about {lit} liters", str(i + 1))
+                    V.card(c, t, S(g) + 0.2, (S(GTAGS[i + 1]) if i < 4 else E("wow") + 0.2) - 0.05, f"{gal} GALLONS = ABOUT {lit} LITERS", f"{Ls} x {Ws} x {Hs} inches", str(i + 1))
                 V.card(c, t, S("glass15") + 0.2, S("glass20") - 0.05, "MINIMUM GLASS: 15 GAL", "3mm braced or 6mm rimless", "!", RED)
                 V.card(c, t, S("glass20") - 0.05, S("glass35") - 0.05, "MINIMUM GLASS: 20 GAL", "6mm braced or rimless", "!", RED)
                 V.card(c, t, S("glass35") - 0.05, E("glass35") + 0.3, "MINIMUM GLASS: 35-75 GAL", "6mm braced or 10mm rimless", "!", RED)
