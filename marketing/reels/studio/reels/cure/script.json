@@ -1,0 +1,105 @@
+{
+ "title": "Why does a custom tank take days?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Is my custom tank ready? I'll take it home today!",
+   "at": 0.3,
+   "el": "[excited] Is my custom tank ready? I'll take it home today!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Today? Custom tanks take about 3 to 5 days.",
+   "gap": 0.3,
+   "el": "Today? Custom tanks take about three to five days.",
+   "say": "Today? Custom tanks take about three to five days."
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "Five days?! It looks done. Let's just fill it!",
+   "gap": 0.3,
+   "el": "[impatient] Five days?! It looks done. Let's just fill it!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "Wait! The silicone is still curing!",
+   "gap": 0.9,
+   "el": "[shouting] Wait! The silicone is still curing!"
+  },
+  {
+   "who": "cust",
+   "tag": "shock",
+   "text": "Why is it leaking?!",
+   "gap": 1.6,
+   "el": "[panicked] Why is it leaking?!"
+  },
+  {
+   "who": "own",
+   "tag": "wontfit",
+   "text": "The silicone holds the glass together. It needs time to fully set, so the tank is strong and leak-free.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me explain.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Most custom tanks take about 3 to 5 days.",
+   "gap": 1.6,
+   "el": "Most custom tanks take about three to five days.",
+   "say": "Most custom tanks take about three to five days."
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "10mm and thicker glass takes about 10 to 15 days.",
+   "gap": 0.3,
+   "el": "Ten millimeter and thicker glass takes about ten to fifteen days.",
+   "say": "Ten millimeter and thicker glass takes about ten to fifteen days."
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "The thick glass is pre-ordered and cut to size, and the thicker silicone joints need extra curing time.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "So the wait makes it safer?",
+   "gap": 0.3,
+   "el": "[curious] So the wait makes it safer?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Exactly. Strong, leak-free, and built right for your tank.",
+   "gap": 0.3,
+   "el": "[warmly] Exactly. Strong, leak-free, and built right for your tank."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Okay, worth the wait!",
+   "gap": 0.4,
+   "el": "[excited] Okay, worth the wait!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.7,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
