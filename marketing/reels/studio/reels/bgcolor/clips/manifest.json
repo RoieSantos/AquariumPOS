@@ -1,68 +1,86 @@
 {
  "01": {
-  "hash": "7c0bf45761ad30ec",
+  "hash": "b9d7be799963b4a1",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
-  "text": "[confused] Black, white, or blue background? I can't decide!"
+  "text": "[frustrated] Why do my fish look so DULL?!"
  },
  "02": {
-  "hash": "0ed393a3d63ab69e",
+  "hash": "cc53c19ce7e5e16b",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[cheerfully] Let me show you. Same tank, same fish."
+  "text": "[confidently] Your tank has no background! Watch this."
  },
  "03": {
-  "hash": "1f69c91d881a42c5",
+  "hash": "fc8ee938c27bd122",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Black background: it brings out more color in your fish."
+  "text": "[excited] Black background: more color in your fish!"
  },
  "04": {
+  "hash": "77896dd104f6350e",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[amazed] Whoa! They're glowing!"
+ },
+ "05": {
   "hash": "d0c875425615d28f",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "White background: it makes your fish shine."
  },
- "05": {
-  "hash": "a4341a3dc51dbe01",
+ "06": {
+  "hash": "7bb950e982d108b9",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Blue background: a neutral look, like an ocean view."
- },
- "06": {
-  "hash": "89a464fe5a08133e",
-  "model": "eleven_v4",
-  "voice": "w9xM4Spfmuw28ZXAirWK",
-  "text": "[amazed] Whoa! Same fish, totally different look!"
+  "text": "And blue: a neutral look, like an ocean view."
  },
  "07": {
-  "hash": "24edc35cbf2ddf4b",
-  "model": "eleven_v4",
-  "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "We add it as a sticker: plain or tiles, in black, white, or blue."
- },
- "08": {
-  "hash": "f1e972b01574e518",
-  "model": "eleven_v4",
-  "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "On the back only, the back and both sides, or the bottom."
- },
- "09": {
-  "hash": "e6d5ab54d0ada7b7",
-  "model": "eleven_v4",
-  "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[warmly] Tell us your tank size and your color!"
- },
- "10": {
-  "hash": "1618e9a1d4cffcb0",
+  "hash": "4c805e1779b07472",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
-  "text": "[excited] Black, so my fish pop!"
+  "text": "[amazed] Same fish, totally different look!"
  },
- "11": {
-  "hash": "85970b3a085a3343",
+ "08": {
+  "hash": "f0b91a8c9d95b3f8",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+  "text": "Pick a plain sticker or tiles, in black, white, or blue. Or a solid acrylic panel."
+ },
+ "09": {
+  "hash": "a39eeb79bcc37b92",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Put it on the back only, the back and both sides, or under the bottom."
+ },
+ "10": {
+  "hash": "c3b9c8940b5c0ad6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[worried] But I already have a tank!"
+ },
+ "11": {
+  "hash": "b50efd376eb59d33",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "No problem. We cut a sticker to your tank's size."
+ },
+ "12": {
+  "hash": "6930eb0f1ae8ddfc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Ordering a new custom tank? We'll add it to your build."
+ },
+ "13": {
+  "hash": "0339c68c8f1b9a49",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Which one's your favorite? Comment black, white, or blue!"
+ },
+ "14": {
+  "hash": "72ea23c0d40a394a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Follow us for more!"
  }
 }
