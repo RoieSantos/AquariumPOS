@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "01fbd0fcbd059b50",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[tired] Ugh. Long day. My mind won't stop racing..."
+ },
+ "02": {
+  "hash": "4b409df7f4b396c2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly] Hey. Come with me for a minute."
+ },
+ "03": {
+  "hash": "64bba775dbfed5a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly] Let me show you something."
+ },
+ "04": {
+  "hash": "1c7cb93dfabfa4b9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] Just watch the fish. Watching an aquarium can help you feel calmer."
+ },
+ "05": {
+  "hash": "3b4f94b7eeafafb0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A study in the UK found people's heart rate dropped and their mood improved while watching fish tanks. More fish, bigger effect."
+ },
+ "06": {
+  "hash": "9a8c2d201bbfb815",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Feeding and caring for your fish every day gives you a simple routine, and something to look after."
+ },
+ "07": {
+  "hash": "397f199dd3dede25",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The sound of the water and slow-swimming fish help you slow down, and take a break from your screen."
+ },
+ "08": {
+  "hash": "9db7c5a06fce7651",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[relieved] ...You're right. I feel calmer already."
+ },
+ "09": {
+  "hash": "0bcb33f3d239e0bb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] An aquarium can help you relax. But if you're really struggling, please talk to someone you trust, or a professional."
+ },
+ "10": {
+  "hash": "8fdbc40f79c86228",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Take care of yourself. Follow us for more!"
+ }
+}
