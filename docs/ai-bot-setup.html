@@ -122,6 +122,19 @@
         <div id="botCoverError" class="error-text hidden"></div>
       </div>
 
+      <!-- Holiday closures (ChatbotAiSettings.StoreClosures, sql/supabase_store_closures.sql) - js/aiBotSetup.js -->
+      <div class="form-row" style="margin-top:16px;">
+        <label style="margin:0;">Holiday closures</label>
+        <span class="muted" style="font-size:12px; display:block; margin-top:4px;">Days both stores are closed. On these dates the bot covers Messenger all day (whatever the schedule says), tells customers the stores are closed but still takes online orders, and says they go out on the next open day. These dates are never offered or booked for delivery, and show as "Closed" on the Delivery calendar.</span>
+        <div id="storeClosuresList" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn btn-secondary" id="addStoreClosureBtn" type="button">+ Add closure</button>
+          <button class="btn btn-success" id="saveStoreClosuresBtn" type="button">Save Closures</button>
+        </div>
+        <div id="storeClosuresError" class="error-text hidden"></div>
+        <div id="storeClosuresSaved" class="success-text hidden">Closures saved.</div>
+      </div>
+
       <div class="form-row" style="margin-top:16px;">
         <label style="display:flex; align-items:center; gap:6px;">
           <input type="checkbox" id="moodEnabledInput" style="width:auto;" />
@@ -343,7 +356,7 @@
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=livestock4"></script>
   <script src="js/facebookPostSettings.js?v=fbpost1"></script>
-  <script src="js/aiBotSetup.js?v=botcover1"></script>
+  <script src="js/aiBotSetup.js?v=closures1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

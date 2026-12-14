@@ -21,6 +21,7 @@
 
 import { type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type Anthropic from 'npm:@anthropic-ai/sdk@0.124.0';
+import { dateKeyIn, isStoreClosedOn, readStoreClosures } from './bot-schedule.ts';
 
 export const DEFAULT_GRAPH_VERSION = 'v21.0';
 export const MAX_TOOL_ITERATIONS = 5;
@@ -1553,6 +1554,31 @@ export function buildFacebookPageLine(pageId: string | null | undefined): string
   return `FACEBOOK PAGE: this conversation is on our RS Pet Stop ${page} Facebook Page. REVIEW LINKS for this Page (use only these in a review request): ${PAGE_REVIEW_LINKS[page].map((url) => `👉 ${url}`).join('  ')}`;
 }
 
+// Holiday closures (ChatbotAiSettings.StoreClosures, set on AI Bot Setup - sql/supabase_store_closures.sql).
+// Per "we are planning on closing for holidays .. teach aibot that he can cover our shift while we are
+// away". Only closures that haven't ended yet are listed. Changes at most once a day, so it can live in
+// the cached prompt.
+function holidayClosureLines(aiSettings: Record<string, unknown> | null): string[] {
+  const today = dateKeyIn('Asia/Manila');
+  const upcoming = readStoreClosures(aiSettings).filter((c) => c.end >= today);
+  if (upcoming.length === 0) return [];
+  const fmt = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'long', day: 'numeric' });
+  const closedToday = isStoreClosedOn(upcoming, today);
+  return [
+    '',
+    'HOLIDAY CLOSURES (our physical stores are CLOSED on these dates, both branches):',
+    ...upcoming.map((c) => `- ${c.start === c.end ? fmt(c.start) : `${fmt(c.start)} to ${fmt(c.end)}`}${c.note ? ` (${c.note})` : ''}`),
+    closedToday
+      ? '- TODAY IS A CLOSURE DAY. Staff are away and you are covering for them - you are the one answering customers today. Early in each conversation (in your first reply, once), tell the customer plainly that both stores are closed today and we are not dispatching orders, BUT we can still take their order now so it is ready and goes out on our next open day (name that day). Then help with what they asked.'
+      : '- Compare CURRENT DATE/TIME with these dates to know whether today (or a date the customer asks about) is closed.',
+    '- On a closed date: the stores are closed for walk-ins and pickup, and NOTHING is dispatched - no store-truck delivery, no Lalamove, no rider pickup, no pickup at the branch. The Lalamove "shop is closed" rule applies all day.',
+    '- Customers CAN still order online with you on closed dates: take the order as usual (create_order, pay link, quotes). Tell them it will be prepared and sent out on the next open day, and name that day.',
+    '- Delivery dates you get from get_delivery_scheduling_options already skip closed dates - never offer or promise a closed date yourself.',
+    '- When a customer asks whether we are open, about pickup, or about same-day / tomorrow delivery around these dates, mention the closure plainly and give the next open day. Mention it once in a conversation, not in every reply. A warm "Happy holidays!" is welcome.',
+    '- Anything that truly needs staff (escalate_to_staff) still goes through, but tell the customer staff will get back to them on the next open day, not right away.'
+  ];
+}
+
 export function buildSystemPrompt(
   storeInfo: Record<string, unknown> | null,
   companyInfo: Record<string, unknown> | null,
@@ -1739,6 +1765,7 @@ export function buildSystemPrompt(
     if (storeInfo.PickupLocations) lines.push(`Pickup locations: ${storeInfo.PickupLocations}`);
     if (storeInfo.AdditionalNotes) lines.push(`Additional notes: ${storeInfo.AdditionalNotes}`);
   }
+  lines.push(...holidayClosureLines(aiSettings));
   // Set on the AI Bot Setup page (ChatbotAiSettings.DefaultLocation) - lets staff change which
   // branch create_order falls back to without a code deploy. Defaults to GMA (this bot's own page)
   // rather than Amaya - see supabase_chatbot_ai_settings_default_location.sql.
@@ -3071,13 +3098,17 @@ function manilaToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
 }
 
-// Same rule as public_get_delivery_scheduling_options: the next 5 days from 2 days out, no Mondays.
-function nextDeliveryDates(count = 5): string[] {
+// Same rule as public_get_delivery_scheduling_options: the next 5 days from 2 days out, no Mondays,
+// no holiday closure dates (ChatbotAiSettings.StoreClosures, sql/supabase_store_closures.sql).
+async function nextDeliveryDates(supabase: SupabaseClient, count = 5): Promise<string[]> {
+  const { data: settings } = await supabase.from('ChatbotAiSettings').select('StoreClosures').eq('Id', 1).maybeSingle();
+  const closures = readStoreClosures(settings);
   const dates: string[] = [];
   const d = new Date(`${manilaToday()}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 2);
-  while (dates.length < count) {
-    if (d.getUTCDay() !== 1) dates.push(d.toISOString().slice(0, 10));
+  for (let guard = 0; dates.length < count && guard < 60; guard++) {
+    const key = d.toISOString().slice(0, 10);
+    if (d.getUTCDay() !== 1 && !isStoreClosedOn(closures, key)) dates.push(key);
     d.setUTCDate(d.getUTCDate() + 1);
   }
   return dates;
@@ -4054,7 +4085,7 @@ export async function executeTool(params: ExecuteToolParams): Promise<string> {
           distanceKm: feeInfo?.distanceKm ?? null,
           hasPinnedLocation: gmaOrder.DeliveryLatitude != null,
           currentlyScheduledFor: scheduledFor,
-          candidateDates: nextDeliveryDates()
+          candidateDates: await nextDeliveryDates(supabase)
         });
       }
 

@@ -34,7 +34,83 @@ async function loadAiSettings() {
   document.getElementById('commentAutoReplyEnabledInput').checked = !info || info['CommentAutoReplyEnabled'] !== false;
   renderBotSchedule(info);
   renderBotCover(info && info['BotCoverUntilUtc']);
+  renderStoreClosures((info && info['StoreClosures']) || []);
   renderMoodSettings(info);
+}
+
+// Holiday closures (ChatbotAiSettings.StoreClosures, supabase_store_closures.sql) - [{start, end, note}].
+// Read by _shared/bot-schedule.ts (bot covers all day), chatbot-engine.ts (prompt + delivery dates),
+// the bot's delivery-booking RPCs and js/delivery.js (calendar "Closed" badge).
+function addStoreClosureRow(closure = {}) {
+  const row = document.createElement('div');
+  row.className = 'store-closure-row';
+  row.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+  row.innerHTML = `
+    <input type="date" class="closure-start" style="width:auto;" />
+    <span class="muted">to</span>
+    <input type="date" class="closure-end" style="width:auto;" />
+    <input type="text" class="closure-note" placeholder="Note, e.g. Christmas" maxlength="300" style="flex:1; min-width:140px;" />
+    <button class="btn btn-secondary closure-remove" type="button" title="Remove">✕</button>`;
+  row.querySelector('.closure-start').value = closure.start || '';
+  row.querySelector('.closure-end').value = closure.end || '';
+  row.querySelector('.closure-note').value = closure.note || '';
+  row.querySelector('.closure-remove').addEventListener('click', () => row.remove());
+  document.getElementById('storeClosuresList').appendChild(row);
+}
+
+let savedStoreClosures = [];
+
+function manilaTodayKey() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
+}
+
+function renderStoreClosures(closures) {
+  savedStoreClosures = Array.isArray(closures) ? closures : [];
+  document.getElementById('storeClosuresList').innerHTML = '';
+  savedStoreClosures.forEach((c) => addStoreClosureRow(c));
+  updateBotScheduleNow();
+}
+
+async function saveStoreClosures() {
+  const errorEl = document.getElementById('storeClosuresError');
+  const savedEl = document.getElementById('storeClosuresSaved');
+  const saveBtn = document.getElementById('saveStoreClosuresBtn');
+  errorEl.classList.add('hidden');
+  savedEl.classList.add('hidden');
+
+  const closures = [...document.querySelectorAll('#storeClosuresList .store-closure-row')]
+    .map((row) => ({
+      start: row.querySelector('.closure-start').value,
+      end: row.querySelector('.closure-end').value || row.querySelector('.closure-start').value,
+      note: row.querySelector('.closure-note').value.trim()
+    }))
+    .filter((c) => c.start || c.note);
+  const bad = closures.find((c) => !c.start || c.end < c.start);
+  if (bad) {
+    errorEl.textContent = !bad.start ? 'Every closure needs a start date.' : 'A closure ends before it starts.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  saveBtn.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.rpc('admin_set_store_closures', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password,
+      p_closures: closures
+    });
+    if (error) {
+      errorEl.textContent = error.code === 'PGRST202'
+        ? 'Holiday closures need sql/supabase_store_closures.sql to be run first.'
+        : error.message;
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    renderStoreClosures(data);
+    savedEl.classList.remove('hidden');
+  } finally {
+    saveBtn.disabled = false;
+  }
 }
 
 // Customer mood for Conversations (ChatbotAiSettings.MoodEnabled / MoodModel / MoodDelaySeconds, see
@@ -183,6 +259,12 @@ async function setBotCover(hours) {
 function updateBotScheduleNow() {
   if (botCoverUntil && botCoverUntil.getTime() > Date.now()) {
     document.getElementById('botScheduleNow').textContent = 'Emergency cover is on - the bot is answering right now, whatever the schedule says.';
+    return;
+  }
+  const today = manilaTodayKey();
+  const closure = savedStoreClosures.find((c) => today >= c.start && today <= (c.end || c.start));
+  if (closure) {
+    document.getElementById('botScheduleNow').textContent = `Holiday closure today${closure.note ? ` (${closure.note})` : ''} - the bot is answering all day, whatever the schedule says.`;
     return;
   }
   const on = isWithinSchedule(document.getElementById('botScheduleEnabledInput').checked, readBotSchedule());
@@ -512,6 +594,8 @@ async function updateCapabilityGapStatus(id, status) {
   document.getElementById('saveBotScheduleBtn').addEventListener('click', saveBotSchedule);
   document.getElementById('startBotCoverBtn').addEventListener('click', () => setBotCover(Number(document.getElementById('botCoverHoursInput').value)));
   document.getElementById('stopBotCoverBtn').addEventListener('click', () => setBotCover(0));
+  document.getElementById('addStoreClosureBtn').addEventListener('click', () => addStoreClosureRow());
+  document.getElementById('saveStoreClosuresBtn').addEventListener('click', saveStoreClosures);
   document.getElementById('saveMoodSettingsBtn').addEventListener('click', saveMoodSettings);
   document.getElementById('botScheduleEnabledInput').addEventListener('change', updateBotScheduleNow);
   document.getElementById('botScheduleDays').addEventListener('input', updateBotScheduleNow);

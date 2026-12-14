@@ -9,7 +9,28 @@ function toMinutes(hhmm: string | undefined): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
+// Holiday closures (ChatbotAiSettings.StoreClosures, sql/supabase_store_closures.sql):
+// [{ start: 'YYYY-MM-DD', end: 'YYYY-MM-DD', note }], dates inclusive, Philippine time.
+export type StoreClosure = { start: string; end: string; note?: string };
+
+export function readStoreClosures(aiSettings: Record<string, unknown> | null | undefined): StoreClosure[] {
+  const raw = aiSettings?.StoreClosures;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((c) => c && typeof c.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.start))
+    .map((c) => ({ start: c.start, end: typeof c.end === 'string' && c.end ? c.end : c.start, note: typeof c.note === 'string' ? c.note : '' }));
+}
+
+export function isStoreClosedOn(closures: StoreClosure[], dateKey: string): boolean {
+  return closures.some((c) => dateKey >= c.start && dateKey <= c.end);
+}
+
+export function dateKeyIn(timeZone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+}
+
 // True when the bot may auto-reply right now. Schedule off (or never set) = always on.
+// On a holiday closure date the bot covers all day, whatever the schedule says.
 // Days are index 0 = Sunday; a window whose end is at/before its start runs past midnight, so
 // yesterday's overnight window is checked too.
 // Emergency cover (BotCoverUntilUtc, sql/supabase_chatbot_bot_cover.sql) wins over the schedule
@@ -18,6 +39,7 @@ export function isWithinBotSchedule(aiSettings: Record<string, unknown> | null |
   if (!aiSettings || aiSettings.BotScheduleEnabled !== true) return true;
   const coverUntil = Date.parse(String(aiSettings.BotCoverUntilUtc ?? ''));
   if (coverUntil > now.getTime()) return true;
+  if (isStoreClosedOn(readStoreClosures(aiSettings), dateKeyIn(timeZone, now))) return true;
   const schedule = aiSettings.BotSchedule as ScheduleDay[] | null | undefined;
   if (!Array.isArray(schedule) || schedule.length !== 7) return true;
 

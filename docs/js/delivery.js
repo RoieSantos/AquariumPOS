@@ -92,9 +92,33 @@ function isDayOffDateKey(dateKey) {
   return new Date(`${dateKey}T00:00:00`).getDay() === NO_DELIVERY_DAY_OF_WEEK;
 }
 
-// Blocked = a day off AND the user isn't a Super User (they can override).
+// Holiday closures (ChatbotAiSettings.StoreClosures, set on AI Bot Setup - sql/supabase_store_closures.sql):
+// both stores closed, no dispatch. Treated like a day off: shown as "Closed", only a Super User can still book.
+let storeClosures = [];
+
+async function loadStoreClosures() {
+  const { data, error } = await supabaseClient.from('ChatbotAiSettings').select('StoreClosures').eq('"Id"', 1).limit(1);
+  const list = !error && data && data[0] && data[0].StoreClosures;
+  storeClosures = Array.isArray(list) ? list : [];
+}
+
+function storeClosureFor(dateKey) {
+  if (!dateKey) return null;
+  return storeClosures.find((c) => dateKey >= c.start && dateKey <= (c.end || c.start)) || null;
+}
+
+function closureLabel(closure) {
+  return `Store closed${closure.note ? ` (${closure.note})` : ''}`;
+}
+
+// Blocked = a day off or holiday closure AND the user isn't a Super User (they can override).
 function isBlockedDeliveryDateKey(dateKey) {
-  return isDayOffDateKey(dateKey) && !currentSession?.isSuperUser;
+  return (isDayOffDateKey(dateKey) || !!storeClosureFor(dateKey)) && !currentSession?.isSuperUser;
+}
+
+function blockedDeliveryMessage(dateKey) {
+  const closure = storeClosureFor(dateKey);
+  return closure ? `${closureLabel(closure)} - only a Super User can schedule a delivery on this date.` : DAY_OFF_MESSAGE;
 }
 
 // GOOGLE_MAPS_API_KEY lives in public.PortalSettings (edited from general-setup.html), not
@@ -375,6 +399,7 @@ function renderCalendarGrid(year, month) {
     const stops = stopsByDate[key] || [];
     const isToday = key === todayKey;
     const isNoDelivery = cellDate.getDay() === NO_DELIVERY_DAY_OF_WEEK;
+    const closure = storeClosureFor(key);
 
     // Per "can you put the stops on the delivery calendar even if its vendor" - a vendor
     // pickup/drop counts as a stop for the day the same way an order does, whether it came from
@@ -387,7 +412,7 @@ function renderCalendarGrid(year, month) {
     if (stops.length > 0 || vendorCodes.length > 0) classes.push('has-stops');
     if (isToday) classes.push('today');
     if (key === selectedDateKey) classes.push('selected');
-    if (isNoDelivery) classes.push('no-delivery');
+    if (isNoDelivery || closure) classes.push('no-delivery');
 
     // Per "show the Fixed Route as actual Stop on the calendar so the user can see that it has
     // fixed route on that date" - every occurrence of that weekday gets a badge, not just the
@@ -408,6 +433,7 @@ function renderCalendarGrid(year, month) {
       <div class="${classes.join(' ')}" data-date="${key}">
         <div class="delivery-day-number">${day}</div>
         ${isNoDelivery ? '<span class="badge badge-neutral" title="Production day off - only a Super User can schedule">Day Off</span>' : ''}
+        ${closure ? `<span class="badge badge-danger" title="${escapeHtmlText(closureLabel(closure))} - no dispatch. Only a Super User can schedule.">Closed</span>` : ''}
         ${fixedRoute && fixedRoute.route_name ? `<span class="badge badge-purple" title="Fixed route for this day">${fixedRoute.route_name}</span>` : ''}
         ${fixedCount > 0 ? `<span class="badge badge-glass" title="${fixedCount} fixed Warehouse stop${fixedCount === 1 ? '' : 's'} for this day">${fixedCount} Fixed</span>` : ''}
         ${vendorCodes.length > 0 ? `<span class="badge badge-vendor" title="${vendorNames.join(', ')}">${vendorCodes.length} Vendor stop${vendorCodes.length === 1 ? '' : 's'}</span>` : ''}
@@ -484,7 +510,9 @@ async function renderDriverRouteView(dateKey) {
   const vendorCardsHtml = vendorStopCardsHtml(dateKey);
 
   // A day off still shows any stops a Super User booked on it - only an empty one gets the notice.
-  if (isDayOffDateKey(dateKey) && stops.length === 0 && !vendorCardsHtml) {
+  if (storeClosureFor(dateKey) && stops.length === 0 && !vendorCardsHtml) {
+    cardsEl.innerHTML = `<p class="muted" style="text-align:center; padding:20px;">No deliveries - ${escapeHtmlText(closureLabel(storeClosureFor(dateKey)))}.</p>`;
+  } else if (isDayOffDateKey(dateKey) && stops.length === 0 && !vendorCardsHtml) {
     cardsEl.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">No deliveries today - Monday is production day off.</p>';
   } else if (stops.length === 0 && !vendorCardsHtml) {
     cardsEl.innerHTML = '<p class="muted" style="text-align:center; padding:20px;">No stops scheduled for this day.</p>';
@@ -1617,7 +1645,7 @@ function renderDateVendorsSection(dateKey) {
 
   const assignBtn = document.getElementById('assignVendorBtn');
   assignBtn.disabled = availableVendors.length === 0 || isBlockedDeliveryDateKey(dateKey);
-  assignBtn.title = isBlockedDeliveryDateKey(dateKey) ? DAY_OFF_MESSAGE : '';
+  assignBtn.title = isBlockedDeliveryDateKey(dateKey) ? blockedDeliveryMessage(dateKey) : '';
 }
 
 async function assignDateVendor(dateKey) {
@@ -2625,7 +2653,7 @@ function updateConfirmAssignButtonState() {
   const confirmBtn = document.getElementById('confirmAssignBtn');
 
   if (isBlockedDeliveryDateKey(dateKey)) {
-    errorEl.textContent = DAY_OFF_MESSAGE;
+    errorEl.textContent = blockedDeliveryMessage(dateKey);
     errorEl.classList.remove('hidden');
     confirmBtn.disabled = true;
     return;
@@ -3262,7 +3290,7 @@ async function confirmAssign() {
   }
 
   if (isBlockedDeliveryDateKey(deliveryDate)) {
-    errorEl.textContent = DAY_OFF_MESSAGE;
+    errorEl.textContent = blockedDeliveryMessage(deliveryDate);
     errorEl.classList.remove('hidden');
     return;
   }
@@ -3440,6 +3468,7 @@ function wireToolbarAndModal() {
   // Lookups + this month's stops fetched in parallel (previously 5 round trips one after another
   // before the calendar appeared); both views below draw only once all of them are in.
   await Promise.all([
+    loadStoreClosures(),
     loadWarehouseLookup(),
     loadVendorLookup(),
     loadAndRenderRouteSchedule(),
