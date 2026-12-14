@@ -1,0 +1,79 @@
+{
+ "title": "Black, white or blue background?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Black, white, or blue background? I can't decide!",
+   "at": 0.3,
+   "el": "[confused] Black, white, or blue background? I can't decide!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Let me show you. Same tank, same fish.",
+   "gap": 0.3,
+   "el": "[cheerfully] Let me show you. Same tank, same fish."
+  },
+  {
+   "who": "own",
+   "tag": "blk",
+   "text": "Black background: it brings out more color in your fish.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "wht",
+   "text": "White background: it makes your fish shine.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "blu",
+   "text": "Blue background: a neutral look, like an ocean view.",
+   "gap": 0.6
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "Whoa! Same fish, totally different look!",
+   "gap": 0.5,
+   "el": "[amazed] Whoa! Same fish, totally different look!"
+  },
+  {
+   "who": "own",
+   "tag": "opt",
+   "text": "We add it as a sticker: plain or tiles, in black, white, or blue.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "opt2",
+   "text": "On the back only, the back and both sides, or the bottom.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Tell us your tank size and your color!",
+   "gap": 0.3,
+   "el": "[warmly] Tell us your tank size and your color!"
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Black, so my fish pop!",
+   "gap": 0.4,
+   "el": "[excited] Black, so my fish pop!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.6,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

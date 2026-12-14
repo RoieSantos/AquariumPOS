@@ -1,0 +1,159 @@
+[
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": 0.5,
+  "vol": 0.25,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": 1.2,
+  "vol": 0.25,
+  "args": [
+   1000
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": 1.9,
+  "vol": 0.25,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "q1",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "whoosh",
+  "tag": "blk",
+  "off": -0.4,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "blk",
+  "off": 0.6,
+  "vol": 0.12,
+  "args": [
+   [
+    784,
+    988
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "wht",
+  "off": -0.4,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "wht",
+  "off": 0.6,
+  "vol": 0.12,
+  "args": [
+   [
+    988,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "blu",
+  "off": -0.4,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "blu",
+  "off": 0.4,
+  "vol": 0.15,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "space",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "pop",
+  "tag": "opt",
+  "off": 0.6,
+  "vol": 0.25
+ },
+ {
+  "kind": "pop",
+  "tag": "opt2",
+  "off": 0.4,
+  "vol": 0.25
+ },
+ {
+  "kind": "chime",
+  "tag": "custom",
+  "off": 0.3,
+  "vol": 0.15,
+  "args": [
+   [
+    1046,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "buy",
+  "off": 0.0,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]
