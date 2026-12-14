@@ -24,34 +24,34 @@
   "text": "[laughs] Come. Let me show you the real sizes."
  },
  "05": {
-  "hash": "4bd2cfe270580748",
+  "hash": "5aab8cb07870f899",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Fifteen gallons: twenty-four by twelve by twelve inches. About fifty-seven liters."
+  "text": "Fifteen gallons: twenty-four by twelve by twelve inches."
  },
  "06": {
-  "hash": "96d049b3b2f96817",
+  "hash": "674b4a5a0e03de63",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Twenty gallons: same length, but sixteen inches tall. About seventy-six liters."
+  "text": "Twenty gallons: same length, but sixteen inches tall."
  },
  "07": {
-  "hash": "a151e731091b83f3",
+  "hash": "09c06ae90ed2b642",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Thirty-five gallons: thirty by sixteen by eighteen. About one hundred forty-two liters."
+  "text": "Thirty-five gallons: thirty by sixteen by eighteen."
  },
  "08": {
-  "hash": "25780dc02e16a196",
+  "hash": "beafa69b73dfa61c",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Fifty gallons: thirty-six by eighteen by eighteen. About one hundred ninety-one liters."
+  "text": "Fifty gallons: thirty-six by eighteen by eighteen."
  },
  "09": {
-  "hash": "7f2f928d163143ee",
+  "hash": "338f9bd57f474f95",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[proudly] And seventy-five gallons: forty-eight by eighteen by twenty. About two hundred eighty-three liters!"
+  "text": "[proudly] And seventy-five gallons: forty-eight by eighteen by twenty!"
  },
  "10": {
   "hash": "8365fbfebcd374fc",
@@ -60,36 +60,48 @@
   "text": "[amazed] Whoa! So THAT's seventy-five gallons!"
  },
  "11": {
-  "hash": "c4a5536319e902f8",
+  "hash": "f4289d0ea251aa2e",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Bigger tanks need thicker glass. A fifteen gallon needs at least three millimeter with a top brace, or six millimeter rimless."
+  "text": "These are our standard sizes. Some sizes may vary."
  },
  "12": {
+  "hash": "145412899e12fcbd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Bigger tanks need thicker glass. Fifteen gallons: at least three millimeter braced, or six millimeter rimless."
+ },
+ "13": {
   "hash": "161caf020be3763e",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "A twenty gallon: six millimeter, braced or rimless."
  },
- "13": {
-  "hash": "63fd91c950e648b7",
-  "model": "eleven_v4",
-  "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "From thirty-five up to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless."
- },
  "14": {
-  "hash": "55d0b5ba7255320d",
+  "hash": "960d982fc7124a8f",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[warmly] Tell us your space, and we'll help you pick the right size. Or we build a custom one!"
+  "text": "Thirty-five to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless."
  },
  "15": {
-  "hash": "c3da4e636b9cc1bb",
+  "hash": "d27b617b5ca0024e",
   "model": "eleven_v4",
-  "voice": "w9xM4Spfmuw28ZXAirWK",
-  "text": "[excited] Seventy-five gallons, here I come!"
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] We also have bigger ones, like one hundred twenty, one hundred fifty, or even two hundred eighty gallons. Those need ten to twelve millimeter glass."
  },
  "16": {
+  "hash": "dfdf72123c0c96e5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Bigger fish need bigger aquariums. We can build any size. Just tell us your size, and we'll do the rest!"
+ },
+ "17": {
+  "hash": "8bb5f8ee653ec932",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Any size? Let's build it!"
+ },
+ "18": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
