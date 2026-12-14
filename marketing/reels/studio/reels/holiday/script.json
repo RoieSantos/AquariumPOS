@@ -1,0 +1,65 @@
+{
+ "title": "Our holiday schedule",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Wait... is the shop open for the holidays?",
+   "at": 0.3,
+   "el": "[curious] Wait... is the shop open for the holidays?"
+  },
+  {
+   "who": "own",
+   "tag": "sched",
+   "text": "Good question! Here's our holiday schedule.",
+   "gap": 0.3,
+   "el": "[cheerfully] Good question! Here's our holiday schedule."
+  },
+  {
+   "who": "own",
+   "tag": "c1",
+   "text": "Both branches are closed on December 16 and 17, for our holiday break.",
+   "gap": 0.4,
+   "el": "Both branches are closed on December sixteen and seventeen, for our holiday break.",
+   "say": "Both branches are closed on December sixteen and seventeen, for our holiday break."
+  },
+  {
+   "who": "own",
+   "tag": "c2",
+   "text": "Closed on December 24 and 25, for Christmas.",
+   "gap": 0.3,
+   "el": "Closed on December twenty-four and twenty-five, for Christmas.",
+   "say": "Closed on December twenty-four and twenty-five, for Christmas."
+  },
+  {
+   "who": "own",
+   "tag": "c3",
+   "text": "And closed December 31 and January 1, for New Year.",
+   "gap": 0.3,
+   "el": "And closed December thirty-one and January one, for New Year.",
+   "say": "And closed December thirty-one and January one, for New Year."
+  },
+  {
+   "who": "own",
+   "tag": "msg",
+   "text": "You can still message us anytime. Orders go out on the next open day.",
+   "gap": 0.4
+  },
+  {
+   "who": "cust",
+   "tag": "thanks",
+   "text": "Got it! Thank you!",
+   "gap": 0.4,
+   "el": "[happily] Got it! Thank you!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Merry Christmas and a Happy New Year! Follow us for more!",
+   "gap": 0.5,
+   "el": "[warmly] Merry Christmas and a Happy New Year! Follow us for more!"
+  }
+ ]
+}
