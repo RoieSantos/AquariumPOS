@@ -1,0 +1,92 @@
+{
+ "01": {
+  "hash": "3b75b303bead094b",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicked] Overhead or undersump?! Which filter do I need?!"
+ },
+ "02": {
+  "hash": "cc5b936d955f0faa",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] Relax. Let me show you both."
+ },
+ "03": {
+  "hash": "5d7f61269cb1eb52",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "This is an overhead sump: a long tray on top of the tank, packed with filter media."
+ },
+ "04": {
+  "hash": "054f84e5d3f0a917",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The pump pushes water up. It drips down through the media, and falls back in."
+ },
+ "05": {
+  "hash": "aa057579221819f5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Simple, cheaper, and easy to lift out and rinse."
+ },
+ "06": {
+  "hash": "049380e313e7d24d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "But you can see it, it's noisier, and it takes the space for your lights and lid."
+ },
+ "07": {
+  "hash": "442acfc67626917c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And this is an undersump: a big glass box hidden inside the stand."
+ },
+ "08": {
+  "hash": "b9bf838aee9520d8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Water drains down the overflow box, through the filter chambers, and a pump sends it back up."
+ },
+ "09": {
+  "hash": "e3e586d9eff299ad",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] Hidden, quieter, and the extra water keeps it more stable."
+ },
+ "10": {
+  "hash": "e16689a58956807c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "It needs more piping, and costs about three to four times an overhead."
+ },
+ "11": {
+  "hash": "1b18e0ed7d85d500",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Cool! My big arowana goes in THIS one!"
+ },
+ "12": {
+  "hash": "9d70aa8ad595058a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Big messy fish? Go undersump!"
+ },
+ "13": {
+  "hash": "7f329263d63394d7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Quick rule: under four feet, freshwater, normal stocking, or on a budget: overhead."
+ },
+ "14": {
+  "hash": "4ab3cbdcc89448dc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Four feet and up, big messy fish, marine, or you want it clean: undersump. In between? We'll give you both prices."
+ },
+ "15": {
+  "hash": "c515c7ce3f6a8ef9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Not sure? Send us your tank size and fish, and we'll recommend one. Follow us for more!"
+ }
+}
