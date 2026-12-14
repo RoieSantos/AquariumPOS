@@ -147,7 +147,7 @@ def tank_a(c, t):
                 c.arc(x + w + 48 + 10 * math.sin(i), y + 80 + ph * 400, 6, 0, 6.28); c.fill()
 
 # ---------------- Tank B: undersump
-def doors_open(t): return 1.0 if COVER else ease((t - S("under1") - 0.6) / 0.6)
+def doors_open(t): return 1.0   # no cabinet doors: the undersump is visible from the start (Roie)
 
 def tank_b(c, t):
     # stand cabinet
