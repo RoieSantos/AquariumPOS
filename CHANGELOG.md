@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reel draft: Overhead vs undersump (topic #6).** New `reels/sump` script/sfx and `render_sump.py` (both tanks with animated water flow, arowana-clogs-the-overhead gag, comparison panel + quick rule), from Roie's approved facts.
 - **Reel: Gallons approved.** Moved to outbox; Publish Reel scheduled it on both Pages for Dec 15 8 PM (ReelQueue #8); marked done in topics.md, added to schedule.md.
 - **Reel draft: Gallons explained (topic #4).** New `reels/gallons` script/sfx and `render_gallons.py` (bowl gag at the counter, then the shop's 15/20/35/50/75 gal tanks drawn to scale, with minimum glass). ElevenLabs voices made (16 clips); rendered (85 s) and saved to `review/2026-12-15-gallons` for Roie's approval. Showroom redrawn per Roie: all 5 tanks side by side to scale on a 2-layer stand. Added Roie's notes: standard sizes may vary; bigger 120/150/280 gal tanks need 10-12mm glass; we build any size. Shorter size lines to stay under 90 s. Size cards now show cm under the inches (on-screen only).
 - **Reel: overstock approved.** Moved "When a customer wants 30 fish in a tiny bowl" from review/ to outbox/ for both Pages, Dec 14 8 PM; marked done in topics.md, added to schedule.md.

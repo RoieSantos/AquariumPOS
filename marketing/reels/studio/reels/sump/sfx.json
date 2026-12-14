@@ -1,0 +1,222 @@
+[
+ {
+  "kind": "boing",
+  "tag": "q1",
+  "off": 0.1,
+  "vol": 0.25
+ },
+ {
+  "kind": "boing",
+  "tag": "q1",
+  "off": 1.3,
+  "vol": 0.2
+ },
+ {
+  "kind": "pop",
+  "tag": "over1",
+  "off": 0.2,
+  "vol": 0.3,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "over2",
+  "off": 0.4,
+  "vol": 0.18,
+  "args": [
+   1.6
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "over2",
+  "off": 2.0,
+  "vol": 0.15,
+  "args": [
+   1.5
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "over3",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "over3",
+  "off": 0.7,
+  "vol": 0.3,
+  "args": [
+   1050
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "over3",
+  "off": 1.4,
+  "vol": 0.3,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "sting",
+  "tag": "over4",
+  "off": 0.2,
+  "vol": 0.15
+ },
+ {
+  "kind": "whoosh",
+  "tag": "under1",
+  "off": 0.3,
+  "vol": 0.3,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "clink",
+  "tag": "under1",
+  "off": 0.9,
+  "vol": 0.3
+ },
+ {
+  "kind": "pour",
+  "tag": "under2",
+  "off": 0.3,
+  "vol": 0.18,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "under2",
+  "off": 2.4,
+  "vol": 0.15,
+  "args": [
+   1.5
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "under3",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "under3",
+  "off": 0.6,
+  "vol": 0.3,
+  "args": [
+   1050
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "under3",
+  "off": 1.4,
+  "vol": 0.3,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "fish",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.4,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "splash",
+  "tag": "fish",
+  "rel": "end",
+  "off": 0.5,
+  "vol": 0.5,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "creak",
+  "tag": "fish",
+  "rel": "end",
+  "off": 0.9,
+  "vol": 0.2,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "sting",
+  "tag": "messy",
+  "off": -0.3,
+  "vol": 0.25
+ },
+ {
+  "kind": "chime",
+  "tag": "rule1",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "rule2",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    988,
+    1175,
+    1568
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]
