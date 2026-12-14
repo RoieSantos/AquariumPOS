@@ -387,7 +387,7 @@ def main():
                 V.card(c, t, S("under4") - 0.05, S("fish") + 0.2, "UNDERSUMP PRICE", "About 3-4x more", "B")
                 V.card(c, t, S("messy") - 0.2, S("rule1") - 0.1, "BIG MESSY FISH?", "Go undersump", "!", RED)
                 compare_panel(c, t)
-                V.card(c, t, S("outro") + 0.1, V.S("outro") - 0.75, "NOT SURE? SEND US", "Tank size + fish", "?")
+                V.card(c, t, _o0 + 0.1, V.S("outro") - 0.75, "NOT SURE? SEND US", "Tank size + fish", "?")
             if t < V.S("outro") - 0.2:
                 R.draw_caption(c, t)
         surf.flush()
