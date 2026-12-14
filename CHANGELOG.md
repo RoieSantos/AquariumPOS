@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Background Reel redone (per Roie: catchier, more informative):** dull-fish hook -> black reveal; adds sticker types (plain, tiles, acrylic panel), where it goes, "already have a tank? we cut a sticker to size", "new custom tank? we add it to your build" (shop rules), and a comment vote ending.
 - **Reel draft: Black, white or blue background? (topic #21).** New `reels/bgcolor` script/sfx and `render_bgcolor.py` (same tank and fish, the back sticker switches colour). Roie: black = more color in the fish, white = more shine, blue = neutral like an ocean view; sticker options from the shop rules. Voices made; rendered (45 s), 3-way split cover; saved to `review/2026-12-27-bgcolor`.
 - **Reel draft: AIO tanks up close (topic #20).** New `reels/aio` script/sfx and `render_aio.py` (hidden filter reveal; side filter with media, heater, return pump and flow; back filter; top-view diagram; good-to-know: smaller swim area, 6mm+ glass, pump/heater/media not included) - facts from the shop rules. Voices made; rendered (65 s), saved to `review/2026-12-26-aio`.
 - **Reel draft: Turtle tanks and enclosures.** New `reels/turtle` script/sfx and `render_turtle.py` (gecko-in-water gag; turtle tank with basking ledge + ramp; dry enclosure with sliding doors, lock, mesh top, substrate lip - from the shop rules in chatbot-engine.ts). Voices made; rendered (56 s), saved to `review/2026-12-24-turtle`.

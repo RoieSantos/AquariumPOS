@@ -6,74 +6,95 @@
   {
    "who": "cust",
    "tag": "q1",
-   "text": "Black, white, or blue background? I can't decide!",
+   "text": "Why do my fish look so DULL?!",
    "at": 0.3,
-   "el": "[confused] Black, white, or blue background? I can't decide!"
+   "el": "[frustrated] Why do my fish look so DULL?!"
   },
   {
    "who": "own",
    "tag": "howlong",
-   "text": "Let me show you. Same tank, same fish.",
-   "gap": 0.3,
-   "el": "[cheerfully] Let me show you. Same tank, same fish."
+   "text": "Your tank has no background! Watch this.",
+   "gap": 0.2,
+   "el": "[confidently] Your tank has no background! Watch this."
   },
   {
    "who": "own",
    "tag": "blk",
-   "text": "Black background: it brings out more color in your fish.",
-   "gap": 0.6
+   "text": "Black background: more color in your fish!",
+   "gap": 0.4,
+   "el": "[excited] Black background: more color in your fish!"
+  },
+  {
+   "who": "cust",
+   "tag": "wow1",
+   "text": "Whoa! They're glowing!",
+   "gap": 0.2,
+   "el": "[amazed] Whoa! They're glowing!"
   },
   {
    "who": "own",
    "tag": "wht",
    "text": "White background: it makes your fish shine.",
-   "gap": 0.6
-  },
-  {
-   "who": "own",
-   "tag": "blu",
-   "text": "Blue background: a neutral look, like an ocean view.",
-   "gap": 0.6
-  },
-  {
-   "who": "cust",
-   "tag": "space",
-   "text": "Whoa! Same fish, totally different look!",
-   "gap": 0.5,
-   "el": "[amazed] Whoa! Same fish, totally different look!"
-  },
-  {
-   "who": "own",
-   "tag": "opt",
-   "text": "We add it as a sticker: plain or tiles, in black, white, or blue.",
-   "gap": 0.4
-  },
-  {
-   "who": "own",
-   "tag": "opt2",
-   "text": "On the back only, the back and both sides, or the bottom.",
    "gap": 0.3
   },
   {
    "who": "own",
-   "tag": "custom",
-   "text": "Tell us your tank size and your color!",
-   "gap": 0.3,
-   "el": "[warmly] Tell us your tank size and your color!"
+   "tag": "blu",
+   "text": "And blue: a neutral look, like an ocean view.",
+   "gap": 0.3
   },
   {
    "who": "cust",
-   "tag": "buy",
-   "text": "Black, so my fish pop!",
-   "gap": 0.4,
-   "el": "[excited] Black, so my fish pop!"
+   "tag": "space",
+   "text": "Same fish, totally different look!",
+   "gap": 0.3,
+   "el": "[amazed] Same fish, totally different look!"
+  },
+  {
+   "who": "own",
+   "tag": "opt",
+   "text": "Pick a plain sticker or tiles, in black, white, or blue. Or a solid acrylic panel.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "opt2",
+   "text": "Put it on the back only, the back and both sides, or under the bottom.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "have",
+   "text": "But I already have a tank!",
+   "gap": 0.3,
+   "el": "[worried] But I already have a tank!"
+  },
+  {
+   "who": "own",
+   "tag": "cut",
+   "text": "No problem. We cut a sticker to your tank's size.",
+   "gap": 0.2
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Ordering a new custom tank? We'll add it to your build.",
+   "gap": 0.3,
+   "el": "[warmly] Ordering a new custom tank? We'll add it to your build."
+  },
+  {
+   "who": "own",
+   "tag": "poll",
+   "text": "Which one's your favorite? Comment black, white, or blue!",
+   "gap": 0.3,
+   "el": "[cheerfully] Which one's your favorite? Comment black, white, or blue!"
   },
   {
    "who": "own",
    "tag": "outro",
-   "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.6,
-   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+   "text": "Follow us for more!",
+   "gap": 0.4,
+   "el": "[cheerfully] Follow us for more!"
   }
  ]
 }

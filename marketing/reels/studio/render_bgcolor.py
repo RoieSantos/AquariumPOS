@@ -1,4 +1,4 @@
-"""Background colours (helpers from render_filters1.py): same tank and fish, the back sticker switches black / white / blue; then plain vs tiles and where it goes. One showroom scene (helpers from render_sump.py):
+"""Background colours (helpers from render_filters1.py): dull fish with no background -> black / white / blue reveal; sticker types, where it goes, cut to size, vote in the comments. One showroom scene (helpers from render_sump.py):
 the customer panics ("there are MORE filters?!"), then one big tank per filter slides in with its water flow
 animated, tags and cards -> outro that teases Part 2.
 Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_filters1.py OUT.mp4 [frames,csv]"""
@@ -97,97 +97,133 @@ def media(c, x, y, w, h, kind):
     else:   # carbon
         c.set_source_rgb(0.14, 0.14, 0.16); rrect(c, x, y, w, h, 6); c.fill()
 
-# ---------------- one tank, the background colour changes
+# ---------------- one tank, the background changes
 BG = {"black": (0.04, 0.04, 0.05), "white": (0.96, 0.96, 0.95), "blue": (0.1, 0.42, 0.78)}
 SEQ = ["black", "white", "blue"]
 
-def bg_state(t):
-    """(colour A, colour B, blend 0..1) - flicks through all three in the hook, then one per line, then cycles."""
-    if t < S("blk") - 0.3:
-        i = int(max(0, t - 0.4) / 0.7) % 3; return SEQ[i], SEQ[i], 0
-    marks = [(S("blk") - 0.3, "black"), (S("wht") - 0.3, "white"), (S("blu") - 0.3, "blue")]
-    cur, prev, at = "black", "blue", marks[0][0]
-    for i, (m, col) in enumerate(marks):
-        if t >= m: prev, cur, at = (marks[i - 1][1] if i else "blue"), col, m
-    if t > S("space") - 0.2 and t < S("opt"):   # quick cycle on "same fish, totally different look"
-        i = int((t - S("space")) / 0.6) % 3; return SEQ[i], SEQ[i], 0
-    if t >= S("opt"):
-        return "black", "black", 0
-    return prev, cur, ease((t - at) / 0.4)
+def at(tg, f): return S(tg) + f * (E(tg) - S(tg))
 
-TILES = lambda t: S("opt") + 0.45 * (E("opt") - S("opt")) < t < E("opt2") + 0.2
+def bg_state(t):
+    """Returns (colour or None for 'no background', alpha 0..1)."""
+    if t < S("blk") - 0.25: return None, 0
+    if t < S("wht") - 0.25: return "black", ease((t - S("blk") + 0.25) / 0.25)
+    if t < S("blu") - 0.25: return "white", 1
+    if t < S("space"): return "blue", 1
+    if t < S("opt"): return SEQ[int((t - S("space")) / 0.5) % 3], 1
+    if t < S("opt2"): return SEQ[min(2, int((t - S("opt")) / ((E("opt") - S("opt")) * 0.25)) % 3)] if t < at("opt", 0.75) else "black", 1
+    if t < S("cut"): return "black", 1
+    if t < S("custom"): return "black", ease((t - at("cut", 0.35)) / 0.6)     # sticker slides on ("cut to size")
+    return "black", 1
+
+def tiles_on(t): return at("opt", 0.3) < t < at("opt", 0.6)
+def acrylic_on(t): return at("opt", 0.75) < t < S("opt2")
 
 def draw_bg_tank(c, t, active):
     stand(c)
-    a, b, k = bg_state(t)
-    col = tuple(lerp(x, y, k) for x, y in zip(BG[a], BG[b]))
-    quad(c, [(X0 + DX, TT + DY), (X1 + DX, TT + DY), (X1 + DX, TB + DY), (X0 + DX, TB + DY)]); c.set_source_rgb(*col); c.fill()
-    c.set_source_rgb(*col); c.rectangle(X0 + 4, TT + 4, X1 - X0 - 8, TB - TT - 8); c.fill()     # sticker on the back glass
-    if TILES(t):   # tiles pattern
-        c.set_source_rgba(1, 1, 1, 0.12); c.set_line_width(3)
-        for x in range(int(X0) + 60, int(X1), 60): c.move_to(x, TT + 4); c.line_to(x, TB - 4); c.stroke()
-        for y in range(int(TT) + 60, int(TB), 60): c.move_to(X0 + 4, y); c.line_to(X1 - 4, y); c.stroke()
-    lum = sum(col) / 3
-    c.set_source_rgba(0.35, 0.72, 0.95, 0.10 + 0.1 * (1 - lum)); c.rectangle(X0, TT + 18, X1 - X0, TB - TT - 18); c.fill()   # water tint
+    col, a = bg_state(t)
+    poll = t > at("poll", 0.25)
+    if poll:   # three-way split for the vote
+        for i, nm in enumerate(SEQ):
+            x0 = X0 + 4 + i * (X1 - X0 - 8) / 3
+            c.set_source_rgb(*BG[nm]); c.rectangle(x0, TT + 4, (X1 - X0 - 8) / 3, TB - TT - 8); c.fill()
+    elif col:
+        rgb = BG[col]
+        if t > S("cut") and t < S("custom"):   # sticker sliding in from the right, cut to size
+            k = a; w = (X1 - X0 - 8) * k
+            c.set_source_rgb(*rgb); c.rectangle(X1 - 4 - w, TT + 4, w, TB - TT - 8); c.fill()
+            c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(3); c.set_dash([10, 8]); c.rectangle(X0 + 4, TT + 4, X1 - X0 - 8, TB - TT - 8); c.stroke(); c.set_dash([])
+        else:
+            c.set_source_rgba(*rgb, a); c.rectangle(X0 + 4, TT + 4, X1 - X0 - 8, TB - TT - 8); c.fill()
+        if tiles_on(t):
+            c.set_source_rgba(1, 1, 1, 0.16) if col != "white" else c.set_source_rgba(0, 0, 0, 0.12); c.set_line_width(3)
+            for x in range(int(X0) + 60, int(X1), 60): c.move_to(x, TT + 4); c.line_to(x, TB - 4); c.stroke()
+            for y in range(int(TT) + 60, int(TB), 60): c.move_to(X0 + 4, y); c.line_to(X1 - 4, y); c.stroke()
+        if acrylic_on(t):
+            c.set_source_rgba(1, 1, 1, 0.25); c.set_line_width(14); c.rectangle(X0 + 12, TT + 12, X1 - X0 - 24, TB - TT - 24); c.stroke()
+    lum = 0.35 if col is None else (sum(BG[col]) / 3 if not poll else 0.5)
+    dull = col is None or (t > S("cut") - 0.1 and t < at("cut", 0.35))
+    c.set_source_rgba(0.35, 0.72, 0.95, 0.10 + 0.1 * (1 - lum)); c.rectangle(X0, TT + 18, X1 - X0, TB - TT - 18); c.fill()
     c.set_source_rgb(0.75, 0.65, 0.45); c.rectangle(X0 + 3, TB - 16, X1 - X0 - 6, 14); c.fill()
-    for i in range(5):   # plants
+    for i in range(5):
         c.save(); c.translate(X0 + 80 + i * 150, TB - 16); c.rotate(-0.15 + 0.1 * math.sin(t + i)); c.scale(0.25, 1)
-        c.arc(0, -70, 70, 0, 6.28); c.restore(); c.set_source_rgb(0.2, 0.6, 0.3); c.fill()
-    # fish: bigger, with a glow on black ("more color") and a shine streak on white ("shine")
+        c.arc(0, -70, 70, 0, 6.28); c.restore(); c.set_source_rgb(0.2, 0.6, 0.3) if not dull else c.set_source_rgb(0.35, 0.45, 0.38); c.fill()
     cols = [(1, 0.45, 0.1), (0.95, 0.85, 0.15), (0.95, 0.2, 0.3), (0.2, 0.8, 0.95), (0.7, 0.35, 0.95), (1, 0.6, 0.75)]
-    blk = (1 - lum)
     for j in range(8):
         ph = j * 1.9; sp = 0.3 + 0.06 * (j % 3)
         u = (math.sin(t * sp + ph) + 1) / 2; dirn = 1 if math.cos(t * sp + ph) > 0 else -1
         fx = lerp(X0 + 60, X1 - 60, u); fy = lerp(TT + 50, TB - 60, (j * 0.41) % 1) + 6 * math.sin(t * 2 + ph)
         cc = cols[j % 6]
-        if blk > 0.6:   # colours "pop"
-            g = cairo.RadialGradient(fx, fy, 2, fx, fy, 46); g.add_color_stop_rgba(0, *cc, 0.45 * blk); g.add_color_stop_rgba(1, *cc, 0)
-            c.set_source(g); c.arc(fx, fy, 46, 0, 6.28); c.fill()
+        if dull: cc = tuple(lerp(v, 0.55, 0.6) for v in cc)
+        local = col if not poll else SEQ[min(2, int((fx - X0) / ((X1 - X0) / 3)))]
+        if local == "black" and not dull:
+            g = cairo.RadialGradient(fx, fy, 2, fx, fy, 50); g.add_color_stop_rgba(0, *cc, 0.5); g.add_color_stop_rgba(1, *cc, 0)
+            c.set_source(g); c.arc(fx, fy, 50, 0, 6.28); c.fill()
         V.small_fish(c, fx, fy, dirn, cc, t, ph, 22)
-        if lum > 0.7:   # shine
-            c.set_source_rgba(1, 1, 1, 0.85); c.set_line_width(4)
+        if local == "white" and not dull:
+            c.set_source_rgba(1, 1, 1, 0.9); c.set_line_width(4)
             c.move_to(fx - 8 * dirn, fy - 8); c.line_to(fx + 6 * dirn, fy - 11); c.stroke()
             s2 = 0.5 + 0.5 * math.sin(t * 6 + ph)
-            c.set_source_rgba(1, 1, 1, s2); c.move_to(fx + 26, fy - 22); c.line_to(fx + 34, fy - 30); c.move_to(fx + 30, fy - 30); c.line_to(fx + 30, fy - 22); c.stroke()
-    # where the sticker goes (opt2): highlight back / back + sides / bottom
+            c.set_source_rgba(0.9, 0.75, 0.2, s2); c.move_to(fx + 26, fy - 22); c.line_to(fx + 34, fy - 30); c.move_to(fx + 30, fy - 30); c.line_to(fx + 30, fy - 22); c.stroke()
+    # where it goes (opt2): highlight back / back + both sides / bottom
     if S("opt2") < t < E("opt2") + 0.3:
-        d = E("opt2") - S("opt2"); f = (t - S("opt2")) / d
-        c.set_source_rgba(1, 0.87, 0.15, 0.9); c.set_line_width(10)
+        f = (t - S("opt2")) / (E("opt2") - S("opt2"))
+        c.set_source_rgba(1, 0.87, 0.15, 0.95); c.set_line_width(10)
         if f < 0.33: c.rectangle(X0 + DX, TT + DY, X1 - X0, TB - TT); c.stroke()
-        elif f < 0.75:
+        elif f < 0.72:
             c.rectangle(X0 + DX, TT + DY, X1 - X0, TB - TT); c.stroke()
             quad(c, [(X0, TT), (X0 + DX, TT + DY), (X0 + DX, TB + DY), (X0, TB)]); c.stroke()
             quad(c, [(X1, TT), (X1 + DX, TT + DY), (X1 + DX, TB + DY), (X1, TB)]); c.stroke()
-        else: quad(c, [(X0, TB), (X1, TB), (X1 + DX, TB + DY), (X0 + DX, TB + DY)]); c.stroke()
+        else:
+            quad(c, [(X0, TB), (X1, TB), (X1 + DX, TB + DY), (X0 + DX, TB + DY)]); c.set_source_rgba(0.04, 0.04, 0.05, 0.9); c.fill_preserve()
+            c.set_source_rgba(1, 0.87, 0.15, 0.95); c.stroke()
+    if S("cut") < t < at("cut", 0.6):   # scissors
+        k = (t - S("cut")) / (at("cut", 0.6) - S("cut"))
+        sx, sy = lerp(X1 + 10, X0 + 40, k), TT - 30
+        c.set_source_rgb(0.85, 0.2, 0.2); c.set_line_width(6)
+        for d in (-1, 1):
+            c.arc(sx + 18, sy + d * 12, 10, 0, 6.28); c.stroke()
+            c.move_to(sx + 8, sy + d * 8); c.line_to(sx - 30, sy - d * 6 * math.sin(t * 20)); c.stroke()
     tank_glass(c)
 
 def stage(c, t):
     draw_bg_tank(c, t, True)
 
 # ---------------- tags, cards
-def tag(c, t, at, end, x, y, txt, col=GREEN):
+def tag(c, t, a0, a1, x, y, txt, col=GREEN, fg=(1, 1, 1)):
     if NO_TEXT: return
-    k = ease((t - at) / 0.2) * (1 - ease((t - end) / 0.2))
+    k = ease((t - a0) / 0.2) * (1 - ease((t - a1) / 0.2))
     if k <= 0: return
     c.save(); c.translate(x, y); c.scale(k, k)
     c.select_font_face("Anton"); c.set_font_size(44); te = c.text_extents(txt); bw = te.width + 44
     rrect(c, -bw / 2, -36, bw, 72, 36); c.set_source_rgb(*col); c.fill_preserve()
     c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
-    c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing); c.show_text(txt)
+    c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing); c.set_source_rgb(*fg); c.show_text(txt)
     c.restore()
 
 def tags(c, t):
-    def at(tg, f): return S(tg) + f * (E(tg) - S(tg))
-    tag(c, t, at("blk", 0.4), S("wht") - 0.3, 540, TT - 50, "MORE COLOR", (0.12, 0.12, 0.14))
-    tag(c, t, at("wht", 0.4), S("blu") - 0.3, 540, TT - 50, "MORE SHINE", (0.55, 0.55, 0.6))
-    tag(c, t, at("blu", 0.4), S("space") - 0.2, 540, TT - 50, "OCEAN VIEW", (0.1, 0.42, 0.78))
-    tag(c, t, at("opt", 0.15), at("opt", 0.45), 540, TT - 50, "PLAIN", GREEN)
-    tag(c, t, at("opt", 0.45), E("opt2") + 0.3, 540, TT - 50, "TILES", GREEN)
+    tag(c, t, 0.4, S("blk") - 0.25, 540, TT - 50, "NO BACKGROUND", (0.45, 0.45, 0.5))
+    tag(c, t, at("blk", 0.3), S("wht") - 0.3, 540, TT - 50, "MORE COLOR", (0.12, 0.12, 0.14))
+    tag(c, t, at("wht", 0.4), S("blu") - 0.3, 540, TT - 50, "MORE SHINE", (0.97, 0.97, 0.95), (0.1, 0.1, 0.12))
+    tag(c, t, at("blu", 0.4), S("space"), 540, TT - 50, "OCEAN VIEW", (0.1, 0.42, 0.78))
+    tag(c, t, at("opt", 0.05), at("opt", 0.3), 540, TT - 50, "PLAIN STICKER", GREEN)
+    tag(c, t, at("opt", 0.3), at("opt", 0.6), 540, TT - 50, "TILES STICKER", GREEN)
+    tag(c, t, at("opt", 0.75), S("opt2"), 540, TT - 50, "ACRYLIC PANEL", GREEN)
     d = E("opt2") - S("opt2")
     tag(c, t, S("opt2"), S("opt2") + 0.33 * d, 540, TB + 50, "BACK ONLY", (0.1, 0.45, 0.85))
-    tag(c, t, S("opt2") + 0.33 * d, S("opt2") + 0.75 * d, 540, TB + 50, "BACK + BOTH SIDES", (0.1, 0.45, 0.85))
-    tag(c, t, S("opt2") + 0.75 * d, E("opt2") + 0.3, 540, TB + 50, "BOTTOM", (0.1, 0.45, 0.85))
+    tag(c, t, S("opt2") + 0.33 * d, S("opt2") + 0.72 * d, 540, TB + 50, "BACK + BOTH SIDES", (0.1, 0.45, 0.85))
+    tag(c, t, S("opt2") + 0.72 * d, E("opt2") + 0.3, 540, TB + 50, "BOTTOM", (0.1, 0.45, 0.85))
+    tag(c, t, at("cut", 0.3), S("custom"), 540, TT - 50, "CUT TO YOUR SIZE", (0.85, 0.2, 0.2))
+    if t > at("poll", 0.25) and not NO_TEXT:   # vote buttons
+        for i, (nm, txt, fg) in enumerate((("black", "BLACK", (1, 1, 1)), ("white", "WHITE", (0.1, 0.1, 0.12)), ("blue", "BLUE", (1, 1, 1)))):
+            k = ease((t - at("poll", 0.3 + i * 0.15)) / 0.25)
+            if k <= 0: continue
+            x = X0 + (i + 0.5) * (X1 - X0) / 3; pulse = 1 + 0.06 * math.sin(t * 7 + i)
+            c.save(); c.translate(x, TB + 60); c.scale(k * pulse, k * pulse)
+            rrect(c, -110, -40, 220, 80, 40); c.set_source_rgb(*BG[nm]); c.fill_preserve()
+            c.set_source_rgb(1, 0.87, 0.15); c.set_line_width(5); c.stroke()
+            c.select_font_face("Anton"); c.set_font_size(44); te = c.text_extents(txt)
+            c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing); c.set_source_rgb(*fg); c.show_text(txt)
+            c.restore()
 
 def brain(c, t, kx, ky):
     """Hook: swirls and question marks around the customer's head."""
@@ -220,31 +256,34 @@ def room_chars(c, t):
     kx, km = KX, False
     oy = base - (abs(math.sin(t * 13)) * 12 if om else 4 * math.sin(t * 1.8))
     ky = base + 5 - (abs(math.sin(t * 13 + 1)) * 12 if km else 4 * math.sin(t * 1.6 + 1))
-    if t < S("howlong"): ky -= 8 * abs(math.sin(t * 6))
-    if S("buy") - 0.1 < t < E("buy") + 0.3: ky -= 25 * abs(math.sin((t - S("buy")) * 9))
+    if S("wow1") - 0.1 < t < E("wow1") + 0.3: ky -= 25 * abs(math.sin((t - S("wow1")) * 9))
+
     R.draw_fullbody(c, kx, ky, r_c, (0.85, 0.3, 0.35), t + 0.3, km)
     if ox > -150: R.draw_fullbody(c, ox, oy, r_o, (0.95, 0.95, 0.92), t, om, apron=True)
     op = dict(t=t, look=0.45, brow=0.1, lid=0.15, pupil=1.0, twitch=0, smile=0.45, mouth=R.mouth_amt("own", t))
     if R.talking("cust", t): op["look"] = 0.7
+    if S("howlong") - 0.1 < t < E("blk") + 0.3: op.update(smile=0.9, brow=-0.3, pupil=1.25)
     if om: op.update(look=0.7, mouth=0)
     op["lid"] = max(op["lid"], R.blink(t, 0.0)); op["raise"] = 0
     cp = dict(t=t, look=-0.4, look_y=-0.4, brow=-0.4, raise_=0.6, lid=0, pupil=1.15, mouth=R.mouth_amt("cust", t), smile=0.6)
-    if t < S("howlong"): cp.update(look=-0.2, look_y=-0.5, brow=0.6, raise_=1.2, pupil=0.8, smile=-0.4)
-    if S("space") - 0.1 < t < E("space") + 0.3: cp.update(raise_=1.4, pupil=1.5, smile=1.0, mouth=max(cp["mouth"], 0.4))
-    if S("buy") - 0.1 < t: cp.update(smile=1.0, raise_=1.1, pupil=1.35)
+    if t < S("blk") - 0.2: cp.update(look=-0.2, look_y=-0.5, brow=0.7, raise_=0.4, pupil=0.8, smile=-0.6)
+    if S("blk") - 0.2 < t < E("wow1") + 0.4: cp.update(raise_=1.4, pupil=1.5, smile=1.0, look=-0.3, look_y=-0.5, mouth=max(cp["mouth"], 0.4))
+    if S("space") - 0.1 < t < E("space") + 0.3: cp.update(raise_=1.3, pupil=1.4, smile=1.0)
+    if S("have") - 0.1 < t < E("have") + 0.2: cp.update(brow=0.6, raise_=0.8, smile=-0.4)
+    if S("custom") - 0.1 < t: cp.update(smile=1.0, raise_=1.1, pupil=1.35)
     if km: cp.update(look=0.3, look_y=0)
     cp["lid"] = max(cp["lid"], R.blink(t, 0.7)); cp["raise"] = cp.pop("raise_")
     R.draw_head(c, kx, ky, r_c, R.CUST_SKIN, cp, "cust")
     if ox > -150: R.draw_head(c, ox, oy, r_o, R.OWN_SKIN, op, "own")
     sy = oy + r_o + 75; sw = math.sin(t * 13) * 30 if om else 0
     R.draw_arm(c, ox - 40, sy, ox - 75 - sw, sy + 110, ox - 70 - sw * 1.5, sy + 220, R.OWN_SKIN)
-    explaining = S("howlong") - 0.2 < t < E("custom") + 0.3 and R.talking("own", t + 0.2)
+    explaining = S("howlong") - 0.2 < t < E("poll") + 0.3 and R.talking("own", t + 0.2)
     if explaining: hx, hy, ex, ey, fg = ox + 170, sy - 150 + 8 * math.sin(t * 4), ox + 130, sy + 10, True
     else: hx, hy, ex, ey, fg = ox + 70 + sw, sy + 220, ox + 75, sy + 110, False
     R.draw_arm(c, ox + 40, sy, ex, ey, hx, hy, R.OWN_SKIN, finger=fg)
     csy = ky + r_c + 75
-    if t < S("howlong") or t > S("buy") - 0.1:   # hands on head / arms up
-        up = t > S("buy") - 0.1
+    if t < S("howlong") or (S("wow1") - 0.1 < t < E("wow1") + 0.4):   # hands on head / arms up
+        up = t > S("wow1") - 0.1
         bob = 12 * math.sin(t * 9)
         R.draw_arm(c, kx - 40, csy, kx - 120, csy - 60, (kx - 120) if up else (kx - 95), (csy - 180 + bob) if up else (ky - 20), R.CUST_SKIN)
         R.draw_arm(c, kx + 40, csy, kx + 120, csy - 60, (kx + 120) if up else (kx + 95), (csy - 180 - bob) if up else (ky - 20), R.CUST_SKIN)
@@ -256,7 +295,7 @@ def room_chars(c, t):
 ZOOM, FY, TY = 1.35, 830, 1010   # close-up on the filter being explained
 
 def focus_cam(c, t):
-    s = keyed(t, [(S("blk") - 0.6, 1.0), (S("blk") - 0.1, ZOOM), (E("opt2") + 0.1, ZOOM), (E("opt2") + 0.6, 1.0)])
+    s = keyed(t, [(0.0, 1.15), (S("blk") - 0.3, 1.15), (S("blk") - 0.1, ZOOM + 0.1), (S("blk") + 0.3, ZOOM), (E("cut") + 0.1, ZOOM), (E("cut") + 0.6, 1.0)])
     if s <= 1.0001: return
     k = (s - 1) / (ZOOM - 1)
     c.translate(540, lerp(FY, TY, k)); c.scale(s, s); c.translate(-540, -FY)
@@ -292,11 +331,14 @@ def main():
         if not covered:
             R.draw_title(c)
             if t < V.S("outro") - 0.7:
-                V.card(c, t, S("blk") - 0.2, S("wht") - 0.3, "BLACK BACKGROUND", "More color in your fish", "1", (0.12, 0.12, 0.14))
-                V.card(c, t, S("wht") - 0.3, S("blu") - 0.3, "WHITE BACKGROUND", "Makes your fish shine", "2", (0.5, 0.5, 0.55))
-                V.card(c, t, S("blu") - 0.3, E("space") + 0.2, "BLUE BACKGROUND", "Neutral, like an ocean view", "3", (0.1, 0.42, 0.78))
-                V.card(c, t, S("opt") - 0.1, E("opt2") + 0.3, "BACKGROUND STICKER", "Plain or tiles", "+")
-                V.card(c, t, S("custom") - 0.1, E("buy") + 0.3, "PICK YOUR COLOR", "Black, white or blue", "+")
+                V.card(c, t, S("blk") - 0.2, S("wht") - 0.3, "BLACK", "More color in your fish", "1", (0.12, 0.12, 0.14))
+                V.card(c, t, S("wht") - 0.3, S("blu") - 0.3, "WHITE", "Makes your fish shine", "2", (0.5, 0.5, 0.55))
+                V.card(c, t, S("blu") - 0.3, E("space") + 0.1, "BLUE", "Neutral, like an ocean view", "3", (0.1, 0.42, 0.78))
+                V.card(c, t, S("opt") - 0.1, S("opt2") - 0.1, "YOUR OPTIONS", "Plain, tiles or acrylic", "+")
+                V.card(c, t, S("opt2") - 0.1, S("have") - 0.1, "WHERE IT GOES", "Back, back + sides, bottom", "+")
+                V.card(c, t, S("have") - 0.1, S("custom") - 0.1, "ALREADY HAVE A TANK?", "We cut a sticker to size", "+", RED)
+                V.card(c, t, S("custom") - 0.1, S("poll") - 0.1, "NEW CUSTOM TANK?", "We add it to your build", "+")
+                V.card(c, t, S("poll") - 0.1, E("poll") + 0.3, "YOUR FAVORITE?", "Comment BLACK, WHITE or BLUE", "?", (0.85, 0.6, 0.1))
             if t < V.S("outro") - 0.2:
                 R.draw_caption(c, t)
         surf.flush()
