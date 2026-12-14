@@ -135,8 +135,8 @@ jobs:
               fail "$folder" "Could not upload cover.jpg to Supabase."; echo "::endgroup::"; continue
             fi
 
-            pres=$(jq -n --argjson id "$queue_id" '{ action: "post_reel", queue_id: $id }' | call_fn 400)
-            ok=$?
+            # (GitHub runs this step with bash -e: "x=$(failing cmd)" would end the script silently, so catch it)
+            pres=$(jq -n --argjson id "$queue_id" '{ action: "post_reel", queue_id: $id }' | call_fn 400) && ok=0 || ok=$?
             echo "$pres" | jq . 2>/dev/null || echo "$pres"
             if [ $ok -ne 0 ]; then
               fail "$folder" "$(jq -r '.error // "post_reel failed"' <<< "$pres" 2>/dev/null || echo "$pres")"; echo "::endgroup::"; continue
