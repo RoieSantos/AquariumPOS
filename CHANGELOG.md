@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reel draft: Gallons explained (topic #4).** New `reels/gallons` script/sfx and `render_gallons.py` (bowl gag at the counter, then the shop's 15/20/35/50/75 gal tanks drawn to scale, with minimum glass). Draft on branch `reel-gallons`; voices not made yet.
 - **Reel: overstock approved.** Moved "When a customer wants 30 fish in a tiny bowl" from review/ to outbox/ for both Pages, Dec 14 8 PM; marked done in topics.md, added to schedule.md.
 
 ## 2026-12-13

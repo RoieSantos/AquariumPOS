@@ -1,0 +1,244 @@
+[
+ {
+  "kind": "chime",
+  "tag": "q1",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "q1",
+  "off": 1.0,
+  "vol": 0.3,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "sting",
+  "tag": "howlong",
+  "rel": "end",
+  "off": 0.05,
+  "vol": 0.25
+ },
+ {
+  "kind": "stretch",
+  "tag": "forever",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   1.0
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "forever",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.25
+ },
+ {
+  "kind": "whoosh",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.5,
+  "args": [
+   0.9
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.8,
+  "vol": 0.15,
+  "args": [
+   [
+    660,
+    880,
+    1100
+   ]
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "g15",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   700
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "g15",
+  "off": 0.15,
+  "vol": 0.15,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "g20",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   850
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "g20",
+  "off": 0.15,
+  "vol": 0.15,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "g35",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   1000
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "g35",
+  "off": 0.15,
+  "vol": 0.15,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "g50",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   1150
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "g50",
+  "off": 0.15,
+  "vol": 0.15,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "g75",
+  "off": 0.0,
+  "vol": 0.3,
+  "args": [
+   1300
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "g75",
+  "off": 0.15,
+  "vol": 0.15,
+  "args": [
+   0.8
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "g75",
+  "off": 0.0,
+  "vol": 0.18,
+  "args": [
+   [
+    784,
+    988,
+    1175,
+    1568
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "wow",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "clink",
+  "tag": "glass15",
+  "off": 0.3,
+  "vol": 0.3
+ },
+ {
+  "kind": "clink",
+  "tag": "glass20",
+  "off": 0.2,
+  "vol": 0.3
+ },
+ {
+  "kind": "clink",
+  "tag": "glass35",
+  "off": 0.2,
+  "vol": 0.3
+ },
+ {
+  "kind": "chime",
+  "tag": "custom",
+  "off": 0.3,
+  "vol": 0.15,
+  "args": [
+   [
+    1046,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "buy",
+  "off": 0.0,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]
