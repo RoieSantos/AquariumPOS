@@ -1,0 +1,74 @@
+{
+ "01": {
+  "hash": "bbd4f548dec11b55",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicked] Part two?! Even MORE filters?"
+ },
+ "02": {
+  "hash": "b97f80c63b5504e8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] Five quick ones. Let's go!"
+ },
+ "03": {
+  "hash": "2ab9166f73ceb166",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Sponge filter: an air pump pushes bubbles up through a sponge, and that pulls the water through."
+ },
+ "04": {
+  "hash": "a4b5fc4ba323c7f6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Cheap and gentle, safe for fry and shrimp. Great as a backup or quarantine filter."
+ },
+ "05": {
+  "hash": "f5f94a2ffc525814",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Hang-on-back: it hangs on the back rim, pulls water up into a box of media, and spills back like a waterfall."
+ },
+ "06": {
+  "hash": "1223dd6eb0e668b8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Easy to set up and clean. But the tank should be rimless, so it needs thicker glass."
+ },
+ "07": {
+  "hash": "01c800868466114b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Internal filter: a small pump with a sponge, inside the tank on suction cups. Cheap and simple, for small tanks."
+ },
+ "08": {
+  "hash": "773d3da7f259a27c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Undergravel: a plate under the gravel. Water is pulled down through it, so the gravel becomes the filter."
+ },
+ "09": {
+  "hash": "cc49d5b6688f5d90",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Old-school and cheap, but vacuum the gravel often."
+ },
+ "10": {
+  "hash": "8d87e2f8c612a0ca",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And a box filter: a small air-driven box with floss in a corner. Gentle, for fry, breeding, and small tanks."
+ },
+ "11": {
+  "hash": "af3dc42bde912a55",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Now I know them all!"
+ },
+ "12": {
+  "hash": "2706d803c4377b9e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Not sure which one? Send us your tank size and fish. Follow us for more!"
+ }
+}
