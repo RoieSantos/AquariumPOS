@@ -1,0 +1,80 @@
+{
+ "01": {
+  "hash": "12827fec3c56bf11",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicked] Wait... there are MORE filters?! My brain hurts!"
+ },
+ "02": {
+  "hash": "4d95c35f82572be1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] Relax. Part one: three filters. Let's go!"
+ },
+ "03": {
+  "hash": "18279be00c861f16",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] First, an A-I-O, an all-in-one tank. We build these!"
+ },
+ "04": {
+  "hash": "e9158ece9438f353",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The filter is built into the tank: glass chambers for the media, heater, and return pump. No sump needed."
+ },
+ "05": {
+  "hash": "5c07f2ef1ec2bf0a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "You can get it with a back filter, or a side filter."
+ },
+ "06": {
+  "hash": "3438c4061d18ef33",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Next, a canister filter: a sealed canister outside the tank, usually in the stand."
+ },
+ "07": {
+  "hash": "84e7ff2f61d05534",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Hoses take the water out, through lots of media, and back in. Quiet and hidden."
+ },
+ "08": {
+  "hash": "bf59d951f461326c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "To clean it, you open the canister. Good for medium to large tanks, and planted tanks."
+ },
+ "09": {
+  "hash": "1cefbfa7db9424ff",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And a trickle filter, also called wet-dry."
+ },
+ "10": {
+  "hash": "585445994b2f4883",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Water trickles down through trays of media, open to the air. Very good biological filtration."
+ },
+ "11": {
+  "hash": "fc47268e5de6bfb7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "It's often stacked trays, or part of a sump."
+ },
+ "12": {
+  "hash": "0c8c4875a50d6ed6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[amazed] So many choices!"
+ },
+ "13": {
+  "hash": "d1ff4316907a2edd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Part two is next: sponge, hang-on-back, internal, undergravel, and box filters. Follow us for more!"
+ }
+}
