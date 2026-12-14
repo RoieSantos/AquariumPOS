@@ -1,0 +1,86 @@
+{
+ "01": {
+  "hash": "16cab709894dfdf7",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] My fish look hungry! I'll give them the whole jar!"
+ },
+ "02": {
+  "hash": "94c2b459aabed02c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] ...The WHOLE jar?"
+ },
+ "03": {
+  "hash": "e82870c1d640d6c9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happily] They love it! More food, happy fish!"
+ },
+ "04": {
+  "hash": "f8bede9dc9c3a2e9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Stop! They can't eat all that!"
+ },
+ "05": {
+  "hash": "2c966af476a81e04",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[disgusted] Ew! Why is the water turning brown?!"
+ },
+ "06": {
+  "hash": "626621c0d59c7b47",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The leftover food turns into ammonia. That's bad for your fish."
+ },
+ "07": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "08": {
+  "hash": "eadcf052a8d353cf",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Feed only what they can finish in about two minutes."
+ },
+ "09": {
+  "hash": "0420db5330a60766",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Once or twice a day is enough."
+ },
+ "10": {
+  "hash": "886ce1558253ca10",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Food they don't eat just sits there, and turns into ammonia."
+ },
+ "11": {
+  "hash": "9ba99c7a5d7d3f1f",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So less food means a cleaner tank?"
+ },
+ "12": {
+  "hash": "e3ada78cf04c7c49",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Exactly. Feed a little, and watch them finish it."
+ },
+ "13": {
+  "hash": "d32c5e9a26283996",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Two minutes. Got it!"
+ },
+ "14": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
