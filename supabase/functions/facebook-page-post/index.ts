@@ -562,36 +562,43 @@ async function publishReelToPage(
     }
   }
 
-  // 1. Start - Facebook creates the video and returns its id.
-  const start = await readGraph(await fetch(`${graph}/${pageId}/video_reels`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ upload_phase: 'start', access_token: token })
-  }), 'start');
-  const videoId = String(start.video_id ?? '');
-  if (!videoId) throw new Error('Facebook (start): no video_id returned.');
-  await supabase.rpc('service_reel_set_video_id', { p_queue_id: queueId, p_page: page, p_video_id: videoId });
+  // 1. Start - Facebook creates the video and returns its id (saved right away, see existingVideoId).
+  const startVideo = async (): Promise<string> => {
+    const start = await readGraph(await fetch(`${graph}/${pageId}/video_reels`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ upload_phase: 'start', access_token: token })
+    }), 'start');
+    const id = String(start.video_id ?? '');
+    if (!id) throw new Error('Facebook (start): no video_id returned.');
+    await supabase.rpc('service_reel_set_video_id', { p_queue_id: queueId, p_page: page, p_video_id: id });
+    return id;
+  };
+  const uploadUrlFor = (id: string) => `https://rupload.facebook.com/video-upload/${graphVersion}/${id}`;
+  let videoId = await startVideo();
 
-  // 2. Upload - Facebook fetches the file from a signed URL. If it can't (e.g. the host refuses its
-  //    crawler), send the bytes ourselves.
-  const uploadUrl = `https://rupload.facebook.com/video-upload/${graphVersion}/${videoId}`;
+  // 2. Upload - Facebook fetches the file from a signed URL. If it can't (since 2026-12-14 Supabase
+  //    storage answers Facebook's fetcher with 403 "Restricted by robots.txt"), send the bytes ourselves
+  //    - in a NEW upload session: Facebook rejects bytes sent to the session whose file_url fetch failed
+  //    ("Request processing failed").
   const { data: signed, error: signError } = await supabase.storage.from(REEL_BUCKET).createSignedUrl(videoPath, 60 * 60);
   if (signError || !signed?.signedUrl) throw new Error(`Video not found in ${REEL_BUCKET}/${videoPath}: ${signError?.message ?? 'no URL'}`);
   try {
-    await readGraph(await fetch(uploadUrl, {
+    await readGraph(await fetch(uploadUrlFor(videoId), {
       method: 'POST',
       headers: { Authorization: `OAuth ${token}`, file_url: signed.signedUrl }
     }), 'upload');
   } catch (hostedErr) {
-    console.error(`Reel file_url upload failed, sending bytes instead: ${errorText(hostedErr)}`);
+    console.error(`Reel file_url upload failed, sending bytes in a new upload session: ${errorText(hostedErr)}`);
     const { data: blob, error: downloadError } = await supabase.storage.from(REEL_BUCKET).download(videoPath);
     if (downloadError || !blob) throw new Error(`Could not load the video: ${downloadError?.message ?? 'not found'}`);
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    await readGraph(await fetch(uploadUrl, {
+    videoId = await startVideo();
+    await readGraph(await fetch(uploadUrlFor(videoId), {
       method: 'POST',
       headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(bytes.length) },
       body: bytes
-    }), 'upload');
+    }), 'upload (bytes)');
   }
 
   // 3. Wait (briefly) until Facebook has the whole file.
