@@ -1,0 +1,98 @@
+{
+ "01": {
+  "hash": "00021352b77adaea",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Hi! I want a seventy-five gallon tank. Is it this big?"
+ },
+ "02": {
+  "hash": "89396a23010f858f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] That's not even ONE gallon."
+ },
+ "03": {
+  "hash": "d0bfd724993d80ab",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Okay... THIS big?!"
+ },
+ "04": {
+  "hash": "b4b534c75bd052fd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] Come. Let me show you the real sizes."
+ },
+ "05": {
+  "hash": "4bd2cfe270580748",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fifteen gallons: twenty-four by twelve by twelve inches. About fifty-seven liters."
+ },
+ "06": {
+  "hash": "96d049b3b2f96817",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Twenty gallons: same length, but sixteen inches tall. About seventy-six liters."
+ },
+ "07": {
+  "hash": "a151e731091b83f3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Thirty-five gallons: thirty by sixteen by eighteen. About one hundred forty-two liters."
+ },
+ "08": {
+  "hash": "25780dc02e16a196",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fifty gallons: thirty-six by eighteen by eighteen. About one hundred ninety-one liters."
+ },
+ "09": {
+  "hash": "7f2f928d163143ee",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[proudly] And seventy-five gallons: forty-eight by eighteen by twenty. About two hundred eighty-three liters!"
+ },
+ "10": {
+  "hash": "8365fbfebcd374fc",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[amazed] Whoa! So THAT's seventy-five gallons!"
+ },
+ "11": {
+  "hash": "c4a5536319e902f8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Bigger tanks need thicker glass. A fifteen gallon needs at least three millimeter with a top brace, or six millimeter rimless."
+ },
+ "12": {
+  "hash": "161caf020be3763e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A twenty gallon: six millimeter, braced or rimless."
+ },
+ "13": {
+  "hash": "63fd91c950e648b7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "From thirty-five up to seventy-five gallons: at least six millimeter braced, or ten millimeter rimless."
+ },
+ "14": {
+  "hash": "55d0b5ba7255320d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Tell us your space, and we'll help you pick the right size. Or we build a custom one!"
+ },
+ "15": {
+  "hash": "c3da4e636b9cc1bb",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Seventy-five gallons, here I come!"
+ },
+ "16": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
