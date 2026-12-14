@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reels: fix the 150 s timeout + stuck claims.** The sump Reel's post_reel hit Supabase's 150 s request limit (IDLE_TIMEOUT), leaving both Page claims stuck "in_progress". New [supabase_reel_stale_claims.sql](sql/supabase_reel_stale_claims.sql) lets a claim older than 10 min be retried; `facebook-page-post` takes an optional `only_page`, and [publish-reel.yml](.github/workflows/publish-reel.yml) now posts one Page per request. Needs the SQL run + the Edge Function deployed.
 - **Publish Reel: show post_reel errors.** The step runs under `bash -e`, so a failed `pres=$(... call_fn 400)` ended the script with no message (why the sump Reel run "failed silently"). Now the error is caught and printed ([publish-reel.yml](.github/workflows/publish-reel.yml)).
 - **Alice: usual custom tank build times.** [chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts) now says most custom tanks take about 3-5 days and 10mm+ glass about 10-15 days (silicone curing), as ranges, never a promised date. Needs an Edge Function deploy (chatbot-web-reply + the Messenger bot) to go live.
 - **Reel draft: Why does a custom tank take days? (curing).** New `reels/cure` script/sfx and `render_cure.py` (customer fills a fresh tank, the uncured seams leak; then 3-5 days / 10-15 days for 10mm+ and why). ElevenLabs voices made; rendered (58 s) and saved to `review/2026-12-18-cure` for approval.

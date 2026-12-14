@@ -1050,7 +1050,11 @@ async function handleReelAction(supabase: SupabaseClient, action: string, body: 
     const { data: pageRows } = await supabase.from('ReelQueuePages').select('"Page"').eq('QueueId', queueId).order('Page');
     const results: Array<{ page: ReelPage; status: string; url?: string | null; video_id?: string; cover_set?: boolean | null; cover_error?: string; error?: string }> = [];
     let finalStatus: string = row.Status;
+    // Optional only_page ('gma' / 'rspetstop'): post just that Page in this request, so each call stays
+    // well under Supabase's 150 s request limit (publish-reel.yml calls once per Page).
+    const onlyPage = String(body.only_page ?? '').trim().toLowerCase();
     for (const { Page: page } of (pageRows ?? []) as Array<{ Page: ReelPage }>) {
+      if (onlyPage && page !== onlyPage) continue;
       const { data: claimRows, error: claimError } = await supabase.rpc('service_reel_claim_page', { p_queue_id: queueId, p_page: page });
       if (claimError) {
         results.push({ page, status: 'failed', error: `Could not start the post: ${claimError.message}` });

@@ -135,11 +135,27 @@ jobs:
               fail "$folder" "Could not upload cover.jpg to Supabase."; echo "::endgroup::"; continue
             fi
 
-            # (GitHub runs this step with bash -e: "x=$(failing cmd)" would end the script silently, so catch it)
-            pres=$(jq -n --argjson id "$queue_id" '{ action: "post_reel", queue_id: $id }' | call_fn 400) && ok=0 || ok=$?
-            echo "$pres" | jq . 2>/dev/null || echo "$pres"
+            # One post_reel call per Page (only_page), so each request stays under Supabase's 150 s limit.
+            # (GitHub runs this step with bash -e: "x=$(failing cmd)" would end the script silently, so catch it.)
+            case "$(jq -r '.page // "both"' "$dir/post.json" | tr '[:upper:]' '[:lower:]')" in
+              gma) plist="gma" ;; rspetstop) plist="rspetstop" ;; *) plist="gma rspetstop" ;;
+            esac
+            ok=0; errs=""; all='[]'; status=""
+            for pg in $plist; do
+              one=$(jq -n --argjson id "$queue_id" --arg pg "$pg" '{ action: "post_reel", queue_id: $id, only_page: $pg }' | call_fn 400) && pok=0 || pok=$?
+              echo "$one" | jq . 2>/dev/null || echo "$one"
+              if [ $pok -ne 0 ]; then
+                ok=1; errs="$errs $(jq -r '.error // .message // "post_reel failed"' <<< "$one" 2>/dev/null || echo "$one")"
+              fi
+              all=$(jq -c --argjson a "$all" '$a + (.results // [])' <<< "$one" 2>/dev/null || echo "$all")
+              s1=$(jq -r '.status // empty' <<< "$one" 2>/dev/null || true); [ -n "$s1" ] && status="$s1"
+            done
+            # Before the only_page deploy the first call posts both Pages and the second just says "posted":
+            # keep the most useful result per Page.
+            pres=$(jq -n --argjson r "$all" --arg s "$status" \
+              '{ status: $s, results: ($r | group_by(.page) | map(sort_by(if .status == "posted" then 1 else 0 end) | .[0])) }')
             if [ $ok -ne 0 ]; then
-              fail "$folder" "$(jq -r '.error // "post_reel failed"' <<< "$pres" 2>/dev/null || echo "$pres")"; echo "::endgroup::"; continue
+              fail "$folder" "${errs# }"; echo "::endgroup::"; continue
             fi
             status=$(jq -r '.status' <<< "$pres")
             urls=$(jq -r '[.results[] | select(.url) | "\(.page): \(.url)"] | join("<br>")' <<< "$pres")
