@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reel draft: Stand guide (topic #10).** New `reels/stand` script/sfx and `render_stand.py`: a 1-layer stand wobbles, so we build at least 2 layers (Roie: the bottom layer is extra support); tubular 1x1 / 1½ / 2x2 by the calculator rules; taller with more layers; sump holder.
 - **Reel: Why does a custom tank take days? scheduled** for Dec 19 8 PM on both Pages (ReelQueue #13); overfeed draft moved to Dec 21.
 - **Reels: filters Part 1 + 2 approved** and moved to outbox. Part 1 scheduled Dec 20 8 PM on both Pages (#10); Part 2 scheduled Dec 21 on GMA (#11), the run was cancelled before RS Pet Stop finished. Roie then asked for Dec 17/18: Part 2 posted to RS Pet Stop for Dec 18 (#12); Roie reschedules the other three in Meta Business Suite.
 - **Filters Part 1: added the top filter** (per Roie) as filter #2 between AIO and canister: a filter box on top of the tank, pump below, works like a small overhead sump.

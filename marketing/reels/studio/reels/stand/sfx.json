@@ -1,0 +1,143 @@
+[
+ {
+  "kind": "chime",
+  "tag": "q1",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "creak",
+  "tag": "forever",
+  "off": -0.6,
+  "vol": 0.3,
+  "args": [
+   1.6
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "forever",
+  "off": 0.2,
+  "vol": 0.25
+ },
+ {
+  "kind": "clink",
+  "tag": "grow",
+  "off": 0.6,
+  "vol": 0.35
+ },
+ {
+  "kind": "thump",
+  "tag": "grow",
+  "off": 0.7,
+  "vol": 0.4
+ },
+ {
+  "kind": "whoosh",
+  "tag": "frame",
+  "off": 0.0,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "adult",
+  "off": 0.3,
+  "vol": 0.3,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "height",
+  "off": 0.3,
+  "vol": 0.3,
+  "args": [
+   1000
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "rule",
+  "off": 0.3,
+  "vol": 0.3,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "stretch",
+  "tag": "layers",
+  "off": 0.3,
+  "vol": 0.25,
+  "args": [
+   1.0
+  ]
+ },
+ {
+  "kind": "clink",
+  "tag": "sump",
+  "off": 0.6,
+  "vol": 0.3
+ },
+ {
+  "kind": "boing",
+  "tag": "space",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "chime",
+  "tag": "custom",
+  "off": 0.3,
+  "vol": 0.15,
+  "args": [
+   [
+    1046,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "buy",
+  "off": 0.0,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]

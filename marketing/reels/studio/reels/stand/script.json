@@ -1,0 +1,104 @@
+{
+ "title": "Why every stand needs 2 layers (and the right frame)",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Can my stand have just ONE layer? Like a simple table!",
+   "at": 0.3,
+   "el": "[excited] Can my stand have just ONE layer? Like a simple table!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "One layer? Okay... watch this.",
+   "gap": 0.3,
+   "el": "[deadpan] One layer? Okay... watch this."
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "Whoa! Why is it wobbling?!",
+   "gap": 0.6,
+   "el": "[panicked] Whoa! Why is it wobbling?!"
+  },
+  {
+   "who": "own",
+   "tag": "grow",
+   "text": "That's why we build at least 2 layers. The bottom layer is extra support, so the stand doesn't wobble.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "frame",
+   "text": "Now, how strong should the frame be?",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Small tanks get a 1 by 1 inch tubular frame.",
+   "gap": 0.6,
+   "el": "Small tanks get a one by one inch tubular frame.",
+   "say": "Small tanks get a one by one inch tubular frame."
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "Over 30 inches long? We go 1 and a half by 1 and a half.",
+   "gap": 0.3,
+   "el": "Over thirty inches long? We go one and a half by one and a half.",
+   "say": "Over thirty inches long? We go one and a half by one and a half."
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Over 50 inches long and 18 wide, or 10mm glass and up: 2 by 2 tubular. That's a must.",
+   "gap": 0.3,
+   "el": "Over fifty inches long and eighteen wide, or ten millimeter glass and up: two by two tubular. That's a must.",
+   "say": "Over fifty inches long and eighteen wide, or ten millimeter glass and up: two by two tubular. That's a must."
+  },
+  {
+   "who": "own",
+   "tag": "layers",
+   "text": "Want it taller? Add another layer.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "sump",
+   "text": "Using an undersump? We add a sump holder.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "So the bigger the tank, the stronger the stand?",
+   "gap": 0.4,
+   "el": "[curious] So the bigger the tank, the stronger the stand?"
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Exactly. Tell us your tank size, and we'll build the right stand.",
+   "gap": 0.3,
+   "el": "[warmly] Exactly. Tell us your tank size, and we'll build the right stand."
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Two layers, strong frame. Let's build it!",
+   "gap": 0.4,
+   "el": "[excited] Two layers, strong frame. Let's build it!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.6,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
