@@ -1,0 +1,105 @@
+{
+ "title": "AIO tanks up close: back or side filter?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Where's the filter?! No sump, no hoses, nothing!",
+   "at": 0.3,
+   "el": "[confused] Where's the filter?! No sump, no hoses, nothing!"
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Look closer. It's built INTO the tank.",
+   "gap": 0.3,
+   "el": "[laughs] Look closer. It's built INTO the tank."
+  },
+  {
+   "who": "cust",
+   "tag": "forever",
+   "text": "Wait... what?!",
+   "gap": 0.3,
+   "el": "[shocked] Wait... what?!"
+  },
+  {
+   "who": "own",
+   "tag": "a1",
+   "text": "This is an AIO, an all-in-one tank. We build these!",
+   "gap": 0.6,
+   "el": "[proudly] This is an A-I-O, an all-in-one tank. We build these!"
+  },
+  {
+   "who": "own",
+   "tag": "a2",
+   "text": "Glass chambers inside the tank hold the filter media, the heater, and the return pump.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "a3",
+   "text": "Water flows into the chambers, through the media, and the pump sends it back. No sump, no external filter.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "side",
+   "text": "You can get a side filter, with the chambers at the left or right end.",
+   "gap": 0.5
+  },
+  {
+   "who": "own",
+   "tag": "back",
+   "text": "Or a back filter, with the chambers running along the back, behind the display.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "same",
+   "text": "Same price either way.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "Any catch?",
+   "gap": 0.4,
+   "el": "[curious] Any catch?"
+  },
+  {
+   "who": "own",
+   "tag": "note",
+   "text": "The chambers take some space inside, so the swimming area is a bit smaller. And it needs at least 6mm glass.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "gear",
+   "text": "The pump, heater, and media aren't included, but we can add them for you.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "Tell us your size, and pick back or side!",
+   "gap": 0.3,
+   "el": "[warmly] Tell us your size, and pick back or side!"
+  },
+  {
+   "who": "cust",
+   "tag": "buy",
+   "text": "Side filter, please!",
+   "gap": 0.4,
+   "el": "[excited] Side filter, please!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.6,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

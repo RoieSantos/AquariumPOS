@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Reel draft: AIO tanks up close (topic #20).** New `reels/aio` script/sfx and `render_aio.py` (hidden filter reveal; side filter with media, heater, return pump and flow; back filter; top-view diagram; good-to-know: smaller swim area, 6mm+ glass, pump/heater/media not included) - facts from the shop rules.
 - **Reel draft: Turtle tanks and enclosures.** New `reels/turtle` script/sfx and `render_turtle.py` (gecko-in-water gag; turtle tank with basking ledge + ramp; dry enclosure with sliding doors, lock, mesh top, substrate lip - from the shop rules in chatbot-engine.ts). Voices made; rendered (56 s), saved to `review/2026-12-24-turtle`.
 - **Reel draft: How an aquarium can help you relax (topic #18).** New `reels/relax` script/sfx and `render_relax.py` (calm: stressed customer with a rain cloud -> watching the monster tank; UK study, routine, slow down; ends with "talk to someone you trust, or a professional"; no claims that it treats depression or anxiety). Voices made; rendered (52 s), saved to `review/2026-12-23-relax`.
 - **Stand Reel fixed (per Roie):** extra layers = room for more aquariums (a second tank on the new layer); the sump holder is an extra tubular frame OVER the tank for an overhead sump, customizable (not under the stand).
