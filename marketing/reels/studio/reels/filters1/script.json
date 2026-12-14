@@ -1,0 +1,90 @@
+{
+ "title": "Aquarium filters, Part 1: AIO, canister, trickle",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Wait... there are MORE filters?! My brain hurts!",
+   "at": 0.3,
+   "el": "[panicked] Wait... there are MORE filters?! My brain hurts!"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Relax. Part one: three filters. Let's go!",
+   "gap": 0.3,
+   "el": "[laughs] Relax. Part one: three filters. Let's go!"
+  },
+  {
+   "who": "own",
+   "tag": "aio1",
+   "text": "First, an AIO, an all-in-one tank. We build these!",
+   "gap": 1.0,
+   "el": "[proudly] First, an A-I-O, an all-in-one tank. We build these!"
+  },
+  {
+   "who": "own",
+   "tag": "aio2",
+   "text": "The filter is built into the tank: glass chambers for the media, heater, and return pump. No sump needed.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "aio3",
+   "text": "You can get it with a back filter, or a side filter.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "can1",
+   "text": "Next, a canister filter: a sealed canister outside the tank, usually in the stand.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "can2",
+   "text": "Hoses take the water out, through lots of media, and back in. Quiet and hidden.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "can3",
+   "text": "To clean it, you open the canister. Good for medium to large tanks, and planted tanks.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "tri1",
+   "text": "And a trickle filter, also called wet-dry.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "tri2",
+   "text": "Water trickles down through trays of media, open to the air. Very good biological filtration.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "tri3",
+   "text": "It's often stacked trays, or part of a sump.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "wow",
+   "text": "So many choices!",
+   "gap": 0.4,
+   "el": "[amazed] So many choices!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Part two is next: sponge, hang-on-back, internal, undergravel, and box filters. Follow us for more!",
+   "gap": 0.5,
+   "el": "[cheerfully] Part two is next: sponge, hang-on-back, internal, undergravel, and box filters. Follow us for more!"
+  }
+ ]
+}
