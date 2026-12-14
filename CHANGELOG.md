@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-14
 
+- **Stand Reel fixed (per Roie):** extra layers = room for more aquariums (a second tank on the new layer); the sump holder is an extra tubular frame OVER the tank for an overhead sump, customizable (not under the stand).
 - **Reel draft: Holiday schedule announcement.** New `reels/holiday` script/sfx and `render_holiday.py` (Santa hats, snow, calendar panel with the AI Bot Setup closures: Dec 16-17, 24-25, Dec 31-Jan 1; message us anytime, orders go out next open day). Voices made; rendered (33 s), saved to `review/2026-12-15-holiday` (proposed extra slot Dec 15 12 noon). Ending now Vic's greeting from the RSPetStop family + a greeting card (per Roie).
 - **Reel draft: Stand guide (topic #10).** New `reels/stand` script/sfx and `render_stand.py`: a 1-layer stand wobbles, so we build at least 2 layers (Roie: the bottom layer is extra support); tubular 1x1 / 1½ / 2x2 by the calculator rules; taller with more layers; sump holder. ElevenLabs voices made; rendered (60 s) and saved to `review/2026-12-22-stand`. New topic 18 (fishkeeping and stress).
 - **Reel: Why does a custom tank take days? scheduled** for Dec 19 8 PM on both Pages (ReelQueue #13); overfeed draft moved to Dec 21.

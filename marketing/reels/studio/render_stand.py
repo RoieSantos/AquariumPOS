@@ -132,7 +132,7 @@ def smooth_spec(t):
 
 def fit_scale(L, Wd, Ht, tub, layers):
     tubk = min(TUB, key=lambda v: abs(v - tub))
-    tot = (stand_height_in(max(2, round(layers)), tubk) + Ht + Wd * 0.3) * PX
+    tot = (stand_height_in(max(2, round(layers)), tubk) + Ht + Wd * 0.3 + 16) * PX   # + room for the overhead sump holder
     return min(1.0, (FLOOR - 540) / tot, 760 / ((L + Wd * 0.42) * PX))
 
 def draw_stand(c, t):
@@ -174,14 +174,20 @@ def _draw_stand(c, t, L, Wd, Ht, tub, layers, bottom, sump, sway, glass):
         if i > 0 and 0 < k < 1:   # the bar sliding in
             c.set_source_rgba(1, 0.87, 0.15, 0.6); c.set_line_width(lw + 8); c.move_to(*P(xa, y)); c.line_to(*P(xa + 30, y)); c.stroke()
     for x in (x0, x1): bar((x, top), (x, FLOOR))
-    # sump holder + sump on the bottom layer
-    if sump > 0:
-        sy0 = ys[-1] - 120
-        c.save(); c.translate(0, (1 - sump) * 300)
-        rrect(c, x0 + 40, sy0, w - 80, 112, 6); c.set_source_rgba(0.6, 0.85, 1, 0.55); c.fill_preserve()
-        c.set_source_rgb(0.2, 0.55, 0.6); c.set_line_width(4); c.stroke()
-        for f in (0.35, 0.65): c.move_to(x0 + 40 + (w - 80) * f, sy0 + 10); c.line_to(x0 + 40 + (w - 80) * f, sy0 + 104); c.stroke()
+    # extra layer = room for another aquarium (on the middle shelf)
+    if nl >= 3 and t > S("layers"):
+        k2 = ease((t - S("layers") - 0.6) / 0.5)
+        gap = ys[1] - ys[0]
+        th2 = min(gap - 40, 16 * PX); ty = ys[1]
+        ax0, ax1 = x0 + 30, x1 - 30
+        c.save(); c.translate(0, (1 - k2) * -260); c.translate(sx * 0.5, 0)
+        if k2 > 0:
+            g2 = cairo.LinearGradient(0, ty - th2, 0, ty); g2.add_color_stop_rgba(0, *WATER, 0.6); g2.add_color_stop_rgba(1, 0.12, 0.45, 0.75, 0.85)
+            c.rectangle(ax0, ty - th2 * 0.9, ax1 - ax0, th2 * 0.9); c.set_source(g2); c.fill()
+            fish_school(c, t, ax0, ax1, ty - th2 * 0.85, ty - 8, 4, 5)
+            c.set_source_rgb(0.2, 0.55, 0.6); c.set_line_width(4); c.rectangle(ax0, ty - th2, ax1 - ax0, th2); c.stroke()
         c.restore()
+    holder = sump
     # tank on top
     th = Ht * PX; tx0, ty1 = P(x0, top)[0], top
     c.save(); c.translate(sx, 0)
@@ -199,6 +205,22 @@ def _draw_stand(c, t, L, Wd, Ht, tub, layers, bottom, sump, sway, glass):
         c.set_source_rgb(1, 0.85, 0.2); rrect(c, x0 + 12, top - 44, 86, 32, 8); c.fill()
         c.set_source_rgb(*INK); c.select_font_face("Sans", 0, 1); c.set_font_size(22); c.move_to(x0 + 22, top - 20); c.show_text(glass)
     c.restore()
+    if holder > 0:   # overhead sump holder: extra tubular frame over the tank, holding the overhead sump tray
+        hy = top - th - 18
+        k = holder
+        c.save(); c.translate(0, (1 - k) * -300)
+        for x in (x0, x1): bar((x, top), (x, hy - 70), lw * 0.8)
+        bar((x0, hy), (x1, hy), lw * 0.8)
+        rrect(c, x0 + 14, hy - 62, w - 28, 54, 6); c.set_source_rgba(0.75, 0.92, 0.95, 0.6); c.fill()
+        for i in range(int((w - 40) / 46)):
+            colm = ((0.95, 0.95, 0.95), (0.25, 0.45, 0.9), (0.15, 0.15, 0.17))[i % 3]
+            c.set_source_rgb(*colm); rrect(c, x0 + 22 + i * 46, hy - 54, 38, 38, 5); c.fill()
+        c.set_source_rgb(0.2, 0.55, 0.6); c.set_line_width(4); rrect(c, x0 + 14, hy - 62, w - 28, 54, 6); c.stroke()
+        if t > S("sump") + 1.0:   # drips back into the tank
+            for i in range(8):
+                ph = (t * 1.7 + i * 0.31) % 1
+                c.arc(x0 + 40 + i * (w - 80) / 7, hy - 4 + ph * 30, 5, 0, 6.28); c.set_source_rgba(0.3, 0.65, 1, 0.9); c.fill()
+        c.restore()
     if sway > 0.2:   # shake marks
         c.set_source_rgba(0.9, 0.2, 0.2, min(1, sway)); c.set_line_width(6)
         for sgn in (-1, 1):
@@ -224,13 +246,18 @@ def tag(c, t, at, end, x, y, txt, col=GREEN):
 def tags(c, t, geo):
     x0, x1, top, sh, tubk, nl = geo
     if S("adult") - 0.1 < t < S("space"):
-        tag(c, t, S("adult"), S("space"), CXS, FLOOR - sh * (0.62 if t > S("sump") else 0.5), TUB[tubk] + " TUBULAR", BLUE)
+        tag(c, t, S("adult"), S("space"), (x0 - 150) if t > S("layers") else CXS, FLOOR - sh * 0.5, TUB[tubk] + " TUBULAR", BLUE)
     if S("layers") - 0.1 < t < S("space"):
         tag(c, t, S("layers") + 0.3, S("space"), x1 + 10, top + sh * 0.25, f"{nl} LAYERS", GREEN) if False else None
     if S("grow") + 0.8 < t < S("frame"):
         tag(c, t, S("grow") + 0.8, S("frame"), CXS, FLOOR - 40, "BOTTOM LAYER = NO WOBBLE")
     if S("sump") + 0.6 < t < S("space"):
-        tag(c, t, S("sump") + 0.6, S("space"), CXS, FLOOR - sh * 0.12, "SUMP HOLDER", GREEN)
+        tag(c, t, S("sump") + 0.6, S("space"), x0 - 150, top - 120, "SUMP HOLDER", GREEN)
+    d = E("sump") - S("sump")
+    if S("sump") + 0.8 * d < t < S("space"):
+        tag(c, t, S("sump") + 0.8 * d, S("space"), x1 + 150, top - 120, "CUSTOMIZABLE", BLUE)
+    if S("layers") + 1.0 < t < S("sump"):
+        tag(c, t, S("layers") + 1.0, S("sump"), x1 + 150, FLOOR - sh * 0.3, "MORE TANKS!", GREEN)
 
 def brain(c, t, kx, ky):
     """Hook: swirls and question marks around the customer's head."""
@@ -338,8 +365,8 @@ def main():
                 V.card(c, t, S("adult") - 0.1, S("height") - 0.2, "SMALL TANKS", "1 x 1 inch tubular", "1")
                 V.card(c, t, S("height") - 0.2, S("rule") - 0.2, "OVER 30 IN LONG", "1½ x 1½ tubular", "2")
                 V.card(c, t, S("rule") - 0.2, S("layers") - 0.2, "MUST BE 2 x 2", "50+ in x 18+ in, or 10mm+", "3", RED)
-                V.card(c, t, S("layers") - 0.2, S("sump") - 0.2, "WANT IT TALLER?", "Add another layer", "4")
-                V.card(c, t, S("sump") - 0.2, E("space") + 0.2, "UNDERSUMP?", "We add a sump holder", "5")
+                V.card(c, t, S("layers") - 0.2, S("sump") - 0.2, "EXTRA LAYERS", "Taller + more tanks", "4")
+                V.card(c, t, S("sump") - 0.2, E("space") + 0.2, "OVERHEAD SUMP?", "Holder over the tank", "5")
                 V.card(c, t, S("custom") - 0.1, E("buy") + 0.3, "WE BUILD YOUR STAND", "Tell us your tank size", "+")
                 V.card(c, t, _o0 + 0.1, V.S("outro") - 0.75, "FOLLOW FOR MORE", "Fish keeping tips", "+")
             if t < V.S("outro") - 0.2:

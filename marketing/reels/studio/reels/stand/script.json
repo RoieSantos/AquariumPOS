@@ -63,13 +63,13 @@
   {
    "who": "own",
    "tag": "layers",
-   "text": "Want it taller? Add another layer.",
+   "text": "Extra layers make it taller, and give you room for more aquariums!",
    "gap": 0.4
   },
   {
    "who": "own",
    "tag": "sump",
-   "text": "Using an undersump? We add a sump holder.",
+   "text": "Using an overhead sump? We add a sump holder: an extra tubular frame over the tank to hold it. And we can customize it.",
    "gap": 0.3
   },
   {
