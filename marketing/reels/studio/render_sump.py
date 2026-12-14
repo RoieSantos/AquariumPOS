@@ -5,6 +5,7 @@ Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_sump.py OUT.mp4 [fr
 import os, sys, math, subprocess
 import os as _os
 NO_TEXT = bool(_os.environ.get("NO_TEXT"))
+COVER = bool(_os.environ.get("COVER"))   # cover frame: doors open + big OVERHEAD / UNDERSUMP labels
 ASSETS = _os.environ.get("REEL_ASSETS", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "assets"))
 OUT = sys.argv[1]; ONLY = sys.argv[2] if len(sys.argv) > 2 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -127,7 +128,7 @@ def tank_a(c, t):
     if m > 0:   # brown sludge clogging the media
         c.set_source_rgba(0.45, 0.28, 0.12, 0.85 * clog(t)); rrect(c, x + 4, y + 6, w - 8, h - 10, 5); c.fill()
     c.set_source_rgb(0.2, 0.55, 0.6); c.set_line_width(4); rrect(c, x, y, w, h, 4); c.stroke()
-    active = t > S("over2")
+    active = t > S("over2") or COVER
     if active:
         strong = S("over2") < t < E("over2") + 0.5
         flow_dots(c, t, pts, 0.7, 6, strong)
@@ -146,7 +147,7 @@ def tank_a(c, t):
                 c.arc(x + w + 48 + 10 * math.sin(i), y + 80 + ph * 400, 6, 0, 6.28); c.fill()
 
 # ---------------- Tank B: undersump
-def doors_open(t): return ease((t - S("under1") - 0.6) / 0.6)
+def doors_open(t): return 1.0 if COVER else ease((t - S("under1") - 0.6) / 0.6)
 
 def tank_b(c, t):
     # stand cabinet
@@ -176,7 +177,7 @@ def tank_b(c, t):
     pipe(c, [(ox + ow / 2, TB - 2), (ox + ow / 2, y + 2)], 10)
     pipe(c, ret[:-1] + [(BX0 + 70, TT + 30)], 10)
     tank_glass(c, BX0, BX1)
-    if t > S("under2") - 0.1:
+    if t > S("under2") - 0.1 or COVER:
         strong = S("under2") < t < E("under2") + 0.5
         flow_dots(c, t, drain, 0.45, 8, strong)
         flow_dots(c, t, ret, 0.45, 8, strong)
@@ -350,6 +351,23 @@ def flying_fish(c, t, kx, ky):
         x = lerp(hx, tx, u); y = lerp(hy, ty, u) - 380 * math.sin(math.pi * u)
         c.save(); c.translate(x, y); c.rotate(-1.2 * u); V.arowana(c, 0, 0, -1, t * 6); c.restore()
 
+def cover_labels(c):
+    """Big labels for the cover: what each tank's filter is and where it sits."""
+    def pill(x, y, txt, col):
+        c.select_font_face("Anton"); c.set_font_size(64); te = c.text_extents(txt); bw = te.width + 56
+        rrect(c, x - bw / 2, y - 48, bw, 96, 48); c.set_source_rgb(*col); c.fill_preserve()
+        c.set_source_rgb(1, 1, 1); c.set_line_width(6); c.stroke()
+        c.move_to(x - te.width / 2 - te.x_bearing, y - te.height / 2 - te.y_bearing); c.show_text(txt)
+    def arrow(x, y0, y1, col):
+        c.set_source_rgb(0, 0, 0); c.set_line_width(22); c.move_to(x, y0); c.line_to(x, y1); c.stroke()
+        c.set_source_rgb(*col); c.set_line_width(12); c.move_to(x, y0); c.line_to(x, y1); c.stroke()
+        d = 1 if y1 > y0 else -1
+        c.move_to(x, y1 + d * 26); c.line_to(x - 30, y1 - d * 8); c.line_to(x + 30, y1 - d * 8); c.close_path()
+        c.set_source_rgb(*col); c.fill_preserve(); c.set_source_rgb(0, 0, 0); c.set_line_width(4); c.stroke()
+    ax = (AX0 + AX1) / 2 + 20; bx = (BX0 + OVF[0]) / 2
+    arrow(ax, TT + 150, TT - 10, (1, 0.87, 0.15)); pill(ax, TT + 190, "OVERHEAD", GREEN)
+    arrow(bx, TT + 150, SUMP[1] - 6, (1, 0.87, 0.15)); pill(bx, TT + 110, "UNDERSUMP", BLUE)
+
 def main():
     R.load_logo(ASSETS + "/logo.png")
     room = V.static_room()
@@ -373,7 +391,8 @@ def main():
         c.restore()
         flying_fish(c, t, kx, ky)
         labels(c, t)
-        hook_arrows(c, t)
+        if COVER: cover_labels(c)
+        else: hook_arrows(c, t)
         rg = cairo.RadialGradient(540, 960, 500, 540, 960, 1250)
         rg.add_color_stop_rgba(0, 0, 0, 0, 0); rg.add_color_stop_rgba(1, 0, 0, 0, 0.4)
         c.set_source(rg); c.paint()
