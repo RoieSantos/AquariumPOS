@@ -6,10 +6,10 @@
   "text": "[panicked] Wait... there are MORE filters?! My brain hurts!"
  },
  "02": {
-  "hash": "4d95c35f82572be1",
+  "hash": "e84fedf13430c23e",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "[laughs] Relax. Part one: three filters. Let's go!"
+  "text": "[laughs] Relax. Part one: four filters. Let's go!"
  },
  "03": {
   "hash": "18279be00c861f16",
@@ -30,48 +30,60 @@
   "text": "You can get it with a back filter, or a side filter."
  },
  "06": {
-  "hash": "3438c4061d18ef33",
+  "hash": "adb7cf75c4303081",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Next, a canister filter: a sealed canister outside the tank, usually in the stand."
+  "text": "Next, a top filter: a filter box that sits on top of the tank."
  },
  "07": {
+  "hash": "9960a3c3a67da317",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The pump pushes water up, it drips down through the media, and falls back in. Like a small overhead sump."
+ },
+ "08": {
+  "hash": "1b7435df0f706c00",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Then a canister filter: a sealed canister outside the tank, usually in the stand."
+ },
+ "09": {
   "hash": "84e7ff2f61d05534",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "Hoses take the water out, through lots of media, and back in. Quiet and hidden."
  },
- "08": {
+ "10": {
   "hash": "bf59d951f461326c",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "To clean it, you open the canister. Good for medium to large tanks, and planted tanks."
  },
- "09": {
+ "11": {
   "hash": "1cefbfa7db9424ff",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "And a trickle filter, also called wet-dry."
  },
- "10": {
+ "12": {
   "hash": "585445994b2f4883",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "Water trickles down through trays of media, open to the air. Very good biological filtration."
  },
- "11": {
+ "13": {
   "hash": "fc47268e5de6bfb7",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "It's often stacked trays, or part of a sump."
  },
- "12": {
+ "14": {
   "hash": "0c8c4875a50d6ed6",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[amazed] So many choices!"
  },
- "13": {
+ "15": {
   "hash": "d1ff4316907a2edd",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
