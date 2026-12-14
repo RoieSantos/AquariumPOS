@@ -218,5 +218,50 @@
    ],
    0.14
   ]
+ },
+ {
+  "kind": "pop",
+  "tag": "more",
+  "off": 1.2,
+  "vol": 0.28,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "more",
+  "off": 1.95,
+  "vol": 0.28,
+  "args": [
+   920
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "more",
+  "off": 2.7,
+  "vol": 0.28,
+  "args": [
+   1040
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "more",
+  "off": 3.45,
+  "vol": 0.28,
+  "args": [
+   1160
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "more",
+  "off": 4.2,
+  "vol": 0.28,
+  "args": [
+   1280
+  ]
  }
 ]

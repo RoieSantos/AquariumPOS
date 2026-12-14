@@ -285,6 +285,36 @@ def compare_panel(c, t):
         c.restore()
     c.restore()
 
+MORE = ["CANISTER", "TRICKLE", "SPONGE", "HANG-ON-BACK", "INTERNAL"]
+
+def more_panel(c, t):
+    """Other filter types (Roie, 2026-12-14) + "Want to know more?"."""
+    if NO_TEXT: return
+    a, b = S("more") - 0.15, _o0 - 0.1
+    k = V.slide(t, a, b)
+    if k <= 0.001: return
+    d = E("more") - S("more")
+    c.save(); c.translate(540, 720); c.scale(k, k); c.translate(-540, -720)
+    V.panel_base(c, 320, 800, "THERE ARE MORE FILTERS")
+    cols = [(0.2, 0.45, 0.85), (0.15, 0.6, 0.55), (0.95, 0.55, 0.15), (0.6, 0.35, 0.8), (0.85, 0.3, 0.4)]
+    for i, (nm, col) in enumerate(zip(MORE, cols)):
+        ki = ease((t - (S("more") + (0.18 + i * 0.12) * d)) / 0.2)
+        if ki <= 0: continue
+        y = 450 + i * 108
+        c.save(); c.translate(540, y); c.scale(ki, ki)
+        rrect(c, -360, -44, 720, 88, 44); c.set_source_rgb(*col); c.fill()
+        c.select_font_face("Anton"); c.set_font_size(58); txt = nm + " FILTER"; te = c.text_extents(txt)
+        c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing); c.set_source_rgb(1, 1, 1); c.show_text(txt)
+        c.restore()
+    kq = ease((t - (S("more") + 0.82 * d)) / 0.25)
+    if kq > 0:
+        c.save(); c.translate(540, 1035); c.scale(kq, kq)
+        c.select_font_face("Anton"); c.set_font_size(64); txt = "WANT TO KNOW MORE?"; te = c.text_extents(txt)
+        c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing)
+        c.text_path(txt); c.set_source_rgb(0, 0, 0); c.set_line_width(12); c.stroke_preserve(); c.set_source_rgb(1, 0.87, 0.15); c.fill()
+        c.restore()
+    c.restore()
+
 # ---------------- characters (world coords, camera like render_gallons)
 CAM = (1.2, 540, V.ROOM_CY)
 OX, KX = 260, 820
@@ -421,6 +451,7 @@ def main():
                 V.card(c, t, S("under4") - 0.05, S("fish") + 0.2, "UNDERSUMP PRICE", "About 3-4x more", "B")
                 V.card(c, t, S("messy") - 0.2, S("rule1") - 0.1, "BIG MESSY FISH?", "Go undersump", "!", RED)
                 compare_panel(c, t)
+                more_panel(c, t)
                 V.card(c, t, _o0 + 0.1, V.S("outro") - 0.75, "NOT SURE? SEND US", "Tank size + fish", "?")
             if t < V.S("outro") - 0.2:
                 R.draw_caption(c, t)

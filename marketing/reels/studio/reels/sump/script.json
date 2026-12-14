@@ -101,6 +101,13 @@
   },
   {
    "who": "own",
+   "tag": "more",
+   "text": "There are other filters too: canister, trickle, sponge, hang-on-back, and internal filters. Want to know more?",
+   "gap": 0.4,
+   "el": "[cheerfully] There are other filters too: canister, trickle, sponge, hang-on-back, and internal filters. Want to know more?"
+  },
+  {
+   "who": "own",
    "tag": "outro",
    "text": "Not sure? Send us your tank size and fish, and we'll recommend one. Follow us for more!",
    "gap": 0.6,
