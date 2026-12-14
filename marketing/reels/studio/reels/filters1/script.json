@@ -1,5 +1,5 @@
 {
- "title": "Aquarium filters, Part 1: AIO, canister, trickle",
+ "title": "Aquarium filters, Part 1: AIO, top, canister, trickle",
  "owner_voice": "am_onyx",
  "customer_voice": "af_heart",
  "lines": [
@@ -13,9 +13,9 @@
   {
    "who": "own",
    "tag": "follow",
-   "text": "Relax. Part one: three filters. Let's go!",
+   "text": "Relax. Part one: four filters. Let's go!",
    "gap": 0.3,
-   "el": "[laughs] Relax. Part one: three filters. Let's go!"
+   "el": "[laughs] Relax. Part one: four filters. Let's go!"
   },
   {
    "who": "own",
@@ -38,8 +38,20 @@
   },
   {
    "who": "own",
+   "tag": "top1",
+   "text": "Next, a top filter: a filter box that sits on top of the tank.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "top2",
+   "text": "The pump pushes water up, it drips down through the media, and falls back in. Like a small overhead sump.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
    "tag": "can1",
-   "text": "Next, a canister filter: a sealed canister outside the tank, usually in the stand.",
+   "text": "Then a canister filter: a sealed canister outside the tank, usually in the stand.",
    "gap": 0.6
   },
   {

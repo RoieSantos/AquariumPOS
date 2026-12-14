@@ -1,4 +1,4 @@
-"""Aquarium filters Part 1: AIO, canister, trickle (wet/dry). One showroom scene (helpers from render_sump.py):
+"""Aquarium filters Part 1: AIO, top filter, canister, trickle (wet/dry). One showroom scene (helpers from render_sump.py):
 the customer panics ("there are MORE filters?!"), then one big tank per filter slides in with its water flow
 animated, tags and cards -> outro that teases Part 2.
 Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_filters1.py OUT.mp4 [frames,csv]"""
@@ -172,19 +172,36 @@ def draw_trickle(c, t, active):
                 c.set_source_rgba(0.3, 0.65, 1, 0.9); c.fill()
     tank_glass(c)
 
-SECTIONS = [("aio", draw_aio, "aio1", "aio3"), ("canister", draw_canister, "can1", "can3"), ("trickle", draw_trickle, "tri1", "tri3")]
+def draw_top(c, t, active):
+    """Top filter: a ready-made filter box sitting on top of the tank, pump below it (like a small overhead)."""
+    tank_body(c)
+    fish_school(c, t, X0, X1, TT + 40, TB - 20, 7, 4)
+    bx0, bx1, by0, by1 = 300, 780, TT - 76, TT - 6
+    pts = [(bx0 + 40, TB - 30), (bx0 + 40, by0 + 10), (bx0 + 80, by0 + 10)]
+    c.set_source_rgb(0.15, 0.15, 0.18); rrect(c, bx0 + 16, TB - 54, 48, 38, 6); c.fill()
+    pipe(c, pts, 10)
+    rrect(c, bx0, by0, bx1 - bx0, by1 - by0, 10); c.set_source_rgb(0.2, 0.22, 0.26); c.fill()
+    for i, k in enumerate(("sponge", "bio", "carbon", "sponge", "bio")):
+        media(c, bx0 + 16 + i * 92, by0 + 12, 80, by1 - by0 - 22, k)
+    c.set_source_rgb(0.1, 0.1, 0.12); c.set_line_width(5); rrect(c, bx0, by0, bx1 - bx0, by1 - by0, 10); c.stroke()
+    if active:
+        flow_dots(c, t, pts, 0.6, 6)
+        for i in range(12):
+            ph = (t * 1.7 + i * 0.29) % 1
+            c.arc(bx0 + 30 + i * (bx1 - bx0 - 60) / 11, by1 + 4 + ph * 34, 5, 0, 6.28); c.set_source_rgba(0.3, 0.65, 1, 0.9); c.fill()
+    tank_glass(c)
+
+SECTIONS = [("aio", draw_aio, "aio1", "aio3"), ("top", draw_top, "top1", "top2"), ("canister", draw_canister, "can1", "can3"), ("trickle", draw_trickle, "tri1", "tri3")]
 
 def stage(c, t):
     """Current filter; the next one slides in from the right at its first line."""
-    b1, b2 = S("can1") - 0.4, S("tri1") - 0.4
+    starts = [0] + [S(s[2]) - 0.4 for s in SECTIONS[1:]]
     for i, (name, fn, a, b) in enumerate(SECTIONS):
-        start = 0 if i == 0 else (b1, b2)[i - 1]
-        end = (b1, b2, 1e9)[i]
+        start = starts[i]; end = starts[i + 1] if i + 1 < len(starts) else 1e9
         k_in = ease((t - start) / 0.5) if i else 1
         k_out = ease((t - end) / 0.5)
         if k_in <= 0 or k_out >= 1: continue
-        off = (1 - k_in) * 1100 - k_out * 1100
-        c.save(); c.translate(off, 0)
+        c.save(); c.translate((1 - k_in) * 1100 - k_out * 1100, 0)
         fn(c, t, t > S(a) - 0.2)
         c.restore()
 
@@ -202,11 +219,14 @@ def tag(c, t, at, end, x, y, txt, col=GREEN):
 
 def tags(c, t):
     d = E("aio2") - S("aio2")
-    tag(c, t, S("aio2") + 0.35 * d, S("can1") - 0.4, 420, 790, "BUILT-IN FILTER")
-    tag(c, t, S("aio2") + 0.8 * d, S("can1") - 0.4, 420, 880, "NO SUMP NEEDED")
+    tag(c, t, S("aio2") + 0.35 * d, S("top1") - 0.4, 420, 790, "BUILT-IN FILTER")
+    tag(c, t, S("aio2") + 0.8 * d, S("top1") - 0.4, 420, 880, "NO SUMP NEEDED")
     a = S("aio3"); d = E("aio3") - a
-    tag(c, t, a + 0.45 * d, S("can1") - 0.4, 300, 640, "BACK", BLUE)
-    tag(c, t, a + 0.75 * d, S("can1") - 0.4, X1 - 90, 640, "SIDE", BLUE)
+    tag(c, t, a + 0.45 * d, S("top1") - 0.4, 300, 640, "BACK", BLUE)
+    tag(c, t, a + 0.75 * d, S("top1") - 0.4, X1 - 90, 640, "SIDE", BLUE)
+    d = E("top2") - S("top2")
+    tag(c, t, S("top2") + 0.3 * d, S("can1") - 0.4, 540, 800, "SITS ON TOP")
+    tag(c, t, S("top2") + 0.75 * d, S("can1") - 0.4, 540, 880, "LIKE A SMALL OVERHEAD", BLUE)
     d = E("can2") - S("can2")
     for i, txt in enumerate(("LOTS OF MEDIA", "QUIET", "HIDDEN")):
         tag(c, t, S("can2") + (0.4 + i * 0.2) * d, S("tri1") - 0.4, 540, 760 + i * 78, txt)
@@ -319,11 +339,12 @@ def main():
             R.draw_title(c)
             if t < V.S("outro") - 0.7:
                 V.card(c, t, S("aio1") + 0.2, S("aio2") - 0.05, "WE BUILD THESE", "AIO = all-in-one tank", "1")
-                V.card(c, t, S("aio2") - 0.05, S("can1") - 0.4, "AIO TANK", "Filter built into the tank", "1")
-                V.card(c, t, S("can1") - 0.1, S("can3") - 0.05, "CANISTER FILTER", "Sealed, in the stand", "2")
-                V.card(c, t, S("can3") - 0.05, S("tri1") - 0.4, "CANISTER: BEST FOR", "Medium-large, planted", "2")
-                V.card(c, t, S("tri1") - 0.1, S("tri3") - 0.05, "TRICKLE FILTER", "Also called wet-dry", "3")
-                V.card(c, t, S("tri3") - 0.05, E("wow") + 0.3, "TRICKLE", "Stacked trays or sump", "3")
+                V.card(c, t, S("aio2") - 0.05, S("top1") - 0.4, "AIO TANK", "Filter built into the tank", "1")
+                V.card(c, t, S("top1") - 0.1, S("can1") - 0.4, "TOP FILTER", "Filter box on top", "2")
+                V.card(c, t, S("can1") - 0.1, S("can3") - 0.05, "CANISTER FILTER", "Sealed, in the stand", "3")
+                V.card(c, t, S("can3") - 0.05, S("tri1") - 0.4, "CANISTER: BEST FOR", "Medium-large, planted", "3")
+                V.card(c, t, S("tri1") - 0.1, S("tri3") - 0.05, "TRICKLE FILTER", "Also called wet-dry", "4")
+                V.card(c, t, S("tri3") - 0.05, E("wow") + 0.3, "TRICKLE", "Stacked trays or sump", "4")
                 V.card(c, t, _o0 + 0.1, V.S("outro") - 0.75, "PART 2 NEXT", "Sponge, HOB, internal...", "?")
             if t < V.S("outro") - 0.2:
                 R.draw_caption(c, t)
