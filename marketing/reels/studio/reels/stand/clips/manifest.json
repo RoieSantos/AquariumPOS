@@ -1,0 +1,86 @@
+{
+ "01": {
+  "hash": "f4f95ee5e54ee40f",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Can my stand have just ONE layer? Like a simple table!"
+ },
+ "02": {
+  "hash": "dbbf54141c666b41",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] One layer? Okay... watch this."
+ },
+ "03": {
+  "hash": "5842b73a10c551c3",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicked] Whoa! Why is it wobbling?!"
+ },
+ "04": {
+  "hash": "ba2f0e13d212bbd1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "That's why we build at least 2 layers. The bottom layer is extra support, so the stand doesn't wobble."
+ },
+ "05": {
+  "hash": "b37940dbac841ba7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Now, how strong should the frame be?"
+ },
+ "06": {
+  "hash": "2a3ae6faae721125",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Small tanks get a one by one inch tubular frame."
+ },
+ "07": {
+  "hash": "b8246712e985bf12",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Over thirty inches long? We go one and a half by one and a half."
+ },
+ "08": {
+  "hash": "9f952db9a2591fe3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Over fifty inches long and eighteen wide, or ten millimeter glass and up: two by two tubular. That's a must."
+ },
+ "09": {
+  "hash": "352bee3cd0052248",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Want it taller? Add another layer."
+ },
+ "10": {
+  "hash": "5b71f0eb7d0be616",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Using an undersump? We add a sump holder."
+ },
+ "11": {
+  "hash": "52ba34bbdee44690",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So the bigger the tank, the stronger the stand?"
+ },
+ "12": {
+  "hash": "36761bbfff306292",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Exactly. Tell us your tank size, and we'll build the right stand."
+ },
+ "13": {
+  "hash": "33e7f9639d990621",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Two layers, strong frame. Let's build it!"
+ },
+ "14": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
