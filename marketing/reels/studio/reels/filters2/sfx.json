@@ -1,0 +1,124 @@
+[
+ {
+  "kind": "boing",
+  "tag": "q1",
+  "off": 0.1,
+  "vol": 0.25
+ },
+ {
+  "kind": "chime",
+  "tag": "sp1",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "sp1",
+  "off": 0.8,
+  "vol": 0.2,
+  "args": [
+   3.0
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "hob1",
+  "off": -0.5,
+  "vol": 0.4,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "int1",
+  "off": -0.5,
+  "vol": 0.4,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "ug1",
+  "off": -0.5,
+  "vol": 0.4,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "box1",
+  "off": -0.5,
+  "vol": 0.4,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "pour",
+  "tag": "hob1",
+  "off": 1.5,
+  "vol": 0.18,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "ug1",
+  "off": 1.0,
+  "vol": 0.15,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "box1",
+  "off": 0.8,
+  "vol": 0.15,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "boing",
+  "tag": "wow",
+  "off": 0.0,
+  "vol": 0.2
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]

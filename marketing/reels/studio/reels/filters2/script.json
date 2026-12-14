@@ -1,0 +1,83 @@
+{
+ "title": "Aquarium filters, Part 2: sponge, HOB, internal, undergravel, box",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Part two?! Even MORE filters?",
+   "at": 0.3,
+   "el": "[panicked] Part two?! Even MORE filters?"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Five quick ones. Let's go!",
+   "gap": 0.3,
+   "el": "[laughs] Five quick ones. Let's go!"
+  },
+  {
+   "who": "own",
+   "tag": "sp1",
+   "text": "Sponge filter: an air pump pushes bubbles up through a sponge, and that pulls the water through.",
+   "gap": 1.0
+  },
+  {
+   "who": "own",
+   "tag": "sp2",
+   "text": "Cheap and gentle, safe for fry and shrimp. Great as a backup or quarantine filter.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "hob1",
+   "text": "Hang-on-back: it hangs on the back rim, pulls water up into a box of media, and spills back like a waterfall.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "hob2",
+   "text": "Easy to set up and clean. But the tank should be rimless, so it needs thicker glass.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "int1",
+   "text": "Internal filter: a small pump with a sponge, inside the tank on suction cups. Cheap and simple, for small tanks.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "ug1",
+   "text": "Undergravel: a plate under the gravel. Water is pulled down through it, so the gravel becomes the filter.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "ug2",
+   "text": "Old-school and cheap, but vacuum the gravel often.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "box1",
+   "text": "And a box filter: a small air-driven box with floss in a corner. Gentle, for fry, breeding, and small tanks.",
+   "gap": 0.6
+  },
+  {
+   "who": "cust",
+   "tag": "wow",
+   "text": "Now I know them all!",
+   "gap": 0.4,
+   "el": "[excited] Now I know them all!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Not sure which one? Send us your tank size and fish. Follow us for more!",
+   "gap": 0.5,
+   "el": "[cheerfully] Not sure which one? Send us your tank size and fish. Follow us for more!"
+  }
+ ]
+}
