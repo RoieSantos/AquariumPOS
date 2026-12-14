@@ -1,0 +1,80 @@
+{
+ "01": {
+  "hash": "31d18cea650608b9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] I got a turtle AND a gecko! I'll put them both in a fish tank!"
+ },
+ "02": {
+  "hash": "d5fac1695b438856",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] With water?! Geckos live out of the water!"
+ },
+ "03": {
+  "hash": "cfe6e061004f24e5",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[embarrassed] Oops! So what do they need?"
+ },
+ "04": {
+  "hash": "141d774bb0a7d62c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come, I'll show you."
+ },
+ "05": {
+  "hash": "bfc15ce903bde2ea",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "For your turtle: a turtle tank. A custom aquarium with a built-in basking area."
+ },
+ "06": {
+  "hash": "f270bcc1a1ba2f9f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A ledge above the water, with a ramp down. So your turtle can swim, then climb out to bask."
+ },
+ "07": {
+  "hash": "58fd7310835b62cf",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "For your gecko: an enclosure. A dry glass terrarium, no water."
+ },
+ "08": {
+  "hash": "d9854db31946d05f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Two sliding glass doors with handles and a lock, a mesh top for fresh air, and a lip at the bottom to hold the substrate."
+ },
+ "09": {
+  "hash": "78acfd2e555dc837",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Great for reptiles, amphibians, and insects."
+ },
+ "10": {
+  "hash": "6ce35ece62950f0d",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] Can you build them in my size?"
+ },
+ "11": {
+  "hash": "43ea617db30e03ad",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Yes! We custom-build both. Just tell us your size."
+ },
+ "12": {
+  "hash": "ebc59d18ba80a676",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] One for each. Let's go!"
+ },
+ "13": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
