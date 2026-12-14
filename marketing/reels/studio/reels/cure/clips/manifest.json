@@ -1,0 +1,86 @@
+{
+ "01": {
+  "hash": "b80743f7aa29da5d",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Is my custom tank ready? I'll take it home today!"
+ },
+ "02": {
+  "hash": "e6b099df53234ac2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Today? Custom tanks take about three to five days."
+ },
+ "03": {
+  "hash": "956856ce4f093a42",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[impatient] Five days?! It looks done. Let's just fill it!"
+ },
+ "04": {
+  "hash": "4984ab80d2b0ce7f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shouting] Wait! The silicone is still curing!"
+ },
+ "05": {
+  "hash": "e50d5e814eb573a2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicked] Why is it leaking?!"
+ },
+ "06": {
+  "hash": "f9b61ad4407dfaea",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The silicone holds the glass together. It needs time to fully set, so the tank is strong and leak-free."
+ },
+ "07": {
+  "hash": "47692d7e4fec5a4a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me explain."
+ },
+ "08": {
+  "hash": "438fd217bd35038d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Most custom tanks take about three to five days."
+ },
+ "09": {
+  "hash": "985ff6ede8509a60",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ten millimeter and thicker glass takes about ten to fifteen days."
+ },
+ "10": {
+  "hash": "2a2a45b015a208c7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The thick glass is pre-ordered and cut to size, and the thicker silicone joints need extra curing time."
+ },
+ "11": {
+  "hash": "b3495e0dc2bc3eb4",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] So the wait makes it safer?"
+ },
+ "12": {
+  "hash": "d3fe151d30d2fc90",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Exactly. Strong, leak-free, and built right for your tank."
+ },
+ "13": {
+  "hash": "e091e7c38efbd521",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Okay, worth the wait!"
+ },
+ "14": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
