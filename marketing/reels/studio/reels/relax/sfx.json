@@ -1,0 +1,86 @@
+[
+ {
+  "kind": "bubbles",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.6,
+  "vol": 0.15,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.8,
+  "vol": 0.12,
+  "args": [
+   [
+    660,
+    880,
+    1100
+   ]
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "adult",
+  "off": 1.5,
+  "vol": 0.12,
+  "args": [
+   3.0
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "height",
+  "off": 0.2,
+  "vol": 0.1,
+  "args": [
+   [
+    784,
+    988
+   ],
+   0.12
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "measure",
+  "off": 0.5,
+  "vol": 0.15,
+  "args": [
+   3.0
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "space",
+  "off": 0.3,
+  "vol": 0.12,
+  "args": [
+   [
+    523,
+    659,
+    784
+   ],
+   0.15
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.2,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]

@@ -1,0 +1,74 @@
+{
+ "title": "How an aquarium can help you relax",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Ugh. Long day. My mind won't stop racing...",
+   "at": 0.3,
+   "el": "[tired] Ugh. Long day. My mind won't stop racing..."
+  },
+  {
+   "who": "own",
+   "tag": "howlong",
+   "text": "Hey. Come with me for a minute.",
+   "gap": 0.4,
+   "el": "[softly] Hey. Come with me for a minute."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Let me show you something.",
+   "gap": 0.3,
+   "el": "[softly] Let me show you something."
+  },
+  {
+   "who": "own",
+   "tag": "adult",
+   "text": "Just watch the fish. Watching an aquarium can help you feel calmer.",
+   "gap": 1.8,
+   "el": "[calmly] Just watch the fish. Watching an aquarium can help you feel calmer."
+  },
+  {
+   "who": "own",
+   "tag": "height",
+   "text": "A study in the UK found people's heart rate dropped and their mood improved while watching fish tanks. More fish, bigger effect.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "rule",
+   "text": "Feeding and caring for your fish every day gives you a simple routine, and something to look after.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "measure",
+   "text": "The sound of the water and slow-swimming fish help you slow down, and take a break from your screen.",
+   "gap": 0.4
+  },
+  {
+   "who": "cust",
+   "tag": "space",
+   "text": "...You're right. I feel calmer already.",
+   "gap": 0.6,
+   "el": "[relieved] ...You're right. I feel calmer already."
+  },
+  {
+   "who": "own",
+   "tag": "custom",
+   "text": "An aquarium can help you relax. But if you're really struggling, please talk to someone you trust, or a professional.",
+   "gap": 0.5,
+   "el": "[warmly] An aquarium can help you relax. But if you're really struggling, please talk to someone you trust, or a professional."
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Take care of yourself. Follow us for more!",
+   "gap": 0.7,
+   "el": "[warmly] Take care of yourself. Follow us for more!"
+  }
+ ]
+}
