@@ -1,0 +1,50 @@
+{
+ "01": {
+  "hash": "73ebeb5710cc54ec",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] Wait... is the shop open for the holidays?"
+ },
+ "02": {
+  "hash": "f3e55898e0246448",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Good question! Here's our holiday schedule."
+ },
+ "03": {
+  "hash": "85c1c610c916a737",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Both branches are closed on December sixteen and seventeen, for our holiday break."
+ },
+ "04": {
+  "hash": "fcd479e482fb5bfd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Closed on December twenty-four and twenty-five, for Christmas."
+ },
+ "05": {
+  "hash": "6d5b05d2c406edc5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And closed December thirty-one and January one, for New Year."
+ },
+ "06": {
+  "hash": "f60eb2a51f5ac207",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "You can still message us anytime. Orders go out on the next open day."
+ },
+ "07": {
+  "hash": "9fab3db83e7a95bc",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happily] Got it! Thank you!"
+ },
+ "08": {
+  "hash": "6ec5199c531e81d6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Merry Christmas and a Happy New Year! Follow us for more!"
+ }
+}
