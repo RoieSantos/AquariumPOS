@@ -1,25 +1,27 @@
 # Reel stats
 
-Updated 2026-12-14 23:07 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
+Updated 2026-12-15 13:01 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
 Totals are lifetime numbers as of the "Read" date. "New plays" = plays since the previous day's read.
 "Watching" = share of viewers still watching at 3 s, 10 s and the end (from Facebook's retention graph).
 "-" = Facebook did not return that number for this Reel.
 
 | Live (Manila) | Reel | Page | Length | Plays | New plays | Reach | Avg watch | Watching 3s | 10s | End | Reactions | Comments | Shares | Follows | Read |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | GMA | 58.2s | - | - | 9 | - | - | - | - | - | 0 | - | - | 2026-12-14 |
-| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | RS Pet Stop | 58.2s | 24 | - | 18 | 6.8s | 100% | 33% | 0% | 0 | 0 | - | 0 | 2026-12-14 |
-| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | GMA | 86.7s | - | - | 47 | - | - | - | - | - | 0 | - | - | 2026-12-14 |
-| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | RS Pet Stop | 86.7s | 101 | +75 | 93 | 12.1s | 100% | 45% | 3% | 2 | 0 | - | 0 | 2026-12-14 |
-| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | GMA | 88.2s | - | - | 248 | - | - | - | - | - | 2 | - | - | 2026-12-14 |
-| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | RS Pet Stop | 88.2s | 1204 | +826 | 484 | 16.3s | 100% | 65% | 7% | 10 | 0 | - | 3 | 2026-12-14 |
-| 2026-12-12 | test-reel-2026-12-08 (`test-reel-2026-12-08`) | GMA | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-14 |
-| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | GMA | 82.9s | - | - | 264 | - | - | - | - | - | 0 | - | - | 2026-12-14 |
-| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | RS Pet Stop | 82.9s | 106 | +12 | 92 | 15.6s | 97% | 50% | 20% | 1 | 0 | - | 0 | 2026-12-14 |
-| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | GMA | 76.5s | - | - | 320 | - | - | - | - | - | 0 | - | - | 2026-12-14 |
-| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | RS Pet Stop | 76.5s | 225 | +13 | 204 | 11.4s | 80% | 59% | 14% | 4 | 0 | - | 0 | 2026-12-14 |
-| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | GMA | 87.5s | - | - | 270 | - | - | - | - | - | 0 | - | - | 2026-12-14 |
-| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | RS Pet Stop | 87.5s | 286 | +17 | 224 | 10.4s | 97% | 46% | 12% | 5 | 1 | 1 | 0 | 2026-12-14 |
+| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | GMA | 39.1s | - | - | 10 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | RS Pet Stop | 39.1s | 14 | - | 8 | 24.8s | 88% | 75% | 38% | 4 | 0 | - | 0 | 2026-12-15 |
+| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | GMA | 58.2s | - | - | 51 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | RS Pet Stop | 58.2s | 56 | +32 | 48 | 7.4s | 100% | 42% | 0% | 1 | 0 | - | 0 | 2026-12-15 |
+| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | GMA | 86.7s | - | - | 60 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | RS Pet Stop | 86.7s | 152 | +51 | 145 | 12.6s | 100% | 49% | 2% | 2 | 0 | - | 0 | 2026-12-15 |
+| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | GMA | 88.2s | - | - | 256 | - | - | - | - | - | 2 | - | - | 2026-12-15 |
+| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | RS Pet Stop | 88.2s | 2171 | +967 | 1599 | 15.4s | 97% | 61% | 6% | 21 | 0 | 1 | 3 | 2026-12-15 |
+| 2026-12-12 | test-reel-2026-12-08 (`test-reel-2026-12-08`) | GMA | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-15 |
+| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | GMA | 82.9s | - | - | 271 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | RS Pet Stop | 82.9s | 114 | +8 | 99 | 15.3s | 97% | 52% | 19% | 1 | 0 | - | 0 | 2026-12-15 |
+| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | GMA | 76.5s | - | - | 327 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | RS Pet Stop | 76.5s | 231 | +6 | 209 | 11.4s | 80% | 59% | 14% | 4 | 0 | - | 0 | 2026-12-15 |
+| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | GMA | 87.5s | - | - | 275 | - | - | - | - | - | 0 | - | - | 2026-12-15 |
+| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | RS Pet Stop | 87.5s | 291 | +5 | 229 | 10.9s | 97% | 47% | 12% | 5 | 1 | 1 | 0 | 2026-12-15 |
 
 Not available from Facebook on the latest reads:
 - `fb_reels_total_plays`: (#100) Tried accessing nonexisting field (video_insights) (code 100)
