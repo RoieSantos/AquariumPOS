@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-15
+
+- **Reel: Turtle tanks and reptile enclosures approved** and moved to the outbox for Dec 20 8 PM, both Pages, ReelQueue #15 (swapped with the 75-gallon glass Reel, which is now planned for Dec 24 and still waiting in review).
+
 ## 2026-12-14
 
 - **Reel: Holiday schedule scheduled** for Dec 15 12 PM on both Pages (ReelQueue #14).

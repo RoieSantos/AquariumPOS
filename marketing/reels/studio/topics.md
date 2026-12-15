@@ -7,7 +7,7 @@ or what Roie confirms in chat. If a topic says "needs Roie", ask him in the revi
 ## Ready to post (already built, ElevenLabs voices on the Starter plan, covers made)
 Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write the caption, send for approval.
 1. (done - scheduled 2026-12-14) overstock - "When a customer wants 30 fish in a tiny bowl" (render_overstock.py, cover "30 FISH IN / ONE BOWL?!", banner "WHY OVERSTOCKING KILLS FISH")
-2. (built - review/2026-12-20-glass, waiting for Roie's approval) glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
+2. (built - review/2026-12-24-glass, waiting for Roie's approval; moved from Dec 20 to Dec 24 on 2026-12-15) glass - "75-gallon tank with 3mm glass" (render_glass.py, cover "75 GALLONS WITH / 3MM GLASS?!", banner "WATCH WHAT HAPPENS")
 3b. (done - scheduled 2026-12-13) sealant - "Black or clear sealant? Rimless or braced?" (render_sealant.py, cover "BLACK OR CLEAR? / RIMLESS OR BRACED?", banner "WHICH LOOKS BETTER?"; cover frame at 27 s)
 3. (done - scheduled 2026-12-12) fishwontdie - "Which fish won't die" (render2.py, then speed up 4% with ffmpeg to stay under 90 s; cover via cover_fishwontdie.py)
 
@@ -35,7 +35,7 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 
 18. Why fishkeeping can help with stress and anxiety (built - reels/relax; review/2026-12-23-relax, waiting for Roie's approval). Facts (Roie said build it, 2026-12-14): watching an aquarium can lower heart rate and help people feel calmer (National Marine Aquarium / University of Exeter study, 2015-16, more fish = bigger effect); a daily feeding and care routine gives structure and something to look after; the sound of water and slow-swimming fish help you slow down. Must NOT claim it treats or cures depression or anxiety; end with a gentle line that it's not a replacement for talking to someone or getting professional help.
 
-19. Turtle tanks and enclosures (built - reels/turtle; review/2026-12-24-turtle, waiting for Roie's approval). Facts from the shop rules (chatbot-engine.ts): turtle tank = custom aquarium with a built-in basking area (ledge above the water with a ramp); enclosure = dry glass terrarium for reptiles, amphibians, insects, two sliding glass front doors with handles and a lock, mesh screen top, vented bottom lip for substrate, no water.
+19. (done - scheduled 2026-12-20, approved by Roie 2026-12-15) Turtle tanks and enclosures (reels/turtle). Facts from the shop rules (chatbot-engine.ts): turtle tank = custom aquarium with a built-in basking area (ledge above the water with a ramp); enclosure = dry glass terrarium for reptiles, amphibians, insects, two sliding glass front doors with handles and a lock, mesh screen top, vented bottom lip for substrate, no water.
 20. AIO tanks up close: back filter vs side filter (built - reels/aio; review/2026-12-26-aio, waiting for Roie's approval). Facts from the shop rules (chatbot-engine.ts AIO rule).
 21. Background color effects: white vs black vs blue background (Roie's idea, 2026-12-14). Sticker options in the shop rules: plain or tiles; black, white or blue; back only, back + both sides, or bottom. Roie 2026-12-14: black gives more coloration to the fish; white gives more shine; blue is neutral, like an ocean view (he wants more research on blue). Built - reels/bgcolor; review/2026-12-27-bgcolor, waiting for Roie's approval.
 
