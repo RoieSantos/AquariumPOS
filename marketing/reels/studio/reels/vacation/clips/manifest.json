@@ -54,12 +54,30 @@
   "text": "Going longer? Pack small daily portions, and ask someone to feed one portion a day."
  },
  "10": {
+  "hash": "6e09d5eb37b65341",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Careful with vacation feeder blocks. They can dirty the water while you're away."
+ },
+ "11": {
+  "hash": "35d1227527dd7ac3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Got an auto feeder? Test it for a few days before you leave."
+ },
+ "12": {
+  "hash": "4d4cff8b2a39c44f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And tell your helper: never add extra food to make up for a missed day."
+ },
+ "13": {
   "hash": "f056ecc68e442cc6",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[relieved] So no food dump. Just a clean tank and a helper!"
  },
- "11": {
+ "14": {
   "hash": "f4a33a15c2226637",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

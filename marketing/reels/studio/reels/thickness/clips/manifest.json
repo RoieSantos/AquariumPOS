@@ -54,12 +54,30 @@
   "text": "Bigger than that, twelve millimeter. And rimless tanks need thicker glass."
  },
  "10": {
+  "hash": "385b51f5c341a31f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Why? Water is heavy. Fifty gallons is about a hundred ninety liters, about a hundred ninety kilos."
+ },
+ "11": {
+  "hash": "5ebf75745b757e4f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The taller the tank, the harder the water pushes on the glass."
+ },
+ "12": {
+  "hash": "7b51fb74c532e2a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Send us your size, and we'll pick the safe thickness for you."
+ },
+ "13": {
   "hash": "acba97cffc3a66d3",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[nodding] So never go thinner to save money!"
  },
- "11": {
+ "14": {
   "hash": "59fb5ff76bd1c9ed",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

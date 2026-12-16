@@ -54,12 +54,30 @@
   "text": "When the power's back, check that your filter and pump restart."
  },
  "10": {
+  "hash": "2bc62f691b8f75c3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Long brownout? Gently stir the surface, or do a small water change, to add oxygen."
+ },
+ "11": {
+  "hash": "36eab72038291a3c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Canister filter off for hours? Rinse it in tank water before you restart it."
+ },
+ "12": {
+  "hash": "082fb86f3b69b2b5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Brownouts happen a lot, so keep a battery air pump ready at home."
+ },
+ "13": {
   "hash": "633a9bcda3390013",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[confidently] Battery air pump, no food, check the filter. Ready!"
  },
- "11": {
+ "14": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

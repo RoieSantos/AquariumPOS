@@ -54,12 +54,30 @@
   "text": "Do one section each week, so you don't disturb everything at once."
  },
  "10": {
+  "hash": "d0aef559683e4d8c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Planted tank? Don't vacuum too deep, or you'll pull up the roots."
+ },
+ "11": {
+  "hash": "0bc27dbeacec5fc0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Use a siphon with a squeeze bulb, so you don't start it with your mouth."
+ },
+ "12": {
+  "hash": "da8e9a8fdf7be0ed",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Lots of gunk every week? You may be feeding too much."
+ },
+ "13": {
   "hash": "b665835ac1710ae9",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[cheerfully] New year, clean gravel!"
  },
- "11": {
+ "14": {
   "hash": "18042b74e5df964b",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

@@ -48,12 +48,30 @@
   "text": "Cloudy right after filling? Rinse new gravel well before you add it."
  },
  "09": {
+  "hash": "82f736d9a483ed4b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't add lots of fish while it's cloudy. Add them a few at a time."
+ },
+ "10": {
+  "hash": "0e96b085ce3499f5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Green cloudy water is different. That's usually algae, from too much light."
+ },
+ "11": {
+  "hash": "99ed686cce14e978",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Still cloudy after a couple of weeks? Message us and we'll help."
+ },
+ "12": {
   "hash": "509d810cf875e773",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[relieved] So I just wait, and don't overfeed!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

@@ -48,12 +48,30 @@
   "text": "Do a water change, and don't overfeed."
  },
  "09": {
+  "hash": "1d3c5d549d867f68",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Oxygen gets in at the water's surface, so a little surface movement helps."
+ },
+ "10": {
+  "hash": "925007e8a9f84702",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Hot afternoon? Warm water holds less oxygen, so add more bubbles."
+ },
+ "11": {
+  "hash": "e3a54aed4548c3cc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Still gasping after all that? Message us and we'll help you check."
+ },
+ "12": {
   "hash": "40d0fcb4358f3e32",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[relieved] More bubbles, cleaner water. Got it!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

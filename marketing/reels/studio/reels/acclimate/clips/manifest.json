@@ -48,12 +48,30 @@
   "text": "Net the fish into the tank. Don't pour the bag water in."
  },
  "09": {
+  "hash": "7ff8d93355f0d172",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Turn off the tank light while you add new fish. It helps them settle."
+ },
+ "10": {
+  "hash": "3141c62744248553",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't feed them on the first day. Let them settle in first."
+ },
+ "11": {
+  "hash": "32f3658fc67b524b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Add only a few fish at a time, so your filter can keep up."
+ },
+ "12": {
   "hash": "7e33149d1a91a505",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[laughing] Float, mix, net. No splash!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

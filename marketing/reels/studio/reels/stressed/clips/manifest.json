@@ -54,12 +54,30 @@
   "text": "Still not better? Message us, and we'll help you."
  },
  "10": {
+  "hash": "33f14d3f3677c117",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Changed something lately? New fish, new decor or a big water change can stress fish."
+ },
+ "11": {
+  "hash": "3b1bd079528b8cbd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't guess with medicine. The wrong one can make it worse."
+ },
+ "12": {
+  "hash": "48c5929f15ab2a01",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Take a clear photo or video. It helps us see what's wrong."
+ },
+ "13": {
   "hash": "074c39af9d15259e",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[determined] Watch closely, check the water first!"
  },
- "11": {
+ "14": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

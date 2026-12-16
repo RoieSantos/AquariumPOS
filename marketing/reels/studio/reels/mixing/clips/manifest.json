@@ -48,12 +48,30 @@
   "text": "Not sure? Ask us before you mix them."
  },
  "09": {
+  "hash": "081f855f0ffd1a0d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Add the peaceful fish first, and the bossy ones last."
+ },
+ "10": {
+  "hash": "a1b172bb10cf0a31",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Watch for chasing and torn fins in the first few days."
+ },
+ "11": {
+  "hash": "7cfff7c701faa407",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Have a spare tank ready, in case you need to separate them."
+ },
+ "12": {
   "hash": "b8cc6265597b9ed8",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[nodding] Similar size, similar temper. Got it!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

@@ -48,12 +48,30 @@
   "text": "A heater with a thermostat, and a thermometer, keep it steady."
  },
  "09": {
+  "hash": "7b05da9b7dab5d1a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Safety first: unplug the heater before you take it out of the water."
+ },
+ "10": {
+  "hash": "6652a98338241f0c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Put it where the water flows, so the heat spreads evenly."
+ },
+ "11": {
+  "hash": "26649344d2ba1807",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Too hot is bad too. Keep the tank out of the afternoon sun."
+ },
+ "12": {
   "hash": "1ed9c6b154973567",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[happily] Steady and warm. Not too hot, not too cold!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

@@ -48,12 +48,30 @@
   "text": "Use a timer, and keep the tank out of direct sunlight."
  },
  "09": {
+  "hash": "552d65a679770acb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Already have algae? Wipe the glass with an algae scraper. No soap!"
+ },
+ "10": {
+  "hash": "4e7cd4b19b29d7fc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Extra food feeds algae too, so feed only what they finish."
+ },
+ "11": {
+  "hash": "3c5226810ac7748d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And live plants compete with algae for food."
+ },
+ "12": {
   "hash": "07d515c3388a273c",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[happily] Lights off at night. Less algae!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

@@ -54,12 +54,30 @@
   "text": "Small and regular beats one big change."
  },
  "10": {
+  "hash": "8d0aef9c82fcd272",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Why change water? Fish waste builds up as nitrate, and water changes take it out."
+ },
+ "11": {
+  "hash": "b06016f7845f0c66",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Never wash the tank with soap. Even a little can harm your fish."
+ },
+ "12": {
+  "hash": "8fef8f97e874a17d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Keep one bucket just for the aquarium, never for cleaning chemicals."
+ },
+ "13": {
   "hash": "2745a168e173f8d9",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[happily] A little every week. Easy!"
  },
- "11": {
+ "14": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

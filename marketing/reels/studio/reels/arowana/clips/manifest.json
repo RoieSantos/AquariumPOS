@@ -48,12 +48,30 @@
   "text": "The height depends on your setup. We build custom tanks to fit."
  },
  "09": {
+  "hash": "0132d043ca3ec1a7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Arowanas are big jumpers, so always use a tight lid."
+ },
+ "10": {
+  "hash": "d017b6c229107c7f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A big tank needs a big filter, so plan the filter with the tank."
+ },
+ "11": {
+  "hash": "9aa1509f5f878ec8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Plan the stand too. A six foot tank full of water is very heavy."
+ },
+ "12": {
   "hash": "173a6af1ae1d9d58",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[amazed] Six feet! I'd better plan ahead!"
  },
- "10": {
+ "13": {
   "hash": "a69178ccc4a558a1",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

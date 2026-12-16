@@ -48,12 +48,30 @@
   "text": "Don't replace all the filter media at once. Change a little at a time."
  },
  "09": {
+  "hash": "c2b3b6f73910d821",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Clean the filter when the flow slows down, not every week."
+ },
+ "10": {
+  "hash": "f197cc7db3d224ff",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't clean the filter and do a big gravel clean on the same day."
+ },
+ "11": {
+  "hash": "19f786cf1c8567e1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Squeeze it gently. It doesn't have to look brand new."
+ },
+ "12": {
   "hash": "acb898a7159af69e",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[confidently] Tank water only. Gentle squeeze!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

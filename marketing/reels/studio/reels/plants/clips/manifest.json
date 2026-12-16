@@ -48,12 +48,30 @@
   "text": "And they make oxygen while the light is on."
  },
  "09": {
+  "hash": "dc8420c4ef51f0f9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Easy plants to start with: java fern, anubias and java moss."
+ },
+ "10": {
+  "hash": "72bdfb962068f366",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Tie java fern and anubias onto wood or rock. Don't bury their thick stem."
+ },
+ "11": {
+  "hash": "ef791b9a0c926bc6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Plants need light too, about six to eight hours a day."
+ },
+ "12": {
   "hash": "7609319cf4d788b6",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[excited] Cleaner water and happier fish. Real plants it is!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

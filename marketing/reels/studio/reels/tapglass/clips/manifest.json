@@ -48,12 +48,30 @@
   "text": "Want to say hi? Sit close and watch quietly. They'll come to you."
  },
  "09": {
+  "hash": "38f241c48a22cf09",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fish feel vibrations with their lateral line, a sense that runs along their body."
+ },
+ "10": {
+  "hash": "4702cda068065b5c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Keep the tank away from loud speakers and slamming doors too."
+ },
+ "11": {
+  "hash": "e2da0ed8d564da8b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Kids love tapping, so teach them to look, not knock."
+ },
+ "12": {
   "hash": "87847fb6767efbc0",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[whispering] Okay. Quiet hellos only!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

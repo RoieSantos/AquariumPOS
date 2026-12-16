@@ -48,12 +48,30 @@
   "text": "And avoid tanks with sick or dead fish in them."
  },
  "09": {
+  "hash": "7f88fed41588118d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ask how big it grows, before you buy."
+ },
+ "10": {
+  "hash": "62baa15bf5524cbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ask if it gets along with the fish you already have."
+ },
+ "11": {
+  "hash": "dc7cd576b582f870",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Go straight home, and keep the bag out of the hot sun."
+ },
+ "12": {
   "hash": "77390eb85f2c5558",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[confidently] Active, clear eyes, open fins, eats well!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

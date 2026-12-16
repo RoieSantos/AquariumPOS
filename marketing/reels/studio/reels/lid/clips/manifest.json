@@ -48,12 +48,30 @@
   "text": "Close the gaps around the filter and the cables too."
  },
  "09": {
+  "hash": "6938b6f39dd2bf23",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fish jump more when they're scared, or when the water is bad."
+ },
+ "10": {
+  "hash": "78e93f851cc2b224",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A lid also slows evaporation, so you top up less often."
+ },
+ "11": {
+  "hash": "a59562db93d8dfe2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't seal it airtight. Leave a little gap for air."
+ },
+ "12": {
   "hash": "618cb6c4ece309f5",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[laughing] Lid on. No more flying fish!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

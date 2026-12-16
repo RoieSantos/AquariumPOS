@@ -48,12 +48,30 @@
   "text": "So always add a water conditioner, the dose on the bottle, every time you add new water."
  },
  "09": {
+  "hash": "f25ced3850a8f3f4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Treat the new water before it goes into the tank."
+ },
+ "10": {
+  "hash": "3a6282bbac3fc848",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Use it for top-ups too, not just big water changes."
+ },
+ "11": {
+  "hash": "3666fbfcf2e46893",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And match the new water to the tank's temperature."
+ },
+ "12": {
   "hash": "eaf61a407b824dd5",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[excited] A few drops, every water change. Got it!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",

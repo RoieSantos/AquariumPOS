@@ -48,12 +48,30 @@
   "text": "And away from busy doors, where people bump into it."
  },
  "09": {
+  "hash": "ae811f6beb7b325a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Leave space behind the tank for the filter, hoses and cables."
+ },
+ "10": {
+  "hash": "6b8d262821bad1d0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Keep it away from aircon vents, so the water temperature stays steady."
+ },
+ "11": {
+  "hash": "3295d15cf817bda6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Choose the spot before you fill it. A full tank is too heavy to move."
+ },
+ "12": {
   "hash": "1914f030e97eae07",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[confidently] No sun, strong stand, near an outlet!"
  },
- "10": {
+ "13": {
   "hash": "85970b3a085a3343",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
