@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "Wait! Did you treat that water?",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[alarmed] Wait! Did you treat that water?"
   },
   {
@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "Chlorine burns fish gills and kills the good bacteria in your filter.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Some tap water also has chloramine, which doesn't go away just by letting it sit.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "So always add a water conditioner, the dose on the bottle, every time you add new water.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "A few drops, every water change. Got it!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[excited] A few drops, every water change. Got it!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

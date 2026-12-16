@@ -14,21 +14,21 @@
    "who": "own",
    "tag": "react",
    "text": "New tank?",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[calmly] New tank?"
   },
   {
    "who": "cust",
    "tag": "q2",
    "text": "Yes! Should I change all the water?!",
-   "gap": 0.3,
+   "gap": 0.4,
    "el": "[panicking] Yes! Should I change all the water?!"
   },
   {
    "who": "own",
    "tag": "stop",
    "text": "No. Be patient. It's usually normal.",
-   "gap": 0.3,
+   "gap": 0.5,
    "el": "[calmly] No. Be patient. It's usually normal."
   },
   {
@@ -41,32 +41,32 @@
    "who": "own",
    "tag": "t1",
    "text": "In a new tank, bacteria are still settling in. That can make the water cloudy.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "It usually clears up by itself. Don't overfeed while you wait.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Cloudy right after filling? Rinse new gravel well before you add it.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "So I just wait, and don't overfeed!",
-   "gap": 0.6,
+   "gap": 2.3,
    "el": "[relieved] So I just wait, and don't overfeed!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.2,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

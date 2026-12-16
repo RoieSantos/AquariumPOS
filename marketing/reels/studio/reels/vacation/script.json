@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "Five days... all at once?!",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[shocked] Five days... all at once?!"
   },
   {
@@ -35,38 +35,38 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "A healthy adult fish can skip a few days of food just fine.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Do a water change and clean the filter a few days before you leave.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Going longer? Pack small daily portions, and ask someone to feed one portion a day.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "So no food dump. Just a clean tank and a helper!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[relieved] So no food dump. Just a clean tank and a helper!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Happy holidays! Follow us for more tips!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Happy holidays! Follow us for more tips!"
   }
  ]

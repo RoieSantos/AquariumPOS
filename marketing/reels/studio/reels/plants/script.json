@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "They're... already underwater.",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[deadpan] They're... already underwater."
   },
   {
@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Live plants use up fish waste, so the water stays cleaner.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "They compete with algae for food, so there's less algae.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "They give fish places to hide and rest, so they feel safe.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "And they make oxygen while the light is on.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Cleaner water and happier fish. Real plants it is!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[excited] Cleaner water and happier fish. Real plants it is!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "For now...",
-   "gap": 0.3,
+   "gap": 1.5,
    "el": "[ominously] For now..."
   },
   {
@@ -28,7 +28,7 @@
    "who": "own",
    "tag": "why",
    "text": "Arowanas grow up to about 3 feet long!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[dramatically] Arowanas grow up to about three feet long!"
   },
   {
@@ -41,34 +41,34 @@
    "who": "own",
    "tag": "t1",
    "text": "An adult arowana needs a tank at least 6 feet long.",
-   "gap": 0.6,
+   "gap": 2.8,
    "el": "An adult arowana needs a tank at least six feet long."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "And 20 to 24 inches wide, so it can turn around.",
-   "gap": 0.3,
+   "gap": 2.8,
    "el": "And twenty to twenty-four inches wide, so it can turn around."
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "The height depends on your setup. We build custom tanks to fit.",
-   "gap": 0.3
+   "gap": 2.8
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Six feet! I'd better plan ahead!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[amazed] Six feet! I'd better plan ahead!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Send us your size! And follow us for more tips!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Send us your size! And follow us for more tips!"
   }
  ]

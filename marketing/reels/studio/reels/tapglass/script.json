@@ -14,21 +14,21 @@
    "who": "own",
    "tag": "react",
    "text": "Please stop tapping the glass!",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[alarmed] Please stop tapping the glass!"
   },
   {
    "who": "cust",
    "tag": "q2",
    "text": "Why? I'm just saying hi!",
-   "gap": 0.3,
+   "gap": 0.4,
    "el": "[innocently] Why? I'm just saying hi!"
   },
   {
    "who": "own",
    "tag": "why",
    "text": "To you it's a little tap. To them, it's like a loud bang.",
-   "gap": 0.3
+   "gap": 0.4
   },
   {
    "who": "own",
@@ -40,32 +40,32 @@
    "who": "own",
    "tag": "t1",
    "text": "Sound travels very well through water, so tapping is loud for fish.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "It stresses them, and stressed fish get sick more easily.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Want to say hi? Sit close and watch quietly. They'll come to you.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Okay. Quiet hellos only!",
-   "gap": 0.6,
+   "gap": 2.3,
    "el": "[whispering] Okay. Quiet hellos only!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.2,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

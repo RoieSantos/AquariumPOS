@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "Relax. Don't panic.",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[calmly] Relax. Don't panic."
   },
   {
@@ -35,44 +35,44 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "Without the filter, the water slowly runs out of oxygen.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "A battery air pump keeps the bubbles going until the power comes back.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Skip feeding. Leftover food makes the water dirty with no filter running.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "When the power's back, check that your filter and pump restart.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Battery air pump, no food, check the filter. Ready!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[confidently] Battery air pump, no food, check the filter. Ready!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

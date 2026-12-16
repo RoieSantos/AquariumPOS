@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-16
+
+- **Month of stickman Reels built (21, Dec 25 - Jan 16, 8 PM both Pages), waiting in `marketing/reels/review/` for Roie's approval:** vacation, waterchange, dechlor, brownout, tapglass, gravelvac, acclimate, mediarinse, lights, thickness, placement, gasping, cloudy, order, mixing, heater, arowana, stressed, lid, plants, pickfish. New `render_<name>.py` per Reel (arowana's is `render_arowana2.py`); general-care tips written by Claude per Roie's OK, he checks the facts at approval.
+
 ## 2026-12-15
 
 - **Reel: Turtle tanks and reptile enclosures approved** and moved to the outbox for Dec 20 8 PM, both Pages, ReelQueue #15 (swapped with the 75-gallon glass Reel, which is now planned for Dec 24 and still waiting in review).

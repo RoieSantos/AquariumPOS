@@ -39,4 +39,8 @@ Rebuild from the repo (`build_audio.py reels/<name>` + its render script), write
 20. AIO tanks up close: back filter vs side filter (built - reels/aio; review/2026-12-26-aio, waiting for Roie's approval). Facts from the shop rules (chatbot-engine.ts AIO rule).
 21. Background color effects: white vs black vs blue background (Roie's idea, 2026-12-14). Sticker options in the shop rules: plain or tiles; black, white or blue; back only, back + both sides, or bottom. Roie 2026-12-14: black gives more coloration to the fish; white gives more shine; blue is neutral, like an ocean view (he wants more research on blue). Built - reels/bgcolor; review/2026-12-27-bgcolor, waiting for Roie's approval.
 
+## Month batch (built 2026-12-16, all waiting for Roie's approval in review/)
+Roie (2026-12-16): make a month's worth, every day incl. holidays, Claude may write general fishkeeping tips (Roie checks the facts at approval), review all at once. Built (reels/<name>, render_<name>.py): 2026-12-25 vacation, 12-28 waterchange, 12-29 dechlor, 12-30 brownout, 12-31 tapglass, 2027-01-01 gravelvac, 01-02 acclimate, 01-03 mediarinse, 01-04 lights, 01-05 thickness (topic 7), 01-06 placement, 01-07 gasping, 01-08 cloudy, 01-09 order (topic 9), 01-10 mixing, 01-11 heater, 01-12 arowana (topic 8, arowana part; render_arowana2.py), 01-13 stressed, 01-14 lid, 01-15 plants, 01-16 pickfish.
+Note: Publish Reel only accepts scheduled_at up to 29 days ahead, so move the latest ones to outbox/ only once their slot is within 29 days.
+
 Ideas Roie can add any time: write them at the end of "To build".

@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "Hmm... let's pick a different one.",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[awkwardly] Hmm... let's pick a different one."
   },
   {
@@ -28,44 +28,44 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "Pick a fish that's active and swimming normally.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Clear eyes, fins open, and no white spots or torn fins.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Ask to see it eat. A healthy fish is a hungry fish.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "And avoid tanks with sick or dead fish in them.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Active, clear eyes, open fins, eats well!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[confidently] Active, clear eyes, open fins, eats well!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

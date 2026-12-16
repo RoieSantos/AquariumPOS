@@ -14,28 +14,28 @@
    "who": "own",
    "tag": "react",
    "text": "Looks clean... on top.",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[skeptically] Looks clean... on top."
   },
   {
    "who": "cust",
    "tag": "q2",
    "text": "What do you mean?",
-   "gap": 0.3,
+   "gap": 0.4,
    "el": "[confused] What do you mean?"
   },
   {
    "who": "own",
    "tag": "why",
    "text": "Watch what's hiding in your gravel.",
-   "gap": 0.3,
+   "gap": 0.4,
    "el": "[mischievously] Watch what's hiding in your gravel."
   },
   {
    "who": "cust",
    "tag": "gross",
    "text": "Eww! What is all that brown stuff?!",
-   "gap": 0.3,
+   "gap": 0.6,
    "el": "[disgusted] Eww! What is all that brown stuff?!"
   },
   {
@@ -48,32 +48,32 @@
    "who": "own",
    "tag": "t1",
    "text": "Use a gravel vacuum, a siphon tube, when you do your water change.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Push it into the gravel. The dirt gets sucked out, the gravel falls back.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Do one section each week, so you don't disturb everything at once.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "New year, clean gravel!",
-   "gap": 0.6,
+   "gap": 2.3,
    "el": "[cheerfully] New year, clean gravel!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Happy New Year! Follow us for more tips!",
-   "gap": 0.3,
+   "gap": 1.2,
    "el": "[cheerfully] Happy New Year! Follow us for more tips!"
   }
  ]

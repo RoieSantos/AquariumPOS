@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "Friends... or lunch?",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[deadpan] Friends... or lunch?"
   },
   {
@@ -28,44 +28,44 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "Big fish eat small fish. If it fits in the mouth, it's food.",
-   "gap": 0.6
+   "gap": 2.2
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Some fish are aggressive. Keep them away from calm, slow fish.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Check the adult size of every fish, not just the size today.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Not sure? Ask us before you mix them.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Similar size, similar temper. Got it!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[nodding] Similar size, similar temper. Got it!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

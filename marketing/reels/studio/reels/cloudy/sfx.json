@@ -1,0 +1,116 @@
+[
+ {
+  "kind": "chime",
+  "tag": "q1",
+  "off": 0.0,
+  "vol": 0.15,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "react",
+  "off": -0.1,
+  "vol": 0.25
+ },
+ {
+  "kind": "sting",
+  "tag": "stop",
+  "off": -0.2,
+  "vol": 0.25
+ },
+ {
+  "kind": "whoosh",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.0,
+  "vol": 0.5,
+  "args": [
+   0.9
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.8,
+  "vol": 0.15,
+  "args": [
+   [
+    660,
+    880,
+    1100
+   ]
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "t1",
+  "off": 0.2,
+  "vol": 0.3,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "t2",
+  "off": 0.2,
+  "vol": 0.3,
+  "args": [
+   1000
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "t3",
+  "off": 0.2,
+  "vol": 0.3,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "recap",
+  "off": 0.3,
+  "vol": 0.15,
+  "args": [
+   [
+    1046,
+    1318
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "whoosh",
+  "tag": "outro",
+  "off": -0.8,
+  "vol": 0.35,
+  "args": [
+   0.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "outro",
+  "off": -0.5,
+  "vol": 0.25,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.14
+  ]
+ }
+]

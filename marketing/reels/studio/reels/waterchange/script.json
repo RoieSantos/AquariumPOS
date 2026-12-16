@@ -14,7 +14,7 @@
    "who": "own",
    "tag": "react",
    "text": "ALL of it?!",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[shocked] ALL of it?!"
   },
   {
@@ -34,45 +34,45 @@
    "who": "own",
    "tag": "follow",
    "text": "Come. Let me show you.",
-   "gap": 0.6
+   "gap": 0.5
   },
   {
    "who": "own",
    "tag": "t1",
    "text": "Change about 10 to 25 percent of the water, once a week.",
-   "gap": 0.6,
+   "gap": 2.2,
    "el": "Change about ten to twenty-five percent of the water, once a week."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Use a siphon to suck up dirt from the bottom while you drain.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Refill with dechlorinated water, close to the same temperature.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Small and regular beats one big change.",
-   "gap": 0.3
+   "gap": 2.0
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "A little every week. Easy!",
-   "gap": 0.6,
+   "gap": 2.0,
    "el": "[happily] A little every week. Easy!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.0,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

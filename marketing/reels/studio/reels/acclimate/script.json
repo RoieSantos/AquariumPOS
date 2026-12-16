@@ -14,21 +14,21 @@
    "who": "own",
    "tag": "react",
    "text": "Wait wait wait! Not like that!",
-   "gap": 0.3,
+   "gap": 0.8,
    "el": "[panicking] Wait wait wait! Not like that!"
   },
   {
    "who": "cust",
    "tag": "q2",
    "text": "Why not? Water is water!",
-   "gap": 0.3,
+   "gap": 0.4,
    "el": "[confused] Why not? Water is water!"
   },
   {
    "who": "own",
    "tag": "why",
    "text": "The water in the bag can be a different temperature. That's a big shock.",
-   "gap": 0.3
+   "gap": 0.4
   },
   {
    "who": "own",
@@ -40,33 +40,33 @@
    "who": "own",
    "tag": "t1",
    "text": "Float the closed bag in your tank for about 15 to 20 minutes.",
-   "gap": 0.6,
+   "gap": 2.2,
    "el": "Float the closed bag in your tank for about fifteen to twenty minutes."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Then add a little tank water into the bag, a few times, every few minutes.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Net the fish into the tank. Don't pour the bag water in.",
-   "gap": 0.3
+   "gap": 2.3
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Float, mix, net. No splash!",
-   "gap": 0.6,
+   "gap": 2.3,
    "el": "[laughing] Float, mix, net. No splash!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 0.3,
+   "gap": 1.2,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]
