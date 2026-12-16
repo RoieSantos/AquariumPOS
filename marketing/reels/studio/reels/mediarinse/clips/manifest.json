@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "421e779a6e9dadc4",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[cheerfully] Dirty filter sponge? Scrub scrub scrub under the faucet!"
+ },
+ "02": {
+  "hash": "ed9ecb5969667851",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[horrified] Noooo! You're killing the good bacteria!"
+ },
+ "03": {
+  "hash": "644c5fd11b8dab82",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Bacteria? In my sponge?"
+ },
+ "04": {
+  "hash": "d0f2aef68db40190",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Good bacteria live in your filter. They clean the water for your fish."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "18330badfd5556e3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Tap water has chlorine, and it kills those bacteria."
+ },
+ "07": {
+  "hash": "4a242e6a33974eaa",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Rinse the sponge gently in old tank water, from your water change."
+ },
+ "08": {
+  "hash": "3e5deea0aefc8f7e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Don't replace all the filter media at once. Change a little at a time."
+ },
+ "09": {
+  "hash": "acb898a7159af69e",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confidently] Tank water only. Gentle squeeze!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

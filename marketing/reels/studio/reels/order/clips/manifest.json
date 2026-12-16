@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "a7140e18b92b60bf",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excitedly] I want a custom tank! Can I have it in one hour?"
+ },
+ "02": {
+  "hash": "b19ab26384e5b1a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] One hour? The silicone is still wet!"
+ },
+ "03": {
+  "hash": "12efe2518480d738",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] Okay okay. So how do I order one?"
+ },
+ "04": {
+  "hash": "24f4fa68dbe8d36e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Easy. Let me show you."
+ },
+ "05": {
+  "hash": "998233ea84ec345f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step one: measure your space. Length, width and height."
+ },
+ "06": {
+  "hash": "1f70e241e8f30322",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step two: choose your glass, black or clear sealant, and a stand."
+ },
+ "07": {
+  "hash": "cd0b956f9497e6bc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Step three: send us your size and we'll give you a quote."
+ },
+ "08": {
+  "hash": "e68d2e0ecf2a4982",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Most tanks take about three to five days. Ten millimeter glass and thicker, about ten to fifteen days."
+ },
+ "09": {
+  "hash": "a27dca902f4e3e19",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Measure, choose, quote. I'm in!"
+ },
+ "10": {
+  "hash": "a69178ccc4a558a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Send us your size! And follow us for more tips!"
+ }
+}

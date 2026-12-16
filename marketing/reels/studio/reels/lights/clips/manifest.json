@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "5d252203234aad82",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[frustrated] My tank is GREEN again! I clean it every week!"
+ },
+ "02": {
+  "hash": "55e9f6e09028d1d9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[curious] How long is your light on?"
+ },
+ "03": {
+  "hash": "d1b9e181df6896c8",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] All day and all night! So they can see!"
+ },
+ "04": {
+  "hash": "53353f3e605d9992",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[laughs] There's your problem. Algae loves light too."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "0dd4f365b257f8a6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Keep the light on about six to eight hours a day."
+ },
+ "07": {
+  "hash": "2637d1af59007e16",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fish need darkness to rest, just like us."
+ },
+ "08": {
+  "hash": "db34c8e9576873bd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Use a timer, and keep the tank out of direct sunlight."
+ },
+ "09": {
+  "hash": "07d515c3388a273c",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happily] Lights off at night. Less algae!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "51d8d642f581d3ec",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] I bought a baby arowana! It fits in this little tank!"
+ },
+ "02": {
+  "hash": "a1f3363b638adca2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[ominously] For now..."
+ },
+ "03": {
+  "hash": "dc26428a2aacc6ea",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[nervously] What do you mean, for now?"
+ },
+ "04": {
+  "hash": "491857b1ec91f837",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[dramatically] Arowanas grow up to about three feet long!"
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "7792e08f273d2ec1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "An adult arowana needs a tank at least six feet long."
+ },
+ "07": {
+  "hash": "c41d3b2508c26373",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And twenty to twenty-four inches wide, so it can turn around."
+ },
+ "08": {
+  "hash": "27ed15cb11e5d74f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "The height depends on your setup. We build custom tanks to fit."
+ },
+ "09": {
+  "hash": "173a6af1ae1d9d58",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[amazed] Six feet! I'd better plan ahead!"
+ },
+ "10": {
+  "hash": "a69178ccc4a558a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Send us your size! And follow us for more tips!"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "6bb14ee2b229807c",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[shocked] Morning! Wait... why is my fish on the floor?!"
+ },
+ "02": {
+  "hash": "6249a2438d1cfe56",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[sighs] Does your tank have a lid?"
+ },
+ "03": {
+  "hash": "f077079c465daa40",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[surprised] No? Fish can jump?!"
+ },
+ "04": {
+  "hash": "e6656a831d293669",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Some fish are great jumpers!"
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "587147ec4affec9c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Arowanas and bettas are famous jumpers, and many other fish jump too."
+ },
+ "07": {
+  "hash": "c1059b45c5558006",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A lid or cover keeps them in, and keeps dust and pets out."
+ },
+ "08": {
+  "hash": "63ff5949678e4f33",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Close the gaps around the filter and the cables too."
+ },
+ "09": {
+  "hash": "618cb6c4ece309f5",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[laughing] Lid on. No more flying fish!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

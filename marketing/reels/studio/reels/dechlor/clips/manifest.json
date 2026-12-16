@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "f2b77104914dd7f6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[cheerfully] Fresh from the faucet! Straight into the tank!"
+ },
+ "02": {
+  "hash": "6fe768807a8c8b35",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[alarmed] Wait! Did you treat that water?"
+ },
+ "03": {
+  "hash": "091ccdf968bbe823",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Treat it? It's clean water!"
+ },
+ "04": {
+  "hash": "12e462cd0b539c8a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Clean for you. But tap water has chlorine, and that hurts fish."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "ca85d1b452403b73",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Chlorine burns fish gills and kills the good bacteria in your filter."
+ },
+ "07": {
+  "hash": "df2db5aea15acdfb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Some tap water also has chloramine, which doesn't go away just by letting it sit."
+ },
+ "08": {
+  "hash": "2aaefdbb1eb8bf5e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "So always add a water conditioner, the dose on the bottle, every time you add new water."
+ },
+ "09": {
+  "hash": "eaf61a407b824dd5",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] A few drops, every water change. Got it!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

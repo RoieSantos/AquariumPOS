@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "881cdafcf2bf8bff",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[loudly, playfully] Hello fishy! HELLO! Wake up!"
+ },
+ "02": {
+  "hash": "aa50117847a9bbd5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[alarmed] Please stop tapping the glass!"
+ },
+ "03": {
+  "hash": "643d7be5e101ff07",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[innocently] Why? I'm just saying hi!"
+ },
+ "04": {
+  "hash": "c7eb2d8f99dd876f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "To you it's a little tap. To them, it's like a loud bang."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "cb4025bf2a30d0aa",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Sound travels very well through water, so tapping is loud for fish."
+ },
+ "07": {
+  "hash": "3631444e56a851b9",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "It stresses them, and stressed fish get sick more easily."
+ },
+ "08": {
+  "hash": "0452acddc699c5db",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Want to say hi? Sit close and watch quietly. They'll come to you."
+ },
+ "09": {
+  "hash": "87847fb6767efbc0",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[whispering] Okay. Quiet hellos only!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

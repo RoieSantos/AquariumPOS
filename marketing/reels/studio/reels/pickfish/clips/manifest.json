@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "84eb2dab6ce3162b",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excitedly] I want THAT one! The one floating sideways. It's resting!"
+ },
+ "02": {
+  "hash": "37b5c3ae454fbd48",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[awkwardly] Hmm... let's pick a different one."
+ },
+ "03": {
+  "hash": "ef23d2051082f98f",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] How do I know which fish is healthy?"
+ },
+ "04": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "05": {
+  "hash": "2d10f2ec19861a8d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Pick a fish that's active and swimming normally."
+ },
+ "06": {
+  "hash": "fb4c9f77b1e2d4ed",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Clear eyes, fins open, and no white spots or torn fins."
+ },
+ "07": {
+  "hash": "a171fc9c127f0d56",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ask to see it eat. A healthy fish is a hungry fish."
+ },
+ "08": {
+  "hash": "7f6248df4fec0628",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And avoid tanks with sick or dead fish in them."
+ },
+ "09": {
+  "hash": "77390eb85f2c5558",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confidently] Active, clear eyes, open fins, eats well!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

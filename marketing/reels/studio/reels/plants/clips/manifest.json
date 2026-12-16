@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "94ab066910fed4ce",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] Plastic plants! They never die, and they never need water!"
+ },
+ "02": {
+  "hash": "46dff79064dd2759",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] They're... already underwater."
+ },
+ "03": {
+  "hash": "e587172137fa0dc9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[embarrassed] Oh. Right. So why get real ones?"
+ },
+ "04": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "05": {
+  "hash": "d8331e9070f6750d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Live plants use up fish waste, so the water stays cleaner."
+ },
+ "06": {
+  "hash": "5e9b1c0542f9b5d7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "They compete with algae for food, so there's less algae."
+ },
+ "07": {
+  "hash": "2a70ece3b67a536f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "They give fish places to hide and rest, so they feel safe."
+ },
+ "08": {
+  "hash": "3fde9d114f12708e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And they make oxygen while the light is on."
+ },
+ "09": {
+  "hash": "7609319cf4d788b6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] Cleaner water and happier fish. Real plants it is!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

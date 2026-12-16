@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "32fb27fc90fa3c38",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excited] We're leaving for five days! I'll dump in five days of food!"
+ },
+ "02": {
+  "hash": "f73142830efe5c9d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shocked] Five days... all at once?!"
+ },
+ "03": {
+  "hash": "0b1ce57e65496325",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] So they won't get hungry!"
+ },
+ "04": {
+  "hash": "887742574c1c4ee0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[panicking] No no no! The food will rot and foul the water!"
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "7b38d2ee2ef5f706",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A healthy adult fish can skip a few days of food just fine."
+ },
+ "07": {
+  "hash": "759b0417c7d633ec",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Do a water change and clean the filter a few days before you leave."
+ },
+ "08": {
+  "hash": "58d25dc95ef2a93d",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Going longer? Pack small daily portions, and ask someone to feed one portion a day."
+ },
+ "09": {
+  "hash": "f056ecc68e442cc6",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[relieved] So no food dump. Just a clean tank and a helper!"
+ },
+ "10": {
+  "hash": "f4a33a15c2226637",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Happy holidays! Follow us for more tips!"
+ }
+}

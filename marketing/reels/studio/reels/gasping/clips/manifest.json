@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "95ddc9ab90b43131",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[delighted] Look! My fish are coming up to kiss me!"
+ },
+ "02": {
+  "hash": "653c3a51198bae38",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[worried] Uh... they're not kissing. They're gasping for air."
+ },
+ "03": {
+  "hash": "8d775d31cca405d3",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Gasping?! What do I do?!"
+ },
+ "04": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "05": {
+  "hash": "c375599737b37f22",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Fish at the surface, mouths open, usually means low oxygen."
+ },
+ "06": {
+  "hash": "4acaeef93328e23c",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Add an air stone, and make sure your filter is moving the water."
+ },
+ "07": {
+  "hash": "94ea948a5ba6a6f4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Warm water, too many fish, and dirty water all lower oxygen."
+ },
+ "08": {
+  "hash": "e31efa490447ba0f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Do a water change, and don't overfeed."
+ },
+ "09": {
+  "hash": "40d0fcb4358f3e32",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[relieved] More bubbles, cleaner water. Got it!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

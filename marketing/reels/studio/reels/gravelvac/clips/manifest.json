@@ -1,0 +1,68 @@
+{
+ "01": {
+  "hash": "4c78b9e9214bebe2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[proudly] New year, new me! My tank looks clean already!"
+ },
+ "02": {
+  "hash": "9ad04f4cf55b8e33",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[skeptically] Looks clean... on top."
+ },
+ "03": {
+  "hash": "670cf295e42263c4",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] What do you mean?"
+ },
+ "04": {
+  "hash": "e86d0ae80ddf4082",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[mischievously] Watch what's hiding in your gravel."
+ },
+ "05": {
+  "hash": "99c984362b6ff4bf",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[disgusted] Eww! What is all that brown stuff?!"
+ },
+ "06": {
+  "hash": "5d8df32abb361871",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Old food and fish waste. Come, I'll show you."
+ },
+ "07": {
+  "hash": "341aaebf653ab59b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Use a gravel vacuum, a siphon tube, when you do your water change."
+ },
+ "08": {
+  "hash": "567f19dde24cbbb6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Push it into the gravel. The dirt gets sucked out, the gravel falls back."
+ },
+ "09": {
+  "hash": "e75c24af7224ee14",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Do one section each week, so you don't disturb everything at once."
+ },
+ "10": {
+  "hash": "b665835ac1710ae9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[cheerfully] New year, clean gravel!"
+ },
+ "11": {
+  "hash": "18042b74e5df964b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Happy New Year! Follow us for more tips!"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "1ecbf72d2f767c06",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[excitedly] Perfect spot! Right by the window, in the sun!"
+ },
+ "02": {
+  "hash": "110eb3be2e5fad7f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[deadpan] Hmm. Sunny spot, green tank."
+ },
+ "03": {
+  "hash": "0ed10095ffa6fada",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Then where do I put it?"
+ },
+ "04": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "05": {
+  "hash": "12a96d1e8d1da80b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Keep it out of direct sunlight. Sun means algae and hot water."
+ },
+ "06": {
+  "hash": "6acc8813efde317e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Water is heavy. One liter is about one kilo, so use a strong, level stand."
+ },
+ "07": {
+  "hash": "77a1b3134dad3d96",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Put it near a power outlet, for the filter and the lights."
+ },
+ "08": {
+  "hash": "4c160fb467d0cf72",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "And away from busy doors, where people bump into it."
+ },
+ "09": {
+  "hash": "1914f030e97eae07",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confidently] No sun, strong stand, near an outlet!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "01": {
+  "hash": "e3fe177a6b0aeb84",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[worried] My fish look so slow today. Are they sleepy?"
+ },
+ "02": {
+  "hash": "ad9c097bd91f13ee",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[curious] Did the water get cold last night?"
+ },
+ "03": {
+  "hash": "fba1976f062cc9fe",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[laughing] Cold? This is the Philippines!"
+ },
+ "04": {
+  "hash": "6b0e0963bb8c1814",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Rainy nights and aircon rooms can still cool down a tank."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "381c6520349bc7ec",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Most tropical fish like steady water, around twenty-four to twenty-eight degrees."
+ },
+ "07": {
+  "hash": "8e998b5e645c544f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Sudden temperature changes stress fish more than anything."
+ },
+ "08": {
+  "hash": "00e0a8c3d1b4d449",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A heater with a thermostat, and a thermometer, keep it steady."
+ },
+ "09": {
+  "hash": "1ed9c6b154973567",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happily] Steady and warm. Not too hot, not too cold!"
+ },
+ "10": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

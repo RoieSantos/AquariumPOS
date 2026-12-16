@@ -1,0 +1,68 @@
+{
+ "01": {
+  "hash": "1e69a07dad442d81",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[curious] My fish is hiding all day! Is it being shy?"
+ },
+ "02": {
+  "hash": "98abc364e0e4ba14",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[concerned] Hmm. Is it still eating?"
+ },
+ "03": {
+  "hash": "b932fe3b99ebb052",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[worried] Not really..."
+ },
+ "04": {
+  "hash": "7641aa5d7b4e5de6",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] That could be a warning sign."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "49ac25966c2478cb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Watch for hiding, not eating, and fins clamped close to the body."
+ },
+ "07": {
+  "hash": "c69860e177de1284",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Gasping at the top, white spots, or rubbing against things."
+ },
+ "08": {
+  "hash": "9b5885c309a0e60a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "First, check your water. Do a water change."
+ },
+ "09": {
+  "hash": "1fe15f5dc4167f0f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Still not better? Message us, and we'll help you."
+ },
+ "10": {
+  "hash": "074c39af9d15259e",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[determined] Watch closely, check the water first!"
+ },
+ "11": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

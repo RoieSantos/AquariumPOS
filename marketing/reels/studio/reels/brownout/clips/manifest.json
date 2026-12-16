@@ -1,0 +1,68 @@
+{
+ "01": {
+  "hash": "c9bf58648679bc67",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Brownout! My filter stopped! Are my fish going to die?!"
+ },
+ "02": {
+  "hash": "3e5ee184a461f32b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] Relax. Don't panic."
+ },
+ "03": {
+  "hash": "8c6aa9b9a2acb113",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[worried] Should I feed them so they're not stressed?"
+ },
+ "04": {
+  "hash": "f877e93d84e2357f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[firmly] No! Don't feed them during a brownout."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "1f6e65f9ed683ff0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Without the filter, the water slowly runs out of oxygen."
+ },
+ "07": {
+  "hash": "0edec46d90c2e2b5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A battery air pump keeps the bubbles going until the power comes back."
+ },
+ "08": {
+  "hash": "c6f56ad9a3173aa8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Skip feeding. Leftover food makes the water dirty with no filter running."
+ },
+ "09": {
+  "hash": "d27a050b32a69bb8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "When the power's back, check that your filter and pump restart."
+ },
+ "10": {
+  "hash": "633a9bcda3390013",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confidently] Battery air pump, no food, check the filter. Ready!"
+ },
+ "11": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}

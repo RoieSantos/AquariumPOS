@@ -1,0 +1,68 @@
+{
+ "01": {
+  "hash": "044efc848f002b26",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] My fifty gallon tank cracked at the bottom! Nabasag!"
+ },
+ "02": {
+  "hash": "a4e296a3eaab847e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] What glass was it?"
+ },
+ "03": {
+  "hash": "3816f8cf1083ad28",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[sheepishly] Uhh... the thinnest one. It was cheaper!"
+ },
+ "04": {
+  "hash": "f8c166ce103d7b29",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "That's why. Glass thickness depends on the size of the tank."
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "fbd93906e0735818",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Three millimeter is only for small tanks, up to twenty-four inches long."
+ },
+ "07": {
+  "hash": "c9cc1bf4a0896149",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Six millimeter with a top brace, up to twenty inches tall and twenty inches wide."
+ },
+ "08": {
+  "hash": "676ca2325375cf44",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Ten millimeter for up to twenty-four inches tall, and up to a hundred eighty gallons."
+ },
+ "09": {
+  "hash": "26d2d9ea5f174277",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Bigger than that, twelve millimeter. And rimless tanks need thicker glass."
+ },
+ "10": {
+  "hash": "acba97cffc3a66d3",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[nodding] So never go thinner to save money!"
+ },
+ "11": {
+  "hash": "59fb5ff76bd1c9ed",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Exactly. Follow us for more tips!"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "01": {
+  "hash": "6f9e1758af5975f2",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[determined] My tank's dirty! I'll throw out ALL the water and start fresh!"
+ },
+ "02": {
+  "hash": "06052cd78ee336dc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[shocked] ALL of it?!"
+ },
+ "03": {
+  "hash": "3edad66c2f56ada0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "That shocks your fish, and throws away the good bacteria."
+ },
+ "04": {
+  "hash": "afb876245746d312",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[confused] Then how much do I change?"
+ },
+ "05": {
+  "hash": "c3f36fab4cb81dbb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Come. Let me show you."
+ },
+ "06": {
+  "hash": "17408523c408e5ea",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Change about ten to twenty-five percent of the water, once a week."
+ },
+ "07": {
+  "hash": "75b929019277655a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Use a siphon to suck up dirt from the bottom while you drain."
+ },
+ "08": {
+  "hash": "7694eeda267922dd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Refill with dechlorinated water, close to the same temperature."
+ },
+ "09": {
+  "hash": "060d6121b8887eb7",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Small and regular beats one big change."
+ },
+ "10": {
+  "hash": "2745a168e173f8d9",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[happily] A little every week. Easy!"
+ },
+ "11": {
+  "hash": "85970b3a085a3343",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Want more tips like this? Follow us for more!"
+ }
+}
