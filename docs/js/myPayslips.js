@@ -39,6 +39,21 @@ function renderAdvanceReceipts(receipts) {
   `).join('');
 }
 
+// 13th month payslips (my_list_thirteenth_month_payslips, sql/supabase_payroll_thirteenth_month_payouts.sql) -
+// only once the year is finalized on the 13th Month Pay page. Hidden if none (or that SQL isn't run).
+function renderThirteenth(rows) {
+  document.getElementById('thirteenthSection').classList.toggle('hidden', rows.length === 0);
+  document.getElementById('thirteenthBody').innerHTML = rows.map((t) => `
+    <tr>
+      <td>${t.year}</td>
+      <td>${formatDate(t.pay_date)}</td>
+      <td>${t.pay_method || '-'}</td>
+      <td style="text-align:right;"><strong>${formatCurrency(t.net_amount)}</strong></td>
+      <td><a class="btn btn-secondary btn-sm" href="my-payslip-print.html?tm=${encodeURIComponent(t.payout_id)}">View / Print</a></td>
+    </tr>
+  `).join('');
+}
+
 function renderRows(rows, receipts) {
   const tbody = document.getElementById('payslipTableBody');
   if (!rows || rows.length === 0) {
@@ -75,6 +90,11 @@ async function loadPayslips() {
   tbody.innerHTML = '<tr><td colspan="8" class="muted">Loading...</td></tr>';
 
   // Receipts load alongside; a failure there (e.g. SQL not run yet) just means no Receipt buttons.
+  const thirteenthPromise = supabaseClient.rpc('my_list_thirteenth_month_payslips', {
+    p_username: currentSession.username,
+    p_password: currentSession.password
+  }).then(({ data: rows, error: err }) => (err ? [] : rows || [])).catch(() => []);
+
   const receiptsPromise = supabaseClient.rpc('my_list_payout_receipts', {
     p_username: currentSession.username,
     p_password: currentSession.password,
@@ -111,6 +131,7 @@ async function loadPayslips() {
   const receipts = await receiptsPromise;
   renderRows(data || [], receipts);
   renderAdvanceReceipts(receipts);
+  renderThirteenth(await thirteenthPromise);
 }
 
 (async function init() {

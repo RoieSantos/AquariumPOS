@@ -99,6 +99,22 @@ function renderRows(payslip) {
   `;
 }
 
+async function showThirteenthMonthSlip(payoutId) {
+  const content = document.getElementById('printContent');
+  const { data, error } = await supabaseClient.rpc('my_list_thirteenth_month_payslips', {
+    p_username: currentSession.username,
+    p_password: currentSession.password
+  });
+  const row = (data || []).find((t) => t.payout_id === payoutId);
+  if (error || !row) {
+    content.innerHTML = `<p class="error-text">${error?.message || 'Payslip not found.'}</p>`;
+    return;
+  }
+  const letterheadHtml = document.getElementById('companyLetterhead').innerHTML;
+  document.title = `13th Month Payslip ${row.year} - ${row.slip.displayName || currentSession.username}`;
+  content.innerHTML = thirteenthSlipHtml({ ...row.slip, payDate: row.pay_date, payMethod: row.pay_method }, { letterheadHtml });
+}
+
 (async function init() {
   const session = await requireAuth();
   if (!session) return;
@@ -109,6 +125,16 @@ function renderRows(payslip) {
   document.getElementById('printBtn').addEventListener('click', () => window.print());
 
   const params = new URLSearchParams(window.location.search);
+
+  // ?tm=<payout id>: the employee's own finalized 13th month payslip (my_list_thirteenth_month_payslips,
+  // sql/supabase_payroll_thirteenth_month_payouts.sql), rendered by js/thirteenthMonthSlip.js exactly as
+  // it was locked when finalized.
+  const payoutId = params.get('tm');
+  if (payoutId) {
+    await showThirteenthMonthSlip(payoutId);
+    return;
+  }
+
   const lineId = params.get('line');
   if (!lineId) {
     document.getElementById('printTableBody').innerHTML = '<tr><td class="error-text">No payslip specified.</td></tr>';

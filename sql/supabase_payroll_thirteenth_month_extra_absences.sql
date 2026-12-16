@@ -1,3 +1,7 @@
+-- DO NOT RE-RUN (2026-12-16): admin_get_thirteenth_month_absences is now defined by
+-- supabase_payroll_thirteenth_month_closures.sql, and the seed below would reset Emmanuel/Laurence's
+-- Extra Absences to old values (they're now 59 / 23.5, set from the page).
+--
 -- 13th Month Pay: extra absent days entered by hand (docs/thirteenth-month.html "Extra Absences" card) -
 -- per "add more absence for [employees]". Timesheets only exist from Aug/Sep 2026, so
 -- absences before that (Mar - Aug) can't be counted from them; these are added on top of the
@@ -183,3 +187,16 @@ end;
 $$;
 
 grant execute on function public.admin_get_thirteenth_month_absences(text, text, integer) to anon;
+
+-- ---------------------------------------------------------------------------
+-- Seed: per Roie, 2026-12-13 (absences before the timesheets started).
+insert into public."PayrollExtraAbsences" ("Username", "Year", "ExtraDays", "Notes", "CreatedBy")
+values ('emmanuel', 2026, 25, 'Absences before timesheets (per Roie)', 'admin'),
+       ('Lau',      2026, 15, 'Absences before timesheets (per Roie)', 'admin')
+on conflict ("Username", "Year") do update
+  set "ExtraDays" = excluded."ExtraDays", "Notes" = excluded."Notes";
+
+select x."Username", s."DisplayName", x."Year", x."ExtraDays", x."Notes"
+from public."PayrollExtraAbsences" x
+join public."StaffUsers" s on s."Username" = x."Username"
+order by x."Username";

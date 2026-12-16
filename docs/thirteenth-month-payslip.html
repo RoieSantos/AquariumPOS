@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13th Month Payslip - RS Pet Stop Portal</title>
+  <link rel="stylesheet" href="css/styles.css?v=navgroups1" />
+  <script src="js/theme.js?v=auto1"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4f91" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RS Pet Stop" />
+</head>
+<body>
+  <div id="topnav" class="no-print"></div>
+
+  <div class="page">
+    <div class="toolbar no-print">
+      <a href="thirteenth-month.html" class="btn btn-secondary">Back to 13th Month Pay</a>
+      <div class="pm-filter-group" id="payDateGroup">
+        <label for="payDate" class="muted">Pay date</label>
+        <input type="date" id="payDate" />
+      </div>
+      <button class="btn btn-primary" id="printBtn" type="button">Print</button>
+    </div>
+
+    <div id="hiddenLetterhead" class="hidden"></div>
+    <div id="slipLoading" class="muted">Loading...</div>
+    <div id="slipError" class="error-text hidden"></div>
+    <div id="slips"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/auth.js?v=livestock4"></script>
+  <script src="js/nav.js?v=misseddemand1"></script>
+  <script src="js/companyBranding.js"></script>
+  <script src="js/thirteenthMonthCalc.js?v=tm9"></script>
+  <script src="js/thirteenthMonthSlip.js?v=tm9"></script>
+  <script src="js/thirteenthMonthPayslip.js?v=tm9"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

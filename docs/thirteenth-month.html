@@ -18,7 +18,7 @@
 
   <div class="page">
     <h1>13th Month Pay</h1>
-    <p class="muted">What each employee is owed this year: monthly rate &times; months worked &divide; 12, less absences from the timesheets, due on or before December 24.</p>
+    <p class="muted">What each employee is owed this year: monthly rate &times; months worked &divide; 12, less absences and unpaid closure days, due on or before December 24.</p>
 
     <div class="toolbar pm-toolbar">
       <div class="pm-filter-group">
@@ -30,6 +30,9 @@
       </div>
       <div class="pm-filter-group">
         <label><input type="checkbox" id="absChk" checked /> Deduct absences</label>
+      </div>
+      <div class="pm-filter-group">
+        <label><input type="checkbox" id="closChk" checked /> Deduct closure days</label>
       </div>
     </div>
 
@@ -57,7 +60,10 @@
 
       <div class="toolbar">
         <h2 style="margin:0;">By employee</h2>
-        <button class="btn btn-secondary btn-sm" id="exportBtn" type="button">Export CSV</button>
+        <div>
+          <a class="btn btn-primary btn-sm" id="printAllBtn" href="thirteenth-month-payslip.html" target="_blank" rel="noopener">Print All Payslips</a>
+          <button class="btn btn-secondary btn-sm" id="exportBtn" type="button">Export CSV</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -74,6 +80,36 @@
         An employee with no hire date is assumed to have worked since Jan 1. Set their hire date in Payroll Setup before paying.
         A salary change splits the year: the months before it are counted at the old salary.
       </p>
+
+      <div class="card" id="finalizeCard">
+        <h2 style="margin-top:0;">Finalize &amp; Release</h2>
+        <div id="finalizeOpen">
+          <p class="muted">When the list above is right, finalize it. Each employee's payslip is saved and locked as shown (so later timesheet or absence changes don't change it), printed from that copy, and shown to them in My Payslips. You can unfinalize to correct and finalize again.</p>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="fnPayDate">Pay date</label>
+              <input type="date" id="fnPayDate" />
+            </div>
+            <div class="form-row">
+              <label for="fnMethod">Paid via</label>
+              <select id="fnMethod">
+                <option value="Cash">Cash</option>
+                <option value="GCash">GCash</option>
+                <option value="Bank transfer">Bank transfer</option>
+                <option value="Xendit">Xendit</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="fnFinalizeBtn" type="button">Finalize &amp; Release</button>
+        </div>
+        <div id="finalizeDone" class="hidden">
+          <p id="fnStatus"></p>
+          <p id="fnChanged" class="error-text hidden"></p>
+          <button class="btn btn-secondary btn-sm" id="fnUnfinalizeBtn" type="button">Unfinalize</button>
+        </div>
+        <span id="fnMessage" class="muted" style="margin-left:8px;"></span>
+      </div>
 
       <div class="card">
         <h2 style="margin-top:0;">Salary Changes</h2>
@@ -150,6 +186,36 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Closure Days</h2>
+        <p class="muted">Days both stores were closed and nobody was paid (no work, no pay). Each one inside an employee's period is deducted like an absence when "Deduct closure days" is ticked, and a blank timesheet on that day isn't also counted as an absence. Regular holidays (e.g. Good Friday, Dec 25) must still be paid by law, so only add them if you accept that.</p>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="clDate">Closure date</label>
+            <input type="date" id="clDate" />
+          </div>
+          <div class="form-row">
+            <label for="clNotes">Notes</label>
+            <input type="text" id="clNotes" placeholder="e.g. Holiday break" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="clSaveBtn" type="button">Save Closure Day</button>
+        <span id="clMessage" class="muted" style="margin-left:8px;"></span>
+
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="clTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -158,7 +224,9 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/thirteenthMonth.js?v=tm5"></script>
+  <script src="js/thirteenthMonthCalc.js?v=tm9"></script>
+  <script src="js/thirteenthMonthSlip.js?v=tm9"></script>
+  <script src="js/thirteenthMonth.js?v=tm9"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -1,149 +1,63 @@
 // 13th Month Pay - per "help me see how much is my employee's 13th month pay? only available for
 // super user for now", then "salary should be base on the monthly rate ... not the actual".
 //
-// 13th month = monthly rate x months worked in the year / 12
-//   monthly rate  = MonthlySalary (Hourly staff: DailyRate x 26)
-//   months worked = max(HireDate, Jan 1) -> Dec 31, part months counted by days
-//                   (Apr 10 - Dec 31 = 21/30 + 8 = 8.7). Inactive staff stop at their last
-//                   finalized pay run's PeriodEnd (from the Payroll Ledger).
+// The calculation itself (monthly rate x months worked / 12, less absences and unpaid closure days)
+// lives in js/thirteenthMonthCalc.js, shared with the printable payslip (thirteenth-month-payslip.html).
 // admin_get_thirteenth_month (sql/supabase_payroll_thirteenth_month.sql) supplies the profile and
-// the last pay run date. The ledger pay totals it also returns aren't used.
+// the last pay run date.
 //
-// Mid-year raises: PayrollSalaryChanges (sql/supabase_payroll_salary_changes.sql) - "before
-// EffectiveFrom the salary was PreviousMonthlySalary". Edited in the Salary Changes card below.
-//
-// Absence deduction (Deduct absences checkbox, on by default) - per "add the absence deduction to the
-// 13th month page": admin_get_thirteenth_month_absences (sql/supabase_payroll_thirteenth_month_absences.sql)
-// counts blank/short timesheet days beyond 1 day off a week over the weeks the timesheets were really
-// kept (2026: Sep 7 onward), plus hand-entered extra days from the Extra Absences card
-// (PayrollExtraAbsences, sql/supabase_payroll_thirteenth_month_extra_absences.sql) for the months
-// before timesheets. Deduction = absent days x (monthly rate / 26) / 12.
+// Cards below the table:
+//   Salary Changes - PayrollSalaryChanges (sql/supabase_payroll_salary_changes.sql).
+//   Extra Absences - PayrollExtraAbsences (sql/supabase_payroll_thirteenth_month_extra_absences.sql),
+//                    absent days the timesheets don't show.
+//   Closure Days   - PayrollClosureDays (sql/supabase_payroll_thirteenth_month_closures.sql), unpaid
+//                    store closures, per "they are all no work no pay".
+//   Finalize & Release - PayrollThirteenthMonthPayouts (sql/supabase_payroll_thirteenth_month_payouts.sql):
+//                    locks each employee's payslip (js/thirteenthMonthSlip.js buildThirteenthSlip) and
+//                    shows it in their My Payslips. Rows whose live amount no longer matches the locked
+//                    one get a "Changed since finalized" badge.
 let currentSession = null;
-let rows = [];
-let salaryChanges = [];
-let absences = {};
-
-function formatMoney(value) {
-  const amount = Number(value) || 0;
-  return (amount < 0 ? '-' : '') + '₱' + Math.abs(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function parseDate(key) {
-  return key ? new Date(key + 'T00:00:00') : null;
-}
-
-function shortDate(date, withYear) {
-  return date ? date.toLocaleDateString('en-US', withYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }) : '';
-}
-
-function manilaToday() {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const [y, m, d] = parts.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
+let data = { rows: [], salaryChanges: [], absences: {}, closures: [] };
+let payouts = [];
 
 function selectedYear() {
   return Number(document.getElementById('yearSelect').value) || manilaToday().getFullYear();
 }
 
-// Months from..to inclusive: whole calendar months count 1, part months count days / days-in-month.
-function monthsBetween(from, to) {
-  if (!from || !to || to < from) return 0;
-  let months = 0;
-  for (let y = from.getFullYear(), m = from.getMonth(); y < to.getFullYear() || (y === to.getFullYear() && m <= to.getMonth()); m === 11 ? (y++, m = 0) : m++) {
-    const dim = new Date(y, m + 1, 0).getDate();
-    const first = (y === from.getFullYear() && m === from.getMonth()) ? from.getDate() : 1;
-    const last = (y === to.getFullYear() && m === to.getMonth()) ? to.getDate() : dim;
-    months += (last - first + 1) / dim;
-  }
-  return months;
-}
-
-// ---------------------------------------------------------------- calculation
-
-function compute(r, year) {
-  const yearStart = new Date(year, 0, 1);
-  const yearEnd = new Date(year, 11, 31);
-  const hire = parseDate(r.hire_date);
-  const lastRun = parseDate(r.last_period_end);
-  const flags = [];
-
-  const monthly = r.pay_type === 'Hourly' ? (Number(r.daily_rate) || 0) * 26 : Number(r.monthly_salary) || 0;
-  const from = hire && hire > yearStart ? hire : yearStart;
-  let to = yearEnd;
-  if (!r.is_active) {
-    to = lastRun && lastRun < yearEnd ? lastRun : null;
-    flags.push({ cls: 'badge-danger', text: 'Inactive' });
-    if (!to) flags.push({ cls: 'badge-neutral', text: 'No pay runs this year - end date unknown' });
-  }
-  if (hire && hire > yearEnd) flags.push({ cls: 'badge-neutral', text: `Hired ${shortDate(hire, true)}` });
-  if (!hire) flags.push({ cls: 'badge-warning', text: 'No hire date - assumed Jan 1' });
-  if (r.pay_type === 'Hourly') flags.push({ cls: 'badge-purple', text: 'Hourly' });
-  if (!monthly) flags.push({ cls: 'badge-danger', text: 'No salary on file' });
-
-  // Split the period at each salary change: before a change's date the employee earned its
-  // PreviousMonthlySalary; after the last change, the salary on file.
-  const changes = salaryChanges
-    .filter((c) => c.username === r.username)
-    .map((c) => ({ date: parseDate(c.effective_from), previous: Number(c.previous_monthly_salary) || 0 }))
-    .sort((a, b) => a.date - b.date);
-  const segments = [];
-  if (to) {
-    let segStart = from;
-    changes.forEach((c) => {
-      if (c.date <= segStart || c.date > to) return;
-      segments.push({ rate: c.previous, months: monthsBetween(segStart, new Date(c.date.getFullYear(), c.date.getMonth(), c.date.getDate() - 1)) });
-      segStart = c.date;
-    });
-    // A change before the period starts doesn't matter; one after it ends means the whole period was at the old rate.
-    const later = changes.find((c) => c.date > to);
-    segments.push({ rate: later ? later.previous : monthly, months: monthsBetween(segStart, to) });
-  }
-  const used = segments.filter((s) => s.months > 0);
-  const months = Math.round(used.reduce((s, x) => s + x.months, 0) * 100) / 100;
-  const basic = used.reduce((s, x) => s + x.rate * x.months, 0);
-  if (used.length > 1) flags.push({ cls: 'badge-primary', text: 'Salary changed' });
-
-  const thirteenth = Math.round(basic / 12 * 100) / 100;
-  const abs = absences[r.username];
-  const extraDays = abs ? Number(abs.extra_absent_days) || 0 : 0;
-  const absentDays = (abs ? Number(abs.absent_days) || 0 : 0) + extraDays;
-  const deduction = Math.min(thirteenth, Math.round(absentDays * monthly / 26 / 12 * 100) / 100);
-
+function deductOpts() {
   return {
-    ...r,
-    monthly, months, flags, abs, absentDays, extraDays, deduction,
-    net: Math.round((thirteenth - deduction) * 100) / 100,
-    periodLabel: months ? `${shortDate(from)} - ${shortDate(to)}` : '',
-    formula: used.length ? used.map((s) => `${formatMoney(s.rate)} × ${s.months.toFixed(2)}`).join(' + ') + ' ÷ 12' : '',
-    thirteenth
+    deductAbsences: document.getElementById('absChk').checked,
+    deductClosures: document.getElementById('closChk').checked
   };
 }
 
 function computedList() {
   const year = selectedYear();
   const showInactive = document.getElementById('inactiveChk').checked;
-  return rows
+  const opts = deductOpts();
+  return data.rows
     .filter((r) => showInactive || r.is_active)
-    .map((r) => compute(r, year))
+    .map((r) => computeThirteenth(r, year, data, opts))
     .sort((a, b) => b.thirteenth - a.thirteenth);
-}
-
-function deductOn() {
-  return document.getElementById('absChk').checked;
 }
 
 // The tracked window is the same for everyone (except late hires / leavers), so show the widest one.
 function trackedWindow() {
-  const list = Object.values(absences).filter((a) => a.tracked_from);
+  const list = Object.values(data.absences).filter((a) => a.tracked_from);
   if (!list.length) return null;
   const from = list.map((a) => a.tracked_from).sort()[0];
   const to = list.map((a) => a.tracked_to).sort().slice(-1)[0];
   return { from: parseDate(from), to: parseDate(to) };
+}
+
+function payslipUrl(username) {
+  const opts = deductOpts();
+  const params = new URLSearchParams({ year: String(selectedYear()) });
+  if (username) params.set('u', username);
+  else if (document.getElementById('inactiveChk').checked) params.set('inactive', '1');
+  if (!opts.deductAbsences) params.set('abs', '0');
+  if (!opts.deductClosures) params.set('clos', '0');
+  return `thirteenth-month-payslip.html?${params}`;
 }
 
 // ---------------------------------------------------------------- render
@@ -156,23 +70,44 @@ function moneyCell(value, sub, strong) {
 function render() {
   const year = selectedYear();
   const list = computedList();
-  const deduct = deductOn();
+  const paidBy = new Map(payouts.map((p) => [p.username, p]));
+  if (payouts.length) {
+    list.forEach((r) => {
+      const p = paidBy.get(r.username);
+      if (!p) {
+        if (r.thirteenth > 0) r.flags.push({ cls: 'badge-warning', text: 'Not in finalized list' });
+      } else if (Math.abs(Number(p.net_amount) - r.net) > 0.005) {
+        r.flags.push({ cls: 'badge-warning', text: `Changed since finalized (paid ${formatMoney(p.net_amount)})` });
+      } else {
+        r.flags.push({ cls: 'badge-success', text: 'Finalized' });
+      }
+    });
+  }
+  const { deductAbsences, deductClosures } = deductOpts();
+  const anyDeduct = deductAbsences || deductClosures;
   const gross = list.reduce((s, r) => s + r.thirteenth, 0);
-  const totalDeduction = list.reduce((s, r) => s + r.deduction, 0);
-  const total = deduct ? gross - totalDeduction : gross;
+  const totalAbs = list.reduce((s, r) => s + r.absenceDeduction, 0);
+  const totalClos = list.reduce((s, r) => s + r.closureDeduction, 0);
+  const total = list.reduce((s, r) => s + r.net, 0);
   const win = trackedWindow();
   const noHire = list.filter((r) => !r.hire_date).length;
   const fullYear = list.filter((r) => r.months >= 12).length;
 
   document.getElementById('statTotal').textContent = formatMoney(total);
-  document.getElementById('statTotalSub').textContent = deduct
-    ? `${formatMoney(gross)} less ${formatMoney(totalDeduction)} absences · due by Dec 24, ${year}`
+  const less = [deductAbsences ? `${formatMoney(totalAbs)} absences` : '', deductClosures ? `${formatMoney(totalClos)} closures` : ''].filter(Boolean).join(' + ');
+  document.getElementById('statTotalSub').textContent = anyDeduct
+    ? `${formatMoney(gross)} less ${less} · due by Dec 24, ${year}`
     : `Due on or before Dec 24, ${year}`;
-  document.getElementById('absNote').textContent = !deduct
-    ? 'Absences are not deducted.'
-    : (win
-      ? `Absences come from the timesheets, ${shortDate(win.from)} - ${shortDate(win.to, true)} (the weeks they were fully kept): blank or short days beyond 1 day off a week, plus any Extra Absences below. Deduction = absent days × (monthly rate ÷ 26) ÷ 12. Untick if some blanks were approved leave.`
-      : 'No timesheets for this year yet, so nothing is deducted.');
+  document.getElementById('absNote').textContent = [
+    !deductAbsences
+      ? 'Absences are not deducted.'
+      : (win
+        ? `Absences come from the timesheets, ${shortDate(win.from)} - ${shortDate(win.to, true)} (the weeks they were fully kept): blank or short days beyond 1 day off a week, plus any Extra Absences below. Closure days are not counted as absences. Deduction = absent days × (monthly rate ÷ 26) ÷ 12. Untick if some blanks were approved leave.`
+        : 'No timesheets for this year yet, so no timesheet absences are deducted.'),
+    deductClosures
+      ? (data.closures.length ? `Closure days (unpaid, listed below) inside each person's period are deducted the same way: days × (monthly rate ÷ 26) ÷ 12.` : 'No closure days for this year.')
+      : 'Closure days are not deducted.'
+  ].join(' ');
   document.getElementById('statEmployees').textContent = String(list.filter((r) => r.thirteenth > 0).length);
   document.getElementById('statEmployeesSub').textContent = `${fullYear} worked the whole year`;
   document.getElementById('statNoHire').textContent = String(noHire);
@@ -185,9 +120,11 @@ function render() {
       <th style="text-align:right;">Monthly Rate</th>
       <th style="text-align:right;">Months Worked ${year}</th>
       <th style="text-align:right;">13th Month</th>
-      ${deduct ? `<th style="text-align:right;">Absent Days</th>
-      <th style="text-align:right;">Absence Deduction</th>
-      <th style="text-align:right;">Net 13th Month</th>` : ''}
+      ${deductAbsences ? `<th style="text-align:right;">Absent Days</th>
+      <th style="text-align:right;">Absence Deduction</th>` : ''}
+      ${deductClosures ? `<th style="text-align:right;">Closure Deduction</th>` : ''}
+      ${anyDeduct ? `<th style="text-align:right;">Net 13th Month</th>` : ''}
+      <th class="no-print"></th>
     </tr>`;
 
   const body = list.map((r, i) => {
@@ -199,19 +136,103 @@ function render() {
       <td>${escapeHtml(r.display_name)}<div class="muted" style="font-size:12px;">${escapeHtml(meta)}</div>${badges ? `<div>${badges}</div>` : ''}</td>
       ${moneyCell(r.monthly, r.pay_type === 'Hourly' ? `${formatMoney(r.daily_rate)}/day × 26` : '')}
       <td style="text-align:right;white-space:nowrap;">${r.months ? r.months.toFixed(2) : '<span class="muted">-</span>'}${r.periodLabel ? `<div class="muted" style="font-size:12px;">${escapeHtml(r.periodLabel)}</div>` : ''}</td>
-      ${moneyCell(r.thirteenth, r.formula, !deduct)}
-      ${deduct ? `<td style="text-align:right;white-space:nowrap;">${r.abs ? r.absentDays.toFixed(2) : '<span class="muted">-</span>'}${r.abs ? `<div class="muted" style="font-size:12px;">${[
+      ${moneyCell(r.thirteenth, r.formula, !anyDeduct)}
+      ${deductAbsences ? `<td style="text-align:right;white-space:nowrap;">${r.abs ? r.absentDays.toFixed(2) : '<span class="muted">-</span>'}${r.abs ? `<div class="muted" style="font-size:12px;">${[
         r.abs.tracked_from ? `${Number(r.abs.missed_days).toFixed(2)} missed − ${r.abs.rest_days} days off` : '',
         r.extraDays ? `+ ${r.extraDays.toFixed(2)} extra` : ''].filter(Boolean).join(' ')}</div>` : ''}</td>
-      ${moneyCell(r.deduction ? -r.deduction : 0, r.deduction ? `${r.absentDays.toFixed(2)} × ${formatMoney(r.monthly / 26)} ÷ 12` : '')}
-      ${moneyCell(r.net, '', true)}` : ''}
+      ${moneyCell(r.absenceDeduction ? -r.absenceDeduction : 0, r.absenceDeduction ? `${r.absentDays.toFixed(2)} × ${formatMoney(r.dailyRate)} ÷ 12` : '')}` : ''}
+      ${deductClosures ? moneyCell(r.closureDeduction ? -r.closureDeduction : 0, r.closureDeduction ? `${r.closureDays.length} days × ${formatMoney(r.dailyRate)} ÷ 12` : '') : ''}
+      ${anyDeduct ? moneyCell(r.net, '', true) : ''}
+      <td class="no-print" style="text-align:right;">${r.thirteenth > 0 ? `<a class="btn btn-secondary btn-sm" href="${payslipUrl(r.username)}" target="_blank" rel="noopener">Payslip</a>` : ''}</td>
     </tr>`;
   }).join('');
 
+  const cols = 6 + (deductAbsences ? 2 : 0) + (deductClosures ? 1 : 0) + (anyDeduct ? 1 : 0);
   document.getElementById('tmTableBody').innerHTML = list.length
-    ? body + `<tr><td></td><td><strong>Total</strong></td><td></td><td></td>${moneyCell(gross, '', !deduct)}${deduct
-      ? `<td></td>${moneyCell(-totalDeduction, '', true)}${moneyCell(total, '', true)}` : ''}</tr>`
-    : `<tr><td colspan="${deduct ? 8 : 5}" class="muted">No payroll employees.</td></tr>`;
+    ? body + `<tr><td></td><td><strong>Total</strong></td><td></td><td></td>${moneyCell(gross, '', !anyDeduct)}${deductAbsences
+      ? `<td></td>${moneyCell(-totalAbs, '', true)}` : ''}${deductClosures ? moneyCell(-totalClos, '', true) : ''}${anyDeduct ? moneyCell(total, '', true) : ''}<td class="no-print"></td></tr>`
+    : `<tr><td colspan="${cols}" class="muted">No payroll employees.</td></tr>`;
+
+  document.getElementById('printAllBtn').href = payslipUrl(null);
+  renderFinalize(list);
+}
+
+// ---------------------------------------------------------------- finalize & release card
+
+function renderFinalize(list) {
+  const done = payouts.length > 0;
+  document.getElementById('finalizeOpen').classList.toggle('hidden', done);
+  document.getElementById('finalizeDone').classList.toggle('hidden', !done);
+  document.querySelectorAll('#absChk, #closChk').forEach((el) => { el.disabled = done; });
+  if (!done) return;
+
+  const first = payouts[0];
+  const total = payouts.reduce((s, p) => s + Number(p.net_amount), 0);
+  const when = first.finalized_at ? new Date(first.finalized_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  document.getElementById('fnStatus').innerHTML = `<span class="badge badge-success">Finalized</span> ${payouts.length} payslips, total <strong>${formatMoney(total)}</strong>,
+    paid ${escapeHtml(first.pay_method || '')} on ${escapeHtml(shortDate(parseDate(first.pay_date), true))}.
+    <span class="muted">Finalized ${escapeHtml(when)} by ${escapeHtml(first.finalized_by || '')}. Employees can see theirs in My Payslips; payslips print from the locked copies.</span>`;
+
+  const changed = list.filter((r) => r.flags.some((f) => /^Changed since|^Not in finalized/.test(f.text))).length;
+  const el = document.getElementById('fnChanged');
+  el.textContent = changed
+    ? `${changed} employee(s) now compute differently from what was finalized (see the badges above). The locked payslips are unchanged; unfinalize and finalize again if the new amounts are right.`
+    : '';
+  el.classList.toggle('hidden', !changed);
+}
+
+async function finalizeYear() {
+  const year = selectedYear();
+  const payDate = document.getElementById('fnPayDate').value;
+  const payMethod = document.getElementById('fnMethod').value;
+  if (!payDate) {
+    showMessage('fnMessage', 'Pick the pay date.', true);
+    return;
+  }
+  const preparedBy = currentSession.displayName || currentSession.username;
+  const list = computedList().filter((r) => r.thirteenth > 0);
+  if (!list.length) {
+    showMessage('fnMessage', 'Nothing to finalize.', true);
+    return;
+  }
+  const total = list.reduce((s, r) => s + r.net, 0);
+  if (!confirm(`Finalize ${list.length} payslips for ${year}, total ${formatMoney(total)}, paid ${payMethod} on ${shortDate(parseDate(payDate), true)}?\n\nThey'll be locked as shown and visible to each employee in My Payslips.`)) return;
+
+  const btn = document.getElementById('fnFinalizeBtn');
+  btn.disabled = true;
+  const { data: res, error } = await supabaseClient.rpc('admin_finalize_thirteenth_month', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_year: year,
+    p_pay_date: payDate,
+    p_pay_method: payMethod,
+    p_slips: list.map((r) => buildThirteenthSlip(r, year, { payDate, payMethod, preparedBy }))
+  });
+  btn.disabled = false;
+  const result = res && res[0];
+  if (error || !result || !result.success) {
+    showMessage('fnMessage', error ? error.message : (result ? result.message : 'Could not finalize.'), true);
+    return;
+  }
+  showMessage('fnMessage', result.message, false);
+  await loadData();
+}
+
+async function unfinalizeYear() {
+  const year = selectedYear();
+  if (!confirm(`Unfinalize ${year}? The locked payslips are deleted and disappear from My Payslips until you finalize again. Only do this before paying, or to correct a mistake.`)) return;
+  const { data: res, error } = await supabaseClient.rpc('admin_unfinalize_thirteenth_month', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_year: year
+  });
+  const result = res && res[0];
+  if (error || !result || !result.success) {
+    showMessage('fnMessage', error ? error.message : (result ? result.message : 'Could not unfinalize.'), true);
+    return;
+  }
+  showMessage('fnMessage', result.message, false);
+  await loadData();
 }
 
 function exportCsv() {
@@ -220,12 +241,16 @@ function exportCsv() {
     const s = String(v ?? '').replace(/\s+/g, ' ').trim();
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
-  const deduct = deductOn();
+  const { deductAbsences, deductClosures } = deductOpts();
   const lines = [['Employee', 'Employee No', 'Branch', 'Active', 'Pay Type', 'Hire Date', 'Monthly Rate', `Months Worked ${year}`, '13th Month',
-    ...(deduct ? ['Absent Days', 'Absence Deduction', 'Net 13th Month'] : []), 'Notes'].join(',')];
+    ...(deductAbsences ? ['Absent Days', 'Absence Deduction'] : []),
+    ...(deductClosures ? ['Closure Days', 'Closure Deduction'] : []),
+    'Net 13th Month', 'Notes'].join(',')];
   computedList().forEach((r) => {
     lines.push([r.display_name, r.employee_no, r.branch, r.is_active ? 'Yes' : 'No', r.pay_type, r.hire_date, r.monthly.toFixed(2), r.months.toFixed(2), r.thirteenth.toFixed(2),
-      ...(deduct ? [r.absentDays.toFixed(2), r.deduction.toFixed(2), r.net.toFixed(2)] : []), r.flags.map((f) => f.text).join('; ')].map(csv).join(','));
+      ...(deductAbsences ? [r.absentDays.toFixed(2), r.absenceDeduction.toFixed(2)] : []),
+      ...(deductClosures ? [r.closureDays.length, r.closureDeduction.toFixed(2)] : []),
+      r.net.toFixed(2), r.flags.map((f) => f.text).join('; ')].map(csv).join(','));
   });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -246,64 +271,59 @@ async function loadData() {
   loadingEl.classList.remove('hidden');
   errorEl.classList.add('hidden');
 
-  const [main, changes, abs] = await Promise.all([
-    supabaseClient.rpc('admin_get_thirteenth_month', {
-      p_admin_username: currentSession.username,
-      p_admin_password: currentSession.password,
-      p_year: selectedYear()
-    }),
-    supabaseClient.rpc('admin_list_salary_changes', {
-      p_admin_username: currentSession.username,
-      p_admin_password: currentSession.password
-    }),
-    supabaseClient.rpc('admin_get_thirteenth_month_absences', {
+  const [result, paid] = await Promise.all([
+    loadThirteenthMonthData(currentSession, selectedYear()),
+    supabaseClient.rpc('admin_list_thirteenth_month_payouts', {
       p_admin_username: currentSession.username,
       p_admin_password: currentSession.password,
       p_year: selectedYear()
     })
   ]);
+  if (!result.error && paid.error) result.error = paid.error;
 
   loadingEl.classList.add('hidden');
-  const error = main.error || changes.error || abs.error;
-  if (error) {
-    errorEl.textContent = error.code === 'PGRST202'
-      ? 'This page needs sql/supabase_payroll_thirteenth_month.sql, sql/supabase_payroll_salary_changes.sql and sql/supabase_payroll_thirteenth_month_absences.sql to be run first.'
-      : error.message;
+  if (result.error) {
+    errorEl.textContent = result.error.code === 'PGRST202'
+      ? 'This page needs sql/supabase_payroll_thirteenth_month.sql, sql/supabase_payroll_salary_changes.sql, sql/supabase_payroll_thirteenth_month_extra_absences.sql and sql/supabase_payroll_thirteenth_month_closures.sql and sql/supabase_payroll_thirteenth_month_payouts.sql to be run first.'
+      : result.error.message;
     errorEl.classList.remove('hidden');
     resultsEl.classList.add('hidden');
     return;
   }
 
-  rows = main.data || [];
-  salaryChanges = changes.data || [];
-  absences = {};
-  (abs.data || []).forEach((a) => { absences[a.username] = a; });
+  data = result;
+  payouts = paid.data || [];
+  // A finalized year was locked with the deductions on - show it the same way.
+  if (payouts.length) {
+    document.getElementById('absChk').checked = true;
+    document.getElementById('closChk').checked = true;
+  }
   fillEmployeeSelect();
   render();
   renderChanges();
   renderExtras();
+  renderClosures();
   resultsEl.classList.remove('hidden');
 }
 
 // ---------------------------------------------------------------- salary changes card
 
 function fillEmployeeSelect() {
-  const select = document.getElementById('scEmployee');
-  const current = select.value;
-  select.innerHTML = '<option value="">Choose employee...</option>' + rows
+  const active = data.rows
     .filter((r) => r.is_active)
     .slice()
-    .sort((a, b) => a.display_name.localeCompare(b.display_name))
+    .sort((a, b) => a.display_name.localeCompare(b.display_name));
+
+  const select = document.getElementById('scEmployee');
+  const current = select.value;
+  select.innerHTML = '<option value="">Choose employee...</option>' + active
     .map((r) => `<option value="${escapeHtml(r.username)}">${escapeHtml(r.display_name)} (now ${formatMoney(r.pay_type === 'Hourly' ? r.daily_rate * 26 : r.monthly_salary)})</option>`)
     .join('');
   select.value = current;
 
   const exSelect = document.getElementById('exEmployee');
   const exCurrent = exSelect.value;
-  exSelect.innerHTML = '<option value="">Choose employee...</option>' + rows
-    .filter((r) => r.is_active)
-    .slice()
-    .sort((a, b) => a.display_name.localeCompare(b.display_name))
+  exSelect.innerHTML = '<option value="">Choose employee...</option>' + active
     .map((r) => `<option value="${escapeHtml(r.username)}">${escapeHtml(r.display_name)}</option>`)
     .join('');
   exSelect.value = exCurrent;
@@ -312,8 +332,8 @@ function fillEmployeeSelect() {
 // ---------------------------------------------------------------- extra absences card
 
 function renderExtras() {
-  const nameOf = (u) => (rows.find((r) => r.username === u) || {}).display_name || u;
-  const list = Object.values(absences).filter((a) => Number(a.extra_absent_days) > 0);
+  const nameOf = (u) => (data.rows.find((r) => r.username === u) || {}).display_name || u;
+  const list = Object.values(data.absences).filter((a) => Number(a.extra_absent_days) > 0);
   document.getElementById('exTableBody').innerHTML = list.length
     ? list.map((a) => `<tr>
         <td>${escapeHtml(nameOf(a.username))}</td>
@@ -324,14 +344,14 @@ function renderExtras() {
     : `<tr><td colspan="4" class="muted">No extra absences for ${selectedYear()} - only the timesheets are counted.</td></tr>`;
 }
 
-function showExtraMessage(text, isError) {
-  const el = document.getElementById('exMessage');
+function showMessage(id, text, isError) {
+  const el = document.getElementById(id);
   el.textContent = text;
   el.className = isError ? 'error-text' : 'muted';
 }
 
 async function saveExtra(username, days, notes) {
-  const { data, error } = await supabaseClient.rpc('admin_save_extra_absence', {
+  const { data: res, error } = await supabaseClient.rpc('admin_save_extra_absence', {
     p_admin_username: currentSession.username,
     p_admin_password: currentSession.password,
     p_username: username,
@@ -339,12 +359,12 @@ async function saveExtra(username, days, notes) {
     p_days: days,
     p_notes: notes
   });
-  const result = data && data[0];
+  const result = res && res[0];
   if (error || !result || !result.success) {
-    showExtraMessage(error ? error.message : (result ? result.message : 'Could not save.'), true);
+    showMessage('exMessage', error ? error.message : (result ? result.message : 'Could not save.'), true);
     return false;
   }
-  showExtraMessage(result.message, false);
+  showMessage('exMessage', result.message, false);
   await loadData();
   return true;
 }
@@ -353,7 +373,7 @@ async function onSaveExtra() {
   const username = document.getElementById('exEmployee').value;
   const days = document.getElementById('exDays').value;
   if (!username || days === '' || Number(days) < 0) {
-    showExtraMessage('Pick the employee and enter the absent days (0 removes them).', true);
+    showMessage('exMessage', 'Pick the employee and enter the absent days (0 removes them).', true);
     return;
   }
   const btn = document.getElementById('exSaveBtn');
@@ -363,10 +383,55 @@ async function onSaveExtra() {
   if (ok) ['exDays', 'exNotes'].forEach((id) => { document.getElementById(id).value = ''; });
 }
 
+// ---------------------------------------------------------------- closure days card
+
+function renderClosures() {
+  document.getElementById('clTableBody').innerHTML = data.closures.length
+    ? data.closures.map((c) => `<tr>
+        <td>${escapeHtml(c.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }))}</td>
+        <td class="muted">${escapeHtml(c.notes)}</td>
+        <td style="text-align:right;"><button class="btn btn-secondary btn-sm" data-cl-remove="${escapeHtml(c.key)}" type="button">Remove</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="3" class="muted">No closure days for ${selectedYear()}.</td></tr>`;
+}
+
+async function saveClosure(dateKey, notes, remove) {
+  const { data: res, error } = await supabaseClient.rpc('admin_save_payroll_closure', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_date: dateKey,
+    p_notes: notes,
+    p_remove: remove
+  });
+  const result = res && res[0];
+  if (error || !result || !result.success) {
+    showMessage('clMessage', error ? error.message : (result ? result.message : 'Could not save.'), true);
+    return false;
+  }
+  showMessage('clMessage', result.message, false);
+  await loadData();
+  return true;
+}
+
+async function onSaveClosure() {
+  const dateKey = document.getElementById('clDate').value;
+  if (!dateKey) {
+    showMessage('clMessage', 'Pick the closure date.', true);
+    return;
+  }
+  const btn = document.getElementById('clSaveBtn');
+  btn.disabled = true;
+  const ok = await saveClosure(dateKey, document.getElementById('clNotes').value, false);
+  btn.disabled = false;
+  if (ok) ['clDate', 'clNotes'].forEach((id) => { document.getElementById(id).value = ''; });
+}
+
+// ---------------------------------------------------------------- salary changes card (list)
+
 function renderChanges() {
   const body = document.getElementById('scTableBody');
-  body.innerHTML = salaryChanges.length
-    ? salaryChanges.map((c) => `<tr>
+  body.innerHTML = data.salaryChanges.length
+    ? data.salaryChanges.map((c) => `<tr>
         <td>${escapeHtml(c.display_name)}</td>
         <td>${escapeHtml(shortDate(parseDate(c.effective_from), true))}</td>
         <td style="text-align:right;">${formatMoney(c.previous_monthly_salary)}</td>
@@ -377,23 +442,17 @@ function renderChanges() {
     : '<tr><td colspan="6" class="muted">No salary changes - everyone is counted at the salary on file all year.</td></tr>';
 }
 
-function showChangeMessage(text, isError) {
-  const el = document.getElementById('scMessage');
-  el.textContent = text;
-  el.className = isError ? 'error-text' : 'muted';
-}
-
 async function saveChange() {
   const username = document.getElementById('scEmployee').value;
   const effectiveFrom = document.getElementById('scDate').value;
   const previous = document.getElementById('scPrevious').value;
   if (!username || !effectiveFrom || previous === '') {
-    showChangeMessage('Pick the employee, the date the new salary started, and the salary before it.', true);
+    showMessage('scMessage', 'Pick the employee, the date the new salary started, and the salary before it.', true);
     return;
   }
   const btn = document.getElementById('scSaveBtn');
   btn.disabled = true;
-  const { data, error } = await supabaseClient.rpc('admin_save_salary_change', {
+  const { data: res, error } = await supabaseClient.rpc('admin_save_salary_change', {
     p_admin_username: currentSession.username,
     p_admin_password: currentSession.password,
     p_username: username,
@@ -402,29 +461,29 @@ async function saveChange() {
     p_notes: document.getElementById('scNotes').value
   });
   btn.disabled = false;
-  const result = data && data[0];
+  const result = res && res[0];
   if (error || !result || !result.success) {
-    showChangeMessage(error ? error.message : (result ? result.message : 'Could not save.'), true);
+    showMessage('scMessage', error ? error.message : (result ? result.message : 'Could not save.'), true);
     return;
   }
   ['scDate', 'scPrevious', 'scNotes'].forEach((id) => { document.getElementById(id).value = ''; });
-  showChangeMessage('Saved.', false);
+  showMessage('scMessage', 'Saved.', false);
   await loadData();
 }
 
 async function deleteChange(changeId) {
   if (!confirm('Remove this salary change?')) return;
-  const { data, error } = await supabaseClient.rpc('admin_delete_salary_change', {
+  const { data: res, error } = await supabaseClient.rpc('admin_delete_salary_change', {
     p_admin_username: currentSession.username,
     p_admin_password: currentSession.password,
     p_change_id: changeId
   });
-  const result = data && data[0];
+  const result = res && res[0];
   if (error || !result || !result.success) {
-    showChangeMessage(error ? error.message : (result ? result.message : 'Could not remove.'), true);
+    showMessage('scMessage', error ? error.message : (result ? result.message : 'Could not remove.'), true);
     return;
   }
-  showChangeMessage('Removed.', false);
+  showMessage('scMessage', 'Removed.', false);
   await loadData();
 }
 
@@ -451,12 +510,20 @@ async function deleteChange(changeId) {
   yearSelect.addEventListener('change', loadData);
   document.getElementById('inactiveChk').addEventListener('change', render);
   document.getElementById('absChk').addEventListener('change', render);
+  document.getElementById('closChk').addEventListener('change', render);
   document.getElementById('exSaveBtn').addEventListener('click', onSaveExtra);
   document.getElementById('exTableBody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-ex-remove]');
     if (btn && confirm('Remove these extra absent days?')) saveExtra(btn.dataset.exRemove, 0, '');
   });
+  document.getElementById('clSaveBtn').addEventListener('click', onSaveClosure);
+  document.getElementById('clTableBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cl-remove]');
+    if (btn && confirm('Remove this closure day?')) saveClosure(btn.dataset.clRemove, '', true);
+  });
   document.getElementById('exportBtn').addEventListener('click', exportCsv);
+  document.getElementById('fnFinalizeBtn').addEventListener('click', finalizeYear);
+  document.getElementById('fnUnfinalizeBtn').addEventListener('click', unfinalizeYear);
   document.getElementById('scSaveBtn').addEventListener('click', saveChange);
   document.getElementById('scTableBody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-delete]');
