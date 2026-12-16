@@ -231,6 +231,7 @@ def run(part1, alert, cards, room_props=None, room_front=None):
             if t >= TSW and t < S("outro") - 0.7:
                 location_tag(c, t)
                 tip_cards(c, t, cards)
+                source_tag(c, t)
         if not (t >= S("outro") - 0.2):
             R.draw_caption(c, t)
         surf.flush()
@@ -327,7 +328,7 @@ def part1(c, t, bg1):
 
 def room_props(c, t):
     # "daily portions": 5 little cups appear on the floor between them for tip 3
-    a = S("t3") + 0.3
+    a = S("t4") + 0.3
     if t < a or t > S("outro"): return
     for i in range(5):
         k = ease((t - a - i * 0.15) / 0.3)
@@ -341,10 +342,29 @@ def room_props(c, t):
         label(c, f"DAY {i + 1}", 0, -24, 20)
         c.restore()
 
+V.OUTRO_TOP = "Happy holidays!"
+
+def source_tag(c, t):
+    """Proof for tips 1-2: the source, shown under the card."""
+    if NO_TEXT: return
+    a, b = S("t1") + 0.4, S("t3") - 0.1
+    if not (a < t < b): return
+    k = ease((t - a) / 0.25) * (1 - ease((t - b + 0.25) / 0.25))
+    c.save(); c.set_source_rgba(0, 0, 0, 0.72 * k)
+    lines = ["SOURCE: Chewy.com, reviewed by a veterinarian", "\"How Long Can Fish Go Without Food?\""]
+    c.select_font_face("Archivo Black"); c.set_font_size(30)
+    w = max(c.text_extents(s).width for s in lines) + 50
+    rrect(c, 540 - w / 2, 615, w, 100, 20); c.fill()
+    c.set_source_rgba(1, 1, 1, k)
+    for j, s in enumerate(lines):
+        te = c.text_extents(s); c.move_to(540 - te.width / 2 - te.x_bearing, 655 + j * 42); c.show_text(s)
+    c.restore()
+
 if __name__ == "__main__":
     run(part1, ("stop", "5 DAYS AT ONCE?!", "Leftover food rots and fouls the water"), [
-        ("SKIPPING A FEW DAYS?", "A healthy adult fish will be fine", "1"),
-        ("BEFORE YOU LEAVE", "Water change + clean the filter a few days before", "2"),
-        ("GOING LONGER?", "Small daily portions, someone feeds 1 a day", "3"),
+        ("HOW MANY DAYS?", "Most healthy adult fish: 3 to 5 days without food", "1"),
+        ("EXCEPT", "Baby fish and sick fish need food every day", "2"),
+        ("BEFORE YOU LEAVE", "Water change + clean the filter a few days before", "3"),
+        ("GOING LONGER?", "Small daily portions, someone feeds 1 a day", "4"),
         ("REMEMBER", "No food dump: clean tank + a helper", "+"),
     ], room_front=room_props)
