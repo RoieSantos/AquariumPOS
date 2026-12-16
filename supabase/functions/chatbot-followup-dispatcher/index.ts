@@ -19,7 +19,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import Anthropic from 'npm:@anthropic-ai/sdk@0.124.0';
 import { trackAiUsage } from '../_shared/ai-usage.ts';
 import { getPageAccessToken, hasAnyPageAccessToken } from '../_shared/page-tokens.ts';
-import { isWithinBotSchedule } from '../_shared/bot-schedule.ts';
+import { dateKeyIn, isStoreClosedOn, isWithinBotSchedule, readStoreClosures } from '../_shared/bot-schedule.ts';
 
 const DEFAULT_MODEL = 'claude-sonnet-5';
 const DEFAULT_GRAPH_VERSION = 'v21.0';
@@ -127,6 +127,39 @@ async function detectPendingOrders(supabase: SupabaseClient, settings: Record<st
 // follow-up is a short proactive nudge, not a multi-step conversational turn.
 // ---------------------------------------------------------------------------
 
+// Holiday closures (ChatbotAiSettings.StoreClosures). Dec 16: a check-in on a closure day asked a
+// customer whether to "schedule the Lalamove pickup/delivery" today, because this prompt didn't know
+// the stores were closed. Same rules as holidayClosureLines in _shared/chatbot-engine.ts: mention the
+// closure only when the check-in is about delivery/pickup/order readiness, and the next open day is
+// the earliest possible, never a promise.
+function closureLinesForFollowUp(aiSettings: Record<string, unknown> | null): string[] {
+  const closures = readStoreClosures(aiSettings);
+  if (closures.length === 0) return [];
+  const day = 24 * 3600 * 1000;
+  const today = dateKeyIn('Asia/Manila');
+  const tomorrow = dateKeyIn('Asia/Manila', new Date(Date.now() + day));
+  const closedToday = isStoreClosedOn(closures, today);
+  const closedTomorrow = isStoreClosedOn(closures, tomorrow);
+  if (!closedToday && !closedTomorrow) return [];
+  let nextOpen = closedToday ? today : tomorrow;
+  for (let i = 0; i < 60 && isStoreClosedOn(closures, nextOpen); i++) {
+    nextOpen = dateKeyIn('UTC', new Date(Date.parse(`${nextOpen}T00:00:00Z`) + day));
+  }
+  const fmt = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+  const lines = ['', `HOLIDAY CLOSURE: today is ${fmt(today)}.`];
+  if (closedToday) {
+    lines.push(
+      `- Both stores are CLOSED TODAY${closedTomorrow ? ' and tomorrow' : ''}: nothing is dispatched or picked up - no delivery, no Lalamove booking, no rider, no walk-in or pickup. The earliest possible dispatch is ${fmt(nextOpen)}.`,
+      '- Never ask whether to schedule or book a delivery, Lalamove or pickup now or today, and never invite them to visit today.',
+      `- Only if this check-in is about their delivery, pickup or whether their order is ready: say briefly that we are closed for the holiday break and the earliest it can go out is ${fmt(nextOpen)} if it is ready by then - never as a promise - and that we will message them once it is ready. Otherwise do not mention the closure.`
+    );
+  } else {
+    lines.push(`- TOMORROW the stores are CLOSED (nothing dispatched or picked up). Never suggest or agree to a delivery or pickup tomorrow; if it comes up, the next possible day is ${fmt(nextOpen)}, never as a promise.`);
+  }
+  if (closedTomorrow) lines.push('- Do not say you will check back or follow up "tomorrow" - say you will message them once there is an update.');
+  return lines;
+}
+
 async function composeFollowUpMessage(
   anthropic: Anthropic,
   model: string,
@@ -149,6 +182,7 @@ async function composeFollowUpMessage(
   if (followUpSettings?.FollowUpDirections) {
     lines.push('', 'ADDITIONAL FOLLOW-UP DIRECTIONS FROM THE STORE OWNER:', String(followUpSettings.FollowUpDirections));
   }
+  lines.push(...closureLinesForFollowUp(aiSettings));
   if (recentMessages.length > 0) {
     lines.push('', 'RECENT CONVERSATION (oldest first):');
     for (const m of [...recentMessages].reverse()) {

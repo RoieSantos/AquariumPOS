@@ -1589,7 +1589,8 @@ function holidayClosureLines(aiSettings: Record<string, unknown> | null): string
     '- Customers CAN still order online with you on closed dates: take the order as usual (create_order, pay link, quotes). Tell them the earliest it can be dispatched is the next open day (name that day) - as the earliest possible, not a promise, since custom builds may need more time; staff will confirm the date once it is ready.',
     '- Delivery dates you get from get_delivery_scheduling_options already skip closed dates - never offer or promise a closed date yourself.',
     '- When a customer asks whether we are open, about pickup, or about same-day / tomorrow delivery around these dates, mention the closure plainly and give the next open day. Mention it once in a conversation, not in every reply. A warm "Happy holidays!" is welcome.',
-    '- Anything that truly needs staff (escalate_to_staff) still goes through, but tell the customer staff will get back to them on the next open day, not right away.'
+    '- Anything that truly needs staff (escalate_to_staff) still goes through, but tell the customer staff will get back to them on the next open day, not right away.',
+    ...(closedTomorrow ? ['- Tomorrow is closed too: do not say you or staff will check back, update them or follow up "tomorrow" - say we will message them once there is an update.'] : [])
   ];
 }
 
