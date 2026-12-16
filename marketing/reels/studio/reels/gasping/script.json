@@ -1,0 +1,72 @@
+{
+ "title": "Why are your fish gasping at the top?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Look! My fish are coming up to kiss me!",
+   "at": 0.3,
+   "el": "[delighted] Look! My fish are coming up to kiss me!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Uh... they're not kissing. They're gasping for air.",
+   "gap": 0.3,
+   "el": "[worried] Uh... they're not kissing. They're gasping for air."
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Gasping?! What do I do?!",
+   "gap": 0.3,
+   "el": "[panicking] Gasping?! What do I do?!"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Fish at the surface, mouths open, usually means low oxygen.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Add an air stone, and make sure your filter is moving the water.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Warm water, too many fish, and dirty water all lower oxygen.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "Do a water change, and don't overfeed.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "More bubbles, cleaner water. Got it!",
+   "gap": 0.6,
+   "el": "[relieved] More bubbles, cleaner water. Got it!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

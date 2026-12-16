@@ -1,0 +1,79 @@
+{
+ "title": "Signs your fish is stressed or sick",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My fish is hiding all day! Is it being shy?",
+   "at": 0.3,
+   "el": "[curious] My fish is hiding all day! Is it being shy?"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Hmm. Is it still eating?",
+   "gap": 0.3,
+   "el": "[concerned] Hmm. Is it still eating?"
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Not really...",
+   "gap": 0.3,
+   "el": "[worried] Not really..."
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "That could be a warning sign.",
+   "gap": 0.3,
+   "el": "[seriously] That could be a warning sign."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Watch for hiding, not eating, and fins clamped close to the body.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Gasping at the top, white spots, or rubbing against things.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "First, check your water. Do a water change.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "Still not better? Message us, and we'll help you.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Watch closely, check the water first!",
+   "gap": 0.6,
+   "el": "[determined] Watch closely, check the water first!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "title": "Why your aquarium needs a lid",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Morning! Wait... why is my fish on the floor?!",
+   "at": 0.3,
+   "el": "[shocked] Morning! Wait... why is my fish on the floor?!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Does your tank have a lid?",
+   "gap": 0.3,
+   "el": "[sighs] Does your tank have a lid?"
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "No? Fish can jump?!",
+   "gap": 0.3,
+   "el": "[surprised] No? Fish can jump?!"
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "Some fish are great jumpers!",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Arowanas and bettas are famous jumpers, and many other fish jump too.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "A lid or cover keeps them in, and keeps dust and pets out.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Close the gaps around the filter and the cables too.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Lid on. No more flying fish!",
+   "gap": 0.6,
+   "el": "[laughing] Lid on. No more flying fish!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

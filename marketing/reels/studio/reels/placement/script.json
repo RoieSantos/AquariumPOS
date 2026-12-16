@@ -1,0 +1,72 @@
+{
+ "title": "Where should you put your aquarium?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Perfect spot! Right by the window, in the sun!",
+   "at": 0.3,
+   "el": "[excitedly] Perfect spot! Right by the window, in the sun!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Hmm. Sunny spot, green tank.",
+   "gap": 0.3,
+   "el": "[deadpan] Hmm. Sunny spot, green tank."
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Then where do I put it?",
+   "gap": 0.3,
+   "el": "[confused] Then where do I put it?"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Keep it out of direct sunlight. Sun means algae and hot water.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Water is heavy. One liter is about one kilo, so use a strong, level stand.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Put it near a power outlet, for the filter and the lights.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "And away from busy doors, where people bump into it.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "No sun, strong stand, near an outlet!",
+   "gap": 0.6,
+   "el": "[confidently] No sun, strong stand, near an outlet!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

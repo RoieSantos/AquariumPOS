@@ -1,0 +1,72 @@
+{
+ "title": "Why add live plants to your aquarium?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Plastic plants! They never die, and they never need water!",
+   "at": 0.3,
+   "el": "[proudly] Plastic plants! They never die, and they never need water!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "They're... already underwater.",
+   "gap": 0.3,
+   "el": "[deadpan] They're... already underwater."
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Oh. Right. So why get real ones?",
+   "gap": 0.3,
+   "el": "[embarrassed] Oh. Right. So why get real ones?"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Live plants use up fish waste, so the water stays cleaner.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "They compete with algae for food, so there's less algae.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "They give fish places to hide and rest, so they feel safe.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "And they make oxygen while the light is on.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Cleaner water and happier fish. Real plants it is!",
+   "gap": 0.6,
+   "el": "[excited] Cleaner water and happier fish. Real plants it is!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

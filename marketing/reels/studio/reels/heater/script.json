@@ -1,0 +1,73 @@
+{
+ "title": "Do tropical fish need a heater?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My fish look so slow today. Are they sleepy?",
+   "at": 0.3,
+   "el": "[worried] My fish look so slow today. Are they sleepy?"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Did the water get cold last night?",
+   "gap": 0.3,
+   "el": "[curious] Did the water get cold last night?"
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Cold? This is the Philippines!",
+   "gap": 0.3,
+   "el": "[laughing] Cold? This is the Philippines!"
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "Rainy nights and aircon rooms can still cool down a tank.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Most tropical fish like steady water, around 24 to 28 degrees.",
+   "gap": 0.6,
+   "el": "Most tropical fish like steady water, around twenty-four to twenty-eight degrees."
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Sudden temperature changes stress fish more than anything.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "A heater with a thermostat, and a thermometer, keep it steady.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Steady and warm. Not too hot, not too cold!",
+   "gap": 0.6,
+   "el": "[happily] Steady and warm. Not too hot, not too cold!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

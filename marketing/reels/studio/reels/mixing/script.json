@@ -1,0 +1,72 @@
+{
+ "title": "Can you mix any fish together?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "I'll put my tiny guppies in with my big flowerhorn! Friends!",
+   "at": 0.3,
+   "el": "[cheerfully] I'll put my tiny guppies in with my big flowerhorn! Friends!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Friends... or lunch?",
+   "gap": 0.3,
+   "el": "[deadpan] Friends... or lunch?"
+  },
+  {
+   "who": "cust",
+   "tag": "gulp",
+   "text": "Wait... where did my guppy go?!",
+   "gap": 0.3,
+   "el": "[shocked] Wait... where did my guppy go?!"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Big fish eat small fish. If it fits in the mouth, it's food.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Some fish are aggressive. Keep them away from calm, slow fish.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Check the adult size of every fish, not just the size today.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "Not sure? Ask us before you mix them.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Similar size, similar temper. Got it!",
+   "gap": 0.6,
+   "el": "[nodding] Similar size, similar temper. Got it!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

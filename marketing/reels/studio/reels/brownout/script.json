@@ -1,0 +1,79 @@
+{
+ "title": "Brownout! What happens to your fish?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "Brownout! My filter stopped! Are my fish going to die?!",
+   "at": 0.3,
+   "el": "[panicking] Brownout! My filter stopped! Are my fish going to die?!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Relax. Don't panic.",
+   "gap": 0.3,
+   "el": "[calmly] Relax. Don't panic."
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Should I feed them so they're not stressed?",
+   "gap": 0.3,
+   "el": "[worried] Should I feed them so they're not stressed?"
+  },
+  {
+   "who": "own",
+   "tag": "stop",
+   "text": "No! Don't feed them during a brownout.",
+   "gap": 0.3,
+   "el": "[firmly] No! Don't feed them during a brownout."
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Without the filter, the water slowly runs out of oxygen.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "A battery air pump keeps the bubbles going until the power comes back.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Skip feeding. Leftover food makes the water dirty with no filter running.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "When the power's back, check that your filter and pump restart.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Battery air pump, no food, check the filter. Ready!",
+   "gap": 0.6,
+   "el": "[confidently] Battery air pump, no food, check the filter. Ready!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

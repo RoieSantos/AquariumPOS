@@ -1,0 +1,82 @@
+{
+ "title": "How thick should your aquarium glass be?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My 50 gallon tank cracked at the bottom! Nabasag!",
+   "at": 0.3,
+   "el": "[panicking] My fifty gallon tank cracked at the bottom! Nabasag!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "What glass was it?",
+   "gap": 0.3,
+   "el": "[seriously] What glass was it?"
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Uhh... the thinnest one. It was cheaper!",
+   "gap": 0.3,
+   "el": "[sheepishly] Uhh... the thinnest one. It was cheaper!"
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "That's why. Glass thickness depends on the size of the tank.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "3mm is only for small tanks, up to 24 inches long.",
+   "gap": 0.6,
+   "el": "Three millimeter is only for small tanks, up to twenty-four inches long."
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "6mm with a top brace, up to 20 inches tall and 20 inches wide.",
+   "gap": 0.3,
+   "el": "Six millimeter with a top brace, up to twenty inches tall and twenty inches wide."
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "10mm for up to 24 inches tall, and up to 180 gallons.",
+   "gap": 0.3,
+   "el": "Ten millimeter for up to twenty-four inches tall, and up to a hundred eighty gallons."
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "Bigger than that, 12mm. And rimless tanks need thicker glass.",
+   "gap": 0.3,
+   "el": "Bigger than that, twelve millimeter. And rimless tanks need thicker glass."
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "So never go thinner to save money!",
+   "gap": 0.6,
+   "el": "[nodding] So never go thinner to save money!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Exactly. Follow us for more tips!",
+   "gap": 0.3,
+   "el": "[cheerfully] Exactly. Follow us for more tips!"
+  }
+ ]
+}

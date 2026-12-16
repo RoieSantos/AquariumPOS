@@ -1,0 +1,79 @@
+{
+ "title": "How much water should you change?",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "My tank's dirty! I'll throw out ALL the water and start fresh!",
+   "at": 0.3,
+   "el": "[determined] My tank's dirty! I'll throw out ALL the water and start fresh!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "ALL of it?!",
+   "gap": 0.3,
+   "el": "[shocked] ALL of it?!"
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "That shocks your fish, and throws away the good bacteria.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Then how much do I change?",
+   "gap": 0.3,
+   "el": "[confused] Then how much do I change?"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Change about 10 to 25 percent of the water, once a week.",
+   "gap": 0.6,
+   "el": "Change about ten to twenty-five percent of the water, once a week."
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Use a siphon to suck up dirt from the bottom while you drain.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Refill with dechlorinated water, close to the same temperature.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "Small and regular beats one big change.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "A little every week. Easy!",
+   "gap": 0.6,
+   "el": "[happily] A little every week. Easy!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

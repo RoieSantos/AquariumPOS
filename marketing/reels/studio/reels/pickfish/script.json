@@ -1,0 +1,72 @@
+{
+ "title": "How to pick a healthy fish",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "I want THAT one! The one floating sideways. It's resting!",
+   "at": 0.3,
+   "el": "[excitedly] I want THAT one! The one floating sideways. It's resting!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Hmm... let's pick a different one.",
+   "gap": 0.3,
+   "el": "[awkwardly] Hmm... let's pick a different one."
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "How do I know which fish is healthy?",
+   "gap": 0.3,
+   "el": "[curious] How do I know which fish is healthy?"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Pick a fish that's active and swimming normally.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Clear eyes, fins open, and no white spots or torn fins.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Ask to see it eat. A healthy fish is a hungry fish.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t4",
+   "text": "And avoid tanks with sick or dead fish in them.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Active, clear eyes, open fins, eats well!",
+   "gap": 0.6,
+   "el": "[confidently] Active, clear eyes, open fins, eats well!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}

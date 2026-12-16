@@ -1,0 +1,73 @@
+{
+ "title": "How to add new fish the right way",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "q1",
+   "text": "New fish! Straight from the bag... SPLASH!",
+   "at": 0.3,
+   "el": "[excitedly] New fish! Straight from the bag... SPLASH!"
+  },
+  {
+   "who": "own",
+   "tag": "react",
+   "text": "Wait wait wait! Not like that!",
+   "gap": 0.3,
+   "el": "[panicking] Wait wait wait! Not like that!"
+  },
+  {
+   "who": "cust",
+   "tag": "q2",
+   "text": "Why not? Water is water!",
+   "gap": 0.3,
+   "el": "[confused] Why not? Water is water!"
+  },
+  {
+   "who": "own",
+   "tag": "why",
+   "text": "The water in the bag can be a different temperature. That's a big shock.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Come. Let me show you.",
+   "gap": 0.6
+  },
+  {
+   "who": "own",
+   "tag": "t1",
+   "text": "Float the closed bag in your tank for about 15 to 20 minutes.",
+   "gap": 0.6,
+   "el": "Float the closed bag in your tank for about fifteen to twenty minutes."
+  },
+  {
+   "who": "own",
+   "tag": "t2",
+   "text": "Then add a little tank water into the bag, a few times, every few minutes.",
+   "gap": 0.3
+  },
+  {
+   "who": "own",
+   "tag": "t3",
+   "text": "Net the fish into the tank. Don't pour the bag water in.",
+   "gap": 0.3
+  },
+  {
+   "who": "cust",
+   "tag": "recap",
+   "text": "Float, mix, net. No splash!",
+   "gap": 0.6,
+   "el": "[laughing] Float, mix, net. No splash!"
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Want more tips like this? Follow us for more!",
+   "gap": 0.3,
+   "el": "[cheerfully] Want more tips like this? Follow us for more!"
+  }
+ ]
+}
