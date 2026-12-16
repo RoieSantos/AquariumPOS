@@ -30,30 +30,36 @@
   "text": "Come. Let me show you."
  },
  "06": {
-  "hash": "7b38d2ee2ef5f706",
+  "hash": "d0d861398118dc6f",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "A healthy adult fish can skip a few days of food just fine."
+  "text": "Most healthy adult fish can go three to five days without food."
  },
  "07": {
+  "hash": "9597636671e4ebf0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[seriously] But baby fish and sick fish still need food every day."
+ },
+ "08": {
   "hash": "759b0417c7d633ec",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "Do a water change and clean the filter a few days before you leave."
  },
- "08": {
+ "09": {
   "hash": "58d25dc95ef2a93d",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
   "text": "Going longer? Pack small daily portions, and ask someone to feed one portion a day."
  },
- "09": {
+ "10": {
   "hash": "f056ecc68e442cc6",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[relieved] So no food dump. Just a clean tank and a helper!"
  },
- "10": {
+ "11": {
   "hash": "f4a33a15c2226637",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
