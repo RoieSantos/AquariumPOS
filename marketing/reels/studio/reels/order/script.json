@@ -59,6 +59,24 @@
    "el": "Most tanks take about three to five days. Ten millimeter glass and thicker, about ten to fifteen days."
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Want it rimless? That needs thicker glass.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Using an overhead sump? Tell us, so we add a sump holder to the stand.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Every tank is built to your size, so any size is possible.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Measure, choose, quote. I'm in!",

@@ -62,6 +62,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Why change water? Fish waste builds up as nitrate, and water changes take it out.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Never wash the tank with soap. Even a little can harm your fish.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Keep one bucket just for the aquarium, never for cleaning chemicals.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "A little every week. Easy!",

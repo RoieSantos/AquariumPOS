@@ -55,6 +55,25 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Easy plants to start with: java fern, anubias and java moss.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Tie java fern and anubias onto wood or rock. Don't bury their thick stem.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Plants need light too, about 6 to 8 hours a day.",
+   "gap": 0.4,
+   "el": "Plants need light too, about six to eight hours a day."
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Cleaner water and happier fish. Real plants it is!",

@@ -55,6 +55,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Ask how big it grows, before you buy.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Ask if it gets along with the fish you already have.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Go straight home, and keep the bag out of the hot sun.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Active, clear eyes, open fins, eats well!",

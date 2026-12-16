@@ -55,6 +55,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Fish feel vibrations with their lateral line, a sense that runs along their body.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "Keep the tank away from loud speakers and slamming doors too.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Kids love tapping, so teach them to look, not knock.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Okay. Quiet hellos only!",

@@ -55,6 +55,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Fish jump more when they're scared, or when the water is bad.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "A lid also slows evaporation, so you top up less often.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Don't seal it airtight. Leave a little gap for air.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Lid on. No more flying fish!",

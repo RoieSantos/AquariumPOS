@@ -56,6 +56,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Safety first: unplug the heater before you take it out of the water.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "Put it where the water flows, so the heat spreads evenly.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Too hot is bad too. Keep the tank out of the afternoon sun.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Steady and warm. Not too hot, not too cold!",

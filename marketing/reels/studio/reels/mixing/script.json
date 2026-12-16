@@ -55,6 +55,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Add the peaceful fish first, and the bossy ones last.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Watch for chasing and torn fins in the first few days.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Have a spare tank ready, in case you need to separate them.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Similar size, similar temper. Got it!",

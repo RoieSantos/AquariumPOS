@@ -62,6 +62,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Changed something lately? New fish, new decor or a big water change can stress fish.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Don't guess with medicine. The wrong one can make it worse.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Take a clear photo or video. It helps us see what's wrong.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Watch closely, check the water first!",

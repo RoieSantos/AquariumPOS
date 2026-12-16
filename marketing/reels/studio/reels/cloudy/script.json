@@ -56,6 +56,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Don't add lots of fish while it's cloudy. Add them a few at a time.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "Green cloudy water is different. That's usually algae, from too much light.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Still cloudy after a couple of weeks? Message us and we'll help.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "So I just wait, and don't overfeed!",

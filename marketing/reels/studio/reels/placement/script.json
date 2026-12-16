@@ -55,6 +55,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Leave space behind the tank for the filter, hoses and cables.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Keep it away from aircon vents, so the water temperature stays steady.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Choose the spot before you fill it. A full tank is too heavy to move.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "No sun, strong stand, near an outlet!",

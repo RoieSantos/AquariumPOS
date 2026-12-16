@@ -63,6 +63,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Planted tank? Don't vacuum too deep, or you'll pull up the roots.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "Use a siphon with a squeeze bulb, so you don't start it with your mouth.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Lots of gunk every week? You may be feeding too much.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "New year, clean gravel!",

@@ -62,6 +62,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Long brownout? Gently stir the surface, or do a small water change, to add oxygen.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Canister filter off for hours? Rinse it in tank water before you restart it.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Brownouts happen a lot, so keep a battery air pump ready at home.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Battery air pump, no food, check the filter. Ready!",

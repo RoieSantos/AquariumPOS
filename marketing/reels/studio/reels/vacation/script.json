@@ -64,6 +64,24 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Careful with vacation feeder blocks. They can dirty the water while you're away.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Got an auto feeder? Test it for a few days before you leave.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "And tell your helper: never add extra food to make up for a missed day.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "So no food dump. Just a clean tank and a helper!",

@@ -58,6 +58,25 @@
    "gap": 0.4
   },
   {
+   "who": "own",
+   "tag": "t4",
+   "text": "Arowanas are big jumpers, so always use a tight lid.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t5",
+   "text": "A big tank needs a big filter, so plan the filter with the tank.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "Plan the stand too. A 6 foot tank full of water is very heavy.",
+   "gap": 0.4,
+   "el": "Plan the stand too. A six foot tank full of water is very heavy."
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "Six feet! I'd better plan ahead!",

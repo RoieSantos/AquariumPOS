@@ -65,6 +65,25 @@
    "el": "Bigger than that, twelve millimeter. And rimless tanks need thicker glass."
   },
   {
+   "who": "own",
+   "tag": "t5",
+   "text": "Why? Water is heavy. 50 gallons is about 190 liters, about 190 kilos.",
+   "gap": 0.4,
+   "el": "Why? Water is heavy. Fifty gallons is about a hundred ninety liters, about a hundred ninety kilos."
+  },
+  {
+   "who": "own",
+   "tag": "t6",
+   "text": "The taller the tank, the harder the water pushes on the glass.",
+   "gap": 0.4
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "Send us your size, and we'll pick the safe thickness for you.",
+   "gap": 0.4
+  },
+  {
    "who": "cust",
    "tag": "recap",
    "text": "So never go thinner to save money!",
