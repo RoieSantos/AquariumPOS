@@ -1564,15 +1564,29 @@ function holidayClosureLines(aiSettings: Record<string, unknown> | null): string
   if (upcoming.length === 0) return [];
   const fmt = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'long', day: 'numeric' });
   const closedToday = isStoreClosedOn(upcoming, today);
+  const tomorrow = dateKeyIn('Asia/Manila', new Date(Date.now() + 24 * 3600 * 1000));
+  const closedTomorrow = isStoreClosedOn(upcoming, tomorrow);
+  // First open day on/after a date, so the bot never has to work it out itself.
+  const firstOpenFrom = (key: string) => {
+    for (let i = 0; i < 60 && isStoreClosedOn(upcoming, key); i++) {
+      key = dateKeyIn('UTC', new Date(Date.parse(`${key}T00:00:00Z`) + 24 * 3600 * 1000));
+    }
+    return key;
+  };
+  const nextOpen = firstOpenFrom(closedToday ? today : tomorrow);
+  // Dec 16, AO-00393: an ongoing chat expecting delivery "today" got a status update with no
+  // closure notice, because "first reply in each conversation" read as long past in an old thread.
   return [
     '',
     'HOLIDAY CLOSURES (our physical stores are CLOSED on these dates, both branches):',
     ...upcoming.map((c) => `- ${c.start === c.end ? fmt(c.start) : `${fmt(c.start)} to ${fmt(c.end)}`}${c.note ? ` (${c.note})` : ''}`),
     closedToday
-      ? '- TODAY IS A CLOSURE DAY. Staff are away and you are covering for them - you are the one answering customers today. Early in each conversation (in your first reply, once), tell the customer plainly that both stores are closed today and we are not dispatching orders, BUT we can still take their order now so it is ready and goes out on our next open day (name that day). Then help with what they asked.'
-      : '- Compare CURRENT DATE/TIME with these dates to know whether today (or a date the customer asks about) is closed.',
+      ? `- TODAY IS A CLOSURE DAY. Staff are away and you are covering for them - you are the one answering customers today. Do NOT announce the closure to everyone - only mention it when it matters to what the customer said: they ask whether we are open, want to visit, walk in or pick up, ask about delivery, dispatch or a Lalamove, ask for an update on or the status of an existing order, or their message assumes something will happen today (e.g. "sana ma-deliver today", "punta ako mamaya", "pa-book na ng Lalamove"). Then tell them plainly that both stores are closed today and nothing is dispatched or picked up today, BUT we can still take their order now, and the EARLIEST anything can be dispatched is our next open day, ${fmt(nextOpen)} - as the earliest possible, never as a promise. Say it once per conversation per day, not in every reply. If the customer only asks about products, prices or fishkeeping, just answer - no closure notice. If they are waiting for an order to be delivered or picked up, never suggest it could still go out today. Say the earliest possible dispatch is ${fmt(nextOpen)} IF their order is finished/ready by then, that you do not know yet whether it will be, and that staff will update them once it is ready. Never say or imply it WILL go out on ${fmt(nextOpen)}. Then help with what they asked.`
+      : closedTomorrow
+        ? `- TOMORROW IS A CLOSURE DAY (stores closed, nothing dispatched). If a customer hopes for or asks about delivery or pickup tomorrow, or is waiting on an order, tell them plainly tomorrow is closed, so the earliest possible dispatch is today (only if it is already ready, within store hours) or else ${fmt(nextOpen)} - and only if their order is finished by then; staff will update them once it is ready. Never promise either date, and never agree to, or stay silent on, a hope for delivery tomorrow.`
+        : '- Compare CURRENT DATE/TIME with these dates to know whether today (or a date the customer asks about) is closed.',
     '- On a closed date: the stores are closed for walk-ins and pickup, and NOTHING is dispatched - no store-truck delivery, no Lalamove, no rider pickup, no pickup at the branch. The Lalamove "shop is closed" rule applies all day.',
-    '- Customers CAN still order online with you on closed dates: take the order as usual (create_order, pay link, quotes). Tell them it will be prepared and sent out on the next open day, and name that day.',
+    '- Customers CAN still order online with you on closed dates: take the order as usual (create_order, pay link, quotes). Tell them the earliest it can be dispatched is the next open day (name that day) - as the earliest possible, not a promise, since custom builds may need more time; staff will confirm the date once it is ready.',
     '- Delivery dates you get from get_delivery_scheduling_options already skip closed dates - never offer or promise a closed date yourself.',
     '- When a customer asks whether we are open, about pickup, or about same-day / tomorrow delivery around these dates, mention the closure plainly and give the next open day. Mention it once in a conversation, not in every reply. A warm "Happy holidays!" is welcome.',
     '- Anything that truly needs staff (escalate_to_staff) still goes through, but tell the customer staff will get back to them on the next open day, not right away.'
