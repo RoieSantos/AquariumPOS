@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Pick a fish that's active and swimming normally.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Clear eyes, fins open, and no white spots or torn fins.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Ask to see it eat. A healthy fish is a hungry fish.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "And avoid tanks with sick or dead fish in them.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Active, clear eyes, open fins, eats well!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[confidently] Active, clear eyes, open fins, eats well!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

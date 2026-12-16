@@ -40,33 +40,33 @@
    "who": "own",
    "tag": "t1",
    "text": "Float the closed bag in your tank for about 15 to 20 minutes.",
-   "gap": 2.2,
+   "gap": 1.0,
    "el": "Float the closed bag in your tank for about fifteen to twenty minutes."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Then add a little tank water into the bag, a few times, every few minutes.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Net the fish into the tank. Don't pour the bag water in.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Float, mix, net. No splash!",
-   "gap": 2.3,
+   "gap": 0.5,
    "el": "[laughing] Float, mix, net. No splash!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.2,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

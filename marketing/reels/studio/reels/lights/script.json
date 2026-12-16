@@ -41,33 +41,33 @@
    "who": "own",
    "tag": "t1",
    "text": "Keep the light on about 6 to 8 hours a day.",
-   "gap": 2.2,
+   "gap": 1.0,
    "el": "Keep the light on about six to eight hours a day."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Fish need darkness to rest, just like us.",
-   "gap": 3.2
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Use a timer, and keep the tank out of direct sunlight.",
-   "gap": 3.2
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Lights off at night. Less algae!",
-   "gap": 3.2,
+   "gap": 0.5,
    "el": "[happily] Lights off at night. Less algae!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.2,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

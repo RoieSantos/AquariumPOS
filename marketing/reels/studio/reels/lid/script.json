@@ -40,32 +40,32 @@
    "who": "own",
    "tag": "t1",
    "text": "Arowanas and bettas are famous jumpers, and many other fish jump too.",
-   "gap": 2.8000000000000003
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "A lid or cover keeps them in, and keeps dust and pets out.",
-   "gap": 2.6
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Close the gaps around the filter and the cables too.",
-   "gap": 2.6
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Lid on. No more flying fish!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[laughing] Lid on. No more flying fish!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

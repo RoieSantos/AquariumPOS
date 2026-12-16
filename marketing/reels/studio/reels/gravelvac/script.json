@@ -48,32 +48,32 @@
    "who": "own",
    "tag": "t1",
    "text": "Use a gravel vacuum, a siphon tube, when you do your water change.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Push it into the gravel. The dirt gets sucked out, the gravel falls back.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Do one section each week, so you don't disturb everything at once.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "New year, clean gravel!",
-   "gap": 2.3,
+   "gap": 0.5,
    "el": "[cheerfully] New year, clean gravel!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Happy New Year! Follow us for more tips!",
-   "gap": 1.2,
+   "gap": 0.7,
    "el": "[cheerfully] Happy New Year! Follow us for more tips!"
   }
  ]

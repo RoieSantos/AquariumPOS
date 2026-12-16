@@ -41,32 +41,32 @@
    "who": "own",
    "tag": "t1",
    "text": "In a new tank, bacteria are still settling in. That can make the water cloudy.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "It usually clears up by itself. Don't overfeed while you wait.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Cloudy right after filling? Rinse new gravel well before you add it.",
-   "gap": 2.3
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "So I just wait, and don't overfeed!",
-   "gap": 2.3,
+   "gap": 0.5,
    "el": "[relieved] So I just wait, and don't overfeed!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.2,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

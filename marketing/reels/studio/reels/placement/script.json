@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Keep it out of direct sunlight. Sun means algae and hot water.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Water is heavy. One liter is about one kilo, so use a strong, level stand.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Put it near a power outlet, for the filter and the lights.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "And away from busy doors, where people bump into it.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "No sun, strong stand, near an outlet!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[confidently] No sun, strong stand, near an outlet!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

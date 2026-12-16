@@ -41,40 +41,40 @@
    "who": "own",
    "tag": "t1",
    "text": "Most healthy adult fish can go 3 to 5 days without food.",
-   "gap": 2.2,
+   "gap": 1.0,
    "el": "Most healthy adult fish can go three to five days without food."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "But baby fish and sick fish still need food every day.",
-   "gap": 2.6,
+   "gap": 0.4,
    "el": "[seriously] But baby fish and sick fish still need food every day."
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Do a water change and clean the filter a few days before you leave.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Going longer? Pack small daily portions, and ask someone to feed one portion a day.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "So no food dump. Just a clean tank and a helper!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[relieved] So no food dump. Just a clean tank and a helper!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Happy holidays! Follow us for more tips!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Happy holidays! Follow us for more tips!"
   }
  ]

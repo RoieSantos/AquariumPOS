@@ -40,33 +40,33 @@
    "who": "own",
    "tag": "t1",
    "text": "Most tropical fish like steady water, around 24 to 28 degrees.",
-   "gap": 2.8000000000000003,
+   "gap": 1.0,
    "el": "Most tropical fish like steady water, around twenty-four to twenty-eight degrees."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Sudden temperature changes stress fish more than anything.",
-   "gap": 2.6
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "A heater with a thermostat, and a thermometer, keep it steady.",
-   "gap": 2.6
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Steady and warm. Not too hot, not too cold!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[happily] Steady and warm. Not too hot, not too cold!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

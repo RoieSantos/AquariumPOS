@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Big fish eat small fish. If it fits in the mouth, it's food.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Some fish are aggressive. Keep them away from calm, slow fish.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Check the adult size of every fish, not just the size today.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Not sure? Ask us before you mix them.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Similar size, similar temper. Got it!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[nodding] Similar size, similar temper. Got it!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

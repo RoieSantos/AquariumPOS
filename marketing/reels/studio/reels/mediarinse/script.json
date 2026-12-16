@@ -40,32 +40,32 @@
    "who": "own",
    "tag": "t1",
    "text": "Tap water has chlorine, and it kills those bacteria.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Rinse the sponge gently in old tank water, from your water change.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Don't replace all the filter media at once. Change a little at a time.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Tank water only. Gentle squeeze!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[confidently] Tank water only. Gentle squeeze!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

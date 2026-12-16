@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Fish at the surface, mouths open, usually means low oxygen.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Add an air stone, and make sure your filter is moving the water.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Warm water, too many fish, and dirty water all lower oxygen.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Do a water change, and don't overfeed.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "More bubbles, cleaner water. Got it!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[relieved] More bubbles, cleaner water. Got it!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

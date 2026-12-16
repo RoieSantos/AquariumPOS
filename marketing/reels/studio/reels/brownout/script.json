@@ -41,38 +41,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Without the filter, the water slowly runs out of oxygen.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "A battery air pump keeps the bubbles going until the power comes back.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Skip feeding. Leftover food makes the water dirty with no filter running.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "When the power's back, check that your filter and pump restart.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Battery air pump, no food, check the filter. Ready!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[confidently] Battery air pump, no food, check the filter. Ready!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

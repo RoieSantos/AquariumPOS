@@ -34,38 +34,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Live plants use up fish waste, so the water stays cleaner.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "They compete with algae for food, so there's less algae.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "They give fish places to hide and rest, so they feel safe.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "And they make oxygen while the light is on.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Cleaner water and happier fish. Real plants it is!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[excited] Cleaner water and happier fish. Real plants it is!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

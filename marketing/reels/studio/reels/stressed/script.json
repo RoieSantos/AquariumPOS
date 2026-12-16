@@ -41,38 +41,38 @@
    "who": "own",
    "tag": "t1",
    "text": "Watch for hiding, not eating, and fins clamped close to the body.",
-   "gap": 2.2
+   "gap": 1.0
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Gasping at the top, white spots, or rubbing against things.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "First, check your water. Do a water change.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Still not better? Message us, and we'll help you.",
-   "gap": 2.0
+   "gap": 0.4
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Watch closely, check the water first!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[determined] Watch closely, check the water first!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Want more tips like this? Follow us for more!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Want more tips like this? Follow us for more!"
   }
  ]

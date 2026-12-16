@@ -34,42 +34,42 @@
    "who": "own",
    "tag": "t1",
    "text": "Step 1: measure your space. Length, width and height.",
-   "gap": 2.2,
+   "gap": 1.0,
    "el": "Step one: measure your space. Length, width and height."
   },
   {
    "who": "own",
    "tag": "t2",
    "text": "Step 2: choose your glass, black or clear sealant, and a stand.",
-   "gap": 2.0,
+   "gap": 0.4,
    "el": "Step two: choose your glass, black or clear sealant, and a stand."
   },
   {
    "who": "own",
    "tag": "t3",
    "text": "Step 3: send us your size and we'll give you a quote.",
-   "gap": 2.0,
+   "gap": 0.4,
    "el": "Step three: send us your size and we'll give you a quote."
   },
   {
    "who": "own",
    "tag": "t4",
    "text": "Most tanks take about 3 to 5 days. 10mm glass and thicker, about 10 to 15 days.",
-   "gap": 2.0,
+   "gap": 0.4,
    "el": "Most tanks take about three to five days. Ten millimeter glass and thicker, about ten to fifteen days."
   },
   {
    "who": "cust",
    "tag": "recap",
    "text": "Measure, choose, quote. I'm in!",
-   "gap": 2.0,
+   "gap": 0.5,
    "el": "[excited] Measure, choose, quote. I'm in!"
   },
   {
    "who": "own",
    "tag": "outro",
    "text": "Send us your size! And follow us for more tips!",
-   "gap": 1.0,
+   "gap": 0.7,
    "el": "[cheerfully] Send us your size! And follow us for more tips!"
   }
  ]
