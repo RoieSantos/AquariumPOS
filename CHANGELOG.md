@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-16
 
+- **Month batch: more informational content per Roie:** 3 extra spoken tips + cards per Reel (e.g. feeder blocks, no soap, lateral line, heater safety, easy plants); all 21 re-rendered, now 48-62 s; drafts' Alice scripts updated.
 - **Month batch re-timed per Roie (dull pauses):** cut the 2-3 s silent holds between tip lines back to the old Reels' pacing (0.4-1.0 s); all 21 re-rendered, now 35-46 s. Timing only, no voice changes.
 - **Vacation Reel (Dec 25) redone per Roie:** now says most healthy adult fish can go 3-5 days without food, but baby and sick fish need food every day; shows the vet-reviewed Chewy source on screen and links it in the caption; end screen says "Happy holidays!" (`render2.OUTRO_TOP`, default unchanged).
 - **Month of stickman Reels built (21, Dec 25 - Jan 16, 8 PM both Pages), waiting in `marketing/reels/review/` for Roie's approval:** vacation, waterchange, dechlor, brownout, tapglass, gravelvac, acclimate, mediarinse, lights, thickness, placement, gasping, cloudy, order, mixing, heater, arowana, stressed, lid, plants, pickfish. New `render_<name>.py` per Reel (arowana's is `render_arowana2.py`); general-care tips written by Claude per Roie's OK, he checks the facts at approval.

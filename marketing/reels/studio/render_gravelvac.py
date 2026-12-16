@@ -494,5 +494,8 @@ if __name__ == "__main__":
         ("GRAVEL VACUUM", "A siphon tube, when you do your water change", "1"),
         ("HOW IT WORKS", "Dirt gets sucked out, gravel falls back", "2"),
         ("ONE SECTION A WEEK", "So you don't disturb everything at once", "3"),
+        ("PLANTED TANK?", "Stay shallow around roots", "4"),
+        ("START IT SAFELY", "Use a bulb, not your mouth", "5"),
+        ("TOO MUCH GUNK?", "You may be overfeeding", "6"),
         ("NEW YEAR", "Clean gravel, happy fish!", "+"),
     ], room_front=room_confetti)

@@ -376,5 +376,8 @@ if __name__ == "__main__":
         ("MORE AIR", "Add an air stone, keep the filter moving water", "2"),
         ("WHAT LOWERS OXYGEN", "Warm water, too many fish, dirty water", "3"),
         ("FIX IT", "Do a water change, and don't overfeed", "4"),
+        ("SURFACE MOVEMENT", "That's where oxygen gets in", "5"),
+        ("HOT DAYS", "Warm water holds less oxygen", "6"),
+        ("STILL GASPING?", "Message us", "7"),
         ("REMEMBER", "More bubbles, cleaner water", "+"),
     ], room_front=room_front)

@@ -371,5 +371,8 @@ if __name__ == "__main__":
         ("MOST TROPICAL FISH", "Steady water, around 24 to 28 degrees C", "1"),
         ("AVOID", "Sudden temperature changes stress fish", "2"),
         ("KEEP IT STEADY", "A heater with a thermostat + a thermometer", "3"),
+        ("SAFETY FIRST", "Unplug before taking it out", "4"),
+        ("NEAR THE FLOW", "So the heat spreads evenly", "5"),
+        ("NOT TOO HOT", "Avoid the afternoon sun", "6"),
         ("REMEMBER", "Steady and warm: not too hot, not too cold", "+"),
     ])

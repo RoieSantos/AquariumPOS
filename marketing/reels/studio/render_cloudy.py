@@ -421,5 +421,8 @@ if __name__ == "__main__":
         ("NEW TANK", "Bacteria are still settling in", "1"),
         ("BE PATIENT", "It usually clears by itself. Don't overfeed", "2"),
         ("CLOUDY AFTER FILLING?", "Rinse new gravel well before adding it", "3"),
+        ("FEW FISH FIRST", "Add them slowly", "4"),
+        ("GREEN?", "Usually algae from too much light", "5"),
+        ("STILL CLOUDY?", "Message us", "6"),
         ("REMEMBER", "Wait, and don't overfeed", "+"),
     ], room_front=room_front)

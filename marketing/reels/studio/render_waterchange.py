@@ -339,5 +339,8 @@ if __name__ == "__main__":
         ("CLEAN THE BOTTOM", "Siphon the dirt while you drain", "2"),
         ("REFILL", "Dechlorinated water, about the same temperature", "3"),
         ("THE RULE", "Small and regular beats one big change", "4"),
+        ("WHY CHANGE WATER?", "It removes nitrate from fish waste", "5"),
+        ("NO SOAP!", "Even a little can harm fish", "6"),
+        ("ONE BUCKET", "Aquarium only, no cleaning chemicals", "7"),
         ("REMEMBER", "A little every week", "+"),
     ], room_props=room_back)

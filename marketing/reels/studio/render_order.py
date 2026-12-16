@@ -421,5 +421,8 @@ if __name__ == "__main__":
         ("STEP 2: CHOOSE", "Glass, black or clear sealant, and a stand", "2"),
         ("STEP 3: GET A QUOTE", "Send us your size", "3"),
         ("HOW LONG?", "Most tanks 3-5 days. 10mm+ glass: 10-15 days", "4"),
+        ("RIMLESS?", "Needs thicker glass", "5"),
+        ("USING A SUMP?", "We add a sump holder to the stand", "6"),
+        ("ANY SIZE", "Built to your size", "7"),
         ("EASY!", "Measure, choose, quote", "+"),
     ], room_front=room_front)

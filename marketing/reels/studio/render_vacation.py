@@ -366,5 +366,8 @@ if __name__ == "__main__":
         ("EXCEPT", "Baby fish and sick fish need food every day", "2"),
         ("BEFORE YOU LEAVE", "Water change + clean the filter a few days before", "3"),
         ("GOING LONGER?", "Small daily portions, someone feeds 1 a day", "4"),
+        ("FEEDER BLOCKS?", "Careful: they can dirty the water", "5"),
+        ("AUTO FEEDER?", "Test it a few days before you leave", "6"),
+        ("TELL YOUR HELPER", "Never add extra for a missed day", "7"),
         ("REMEMBER", "No food dump: clean tank + a helper", "+"),
     ], room_front=room_props)

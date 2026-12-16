@@ -362,5 +362,8 @@ if __name__ == "__main__":
         ("ALSO", "Gasping at the top, white spots, rubbing on things", "2"),
         ("FIRST", "Check your water + do a water change", "3"),
         ("STILL NOT BETTER?", "Message us, and we'll help you", "4"),
+        ("ANYTHING NEW?", "New fish, decor or big changes", "5"),
+        ("DON'T GUESS", "Wrong medicine can make it worse", "6"),
+        ("SEND A VIDEO", "It helps us help you", "7"),
         ("REMEMBER", "Watch closely, check the water first", "+"),
     ])

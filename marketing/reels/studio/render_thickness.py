@@ -402,5 +402,8 @@ if __name__ == "__main__":
         ("6MM + TOP BRACE", "Up to 20 in tall and 20 in wide", "2"),
         ("10MM", "Up to 24 in tall and up to 180 gallons", "3"),
         ("12MM", "Bigger than that. Rimless needs thicker glass", "4"),
+        ("WHY?", "50 gal = about 190 kg of water", "5"),
+        ("TALLER = MORE PRESSURE", "Height matters most", "6"),
+        ("WE'LL PICK IT", "Send us your size", "7"),
         ("REMEMBER", "Never go thinner to save money", "+"),
     ], room_front=room_front)

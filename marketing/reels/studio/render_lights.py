@@ -444,5 +444,8 @@ if __name__ == "__main__":
         ("LIGHT TIME", "About 6 to 8 hours a day", "1"),
         ("LET THEM REST", "Fish need darkness, just like us", "2"),
         ("USE A TIMER", "And keep the tank out of direct sunlight", "3"),
+        ("CLEAN IT OFF", "Algae scraper, no soap", "4"),
+        ("FEED LESS", "Extra food feeds algae too", "5"),
+        ("ADD PLANTS", "They compete with algae", "6"),
         ("REMEMBER", "Lights off at night. Less algae!", "+"),
     ], room_front=room_front)

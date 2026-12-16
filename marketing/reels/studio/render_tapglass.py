@@ -437,5 +437,8 @@ if __name__ == "__main__":
         ("LOUD UNDERWATER", "Sound travels very well through water", "1"),
         ("STRESS", "Stressed fish get sick more easily", "2"),
         ("SAY HI QUIETLY", "Sit close and watch. They'll come to you", "3"),
+        ("FISH FEEL SOUND", "The lateral line feels vibrations", "4"),
+        ("LOUD NOISES", "Keep speakers and slamming doors away", "5"),
+        ("KIDS TOO", "Look, don't knock", "6"),
         ("REMEMBER", "Quiet hellos only. No tapping!", "+"),
     ], room_front=room_front)

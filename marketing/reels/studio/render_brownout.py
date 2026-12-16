@@ -362,5 +362,8 @@ if __name__ == "__main__":
         ("BATTERY AIR PUMP", "Keeps the bubbles going until the power's back", "2"),
         ("SKIP FEEDING", "Leftover food dirties the water with no filter", "3"),
         ("POWER'S BACK?", "Check that your filter and pump restart", "4"),
+        ("LONG BROWNOUT?", "Stir the surface or do a small water change", "5"),
+        ("CANISTER FILTER?", "Off for hours? Rinse it before restarting", "6"),
+        ("BE READY", "Keep a battery air pump at home", "7"),
         ("REMEMBER", "Air pump, no food, check the filter", "+"),
     ], room_props=room_back, room_front=room_front)

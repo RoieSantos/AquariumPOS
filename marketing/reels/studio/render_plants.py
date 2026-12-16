@@ -421,5 +421,8 @@ if __name__ == "__main__":
         ("LESS ALGAE", "Plants compete with algae for food", "2"),
         ("SAFE, HAPPY FISH", "Places to hide and rest", "3"),
         ("OXYGEN", "Plants make oxygen while the light is on", "4"),
+        ("EASY STARTERS", "Java fern, anubias, java moss", "5"),
+        ("DON'T BURY", "Tie them to wood or rock", "6"),
+        ("PLANTS NEED LIGHT", "About 6-8 hours a day", "7"),
         ("REAL PLANTS!", "Cleaner water and happier fish", "+"),
     ], room_front=room_front)

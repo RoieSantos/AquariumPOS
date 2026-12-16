@@ -407,5 +407,8 @@ if __name__ == "__main__":
         ("STRONG, LEVEL STAND", "Water is heavy: 1 liter is about 1 kilo", "2"),
         ("NEAR AN OUTLET", "For the filter and the lights", "3"),
         ("AWAY FROM BUSY DOORS", "So nobody bumps into it", "4"),
+        ("LEAVE SPACE", "Room for filter, hoses and cables", "5"),
+        ("NO AIRCON BLAST", "Keep the temperature steady", "6"),
+        ("CHOOSE FIRST", "A full tank is too heavy to move", "7"),
         ("REMEMBER", "No sun, strong stand, near an outlet", "+"),
     ], room_front=room_front)

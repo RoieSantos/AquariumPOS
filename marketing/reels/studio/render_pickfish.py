@@ -356,5 +356,8 @@ if __name__ == "__main__":
         ("LOOK CLOSELY", "Clear eyes, fins open, no white spots or torn fins", "2"),
         ("ASK TO SEE IT EAT", "A healthy fish is a hungry fish", "3"),
         ("AVOID", "Tanks with sick or dead fish in them", "4"),
+        ("ADULT SIZE?", "Ask before you buy", "5"),
+        ("TANK MATES?", "Ask if they get along", "6"),
+        ("TRIP HOME", "Straight home, bag in the shade", "7"),
         ("CHECKLIST", "Active, clear eyes, open fins, eats well", "+"),
     ])

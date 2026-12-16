@@ -423,5 +423,8 @@ if __name__ == "__main__":
         ("TEMPER", "Keep aggressive fish away from calm, slow fish", "2"),
         ("ADULT SIZE", "Check how big every fish will grow, not just today", "3"),
         ("NOT SURE?", "Ask us before you mix them", "4"),
+        ("ORDER MATTERS", "Peaceful first, bossy last", "5"),
+        ("WATCH THEM", "Chasing or torn fins = trouble", "6"),
+        ("BACKUP PLAN", "A spare tank to separate them", "7"),
         ("REMEMBER", "Similar size, similar temper", "+"),
     ])

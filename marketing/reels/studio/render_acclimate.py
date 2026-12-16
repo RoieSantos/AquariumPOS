@@ -471,5 +471,8 @@ if __name__ == "__main__":
         ("FLOAT THE BAG", "Closed bag in your tank, 15 to 20 minutes", "1"),
         ("MIX SLOWLY", "Add a little tank water to the bag, a few times", "2"),
         ("NET, DON'T POUR", "Net the fish in. Don't pour the bag water in", "3"),
+        ("LIGHTS OFF", "Helps new fish settle", "4"),
+        ("NO FOOD YET", "Start feeding the next day", "5"),
+        ("A FEW AT A TIME", "So your filter can keep up", "6"),
         ("REMEMBER", "Float, mix, net. No splash!", "+"),
     ], room_front=room_front)

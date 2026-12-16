@@ -339,5 +339,8 @@ if __name__ == "__main__":
         ("CHLORINE", "Burns fish gills + kills the good bacteria in your filter", "1"),
         ("CHLORAMINE", "Doesn't go away just by letting the water sit", "2"),
         ("THE FIX", "Water conditioner, the dose on the bottle, every time", "3"),
+        ("WHEN?", "Treat new water before adding it", "4"),
+        ("TOP-UPS TOO", "Treat any new tap water", "5"),
+        ("SAME TEMP", "Match new water to the tank", "6"),
         ("REMEMBER", "A few drops, every water change", "+"),
     ], room_front=room_front)

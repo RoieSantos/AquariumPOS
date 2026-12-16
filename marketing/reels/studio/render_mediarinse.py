@@ -342,5 +342,8 @@ if __name__ == "__main__":
         ("TAP WATER", "Its chlorine kills those good bacteria", "1"),
         ("RINSE IT RIGHT", "Gently, in old tank water from your water change", "2"),
         ("DON'T SWAP IT ALL", "Change a little filter media at a time", "3"),
+        ("WHEN TO CLEAN?", "When the flow slows down", "4"),
+        ("SPREAD IT OUT", "Not on the same day as a big gravel clean", "5"),
+        ("NOT BRAND NEW", "A little brown is fine", "6"),
         ("REMEMBER", "Tank water only, gentle squeeze", "+"),
     ], room_front=room_front)

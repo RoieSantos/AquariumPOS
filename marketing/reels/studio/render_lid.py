@@ -383,5 +383,8 @@ if __name__ == "__main__":
         ("FAMOUS JUMPERS", "Arowanas, bettas, and many other fish", "1"),
         ("USE A LID", "Keeps fish in, and dust and pets out", "2"),
         ("CLOSE THE GAPS", "Around the filter and the cables too", "3"),
+        ("WHY THEY JUMP", "Fear or bad water", "4"),
+        ("LESS EVAPORATION", "Top up less often", "5"),
+        ("LEAVE SOME AIR", "Don't seal it airtight", "6"),
         ("REMEMBER", "Lid on: no more flying fish!", "+"),
     ])

@@ -412,5 +412,8 @@ if __name__ == "__main__":
         ("LENGTH", "An adult needs a tank at least 6 ft long", "1"),
         ("WIDTH", "20 to 24 inches, so it can turn around", "2"),
         ("HEIGHT", "Depends on your setup. We build custom tanks!", "3"),
+        ("JUMPER!", "Always use a tight lid", "4"),
+        ("BIG FILTER", "Plan it with the tank", "5"),
+        ("STRONG STAND", "A 6 ft tank is very heavy", "6"),
         ("PLAN AHEAD", "Baby now, up to about 3 ft later", "+"),
     ], room_front=room_front)
