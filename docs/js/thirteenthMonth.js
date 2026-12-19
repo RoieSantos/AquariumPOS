@@ -81,6 +81,11 @@ function render() {
       } else {
         r.flags.push({ cls: 'badge-success', text: 'Finalized' });
       }
+      if (p) {
+        r.flags.push(p.signed_at
+          ? { cls: 'badge-success', text: `Signed ${new Date(p.signed_at).toLocaleDateString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })}` }
+          : { cls: 'badge-warning', text: 'Not signed yet' });
+      }
     });
   }
   const { deductAbsences, deductClosures } = deductOpts();
@@ -171,7 +176,9 @@ function renderFinalize(list) {
   const when = first.finalized_at ? new Date(first.finalized_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
   document.getElementById('fnStatus').innerHTML = `<span class="badge badge-success">Finalized</span> ${payouts.length} payslips, total <strong>${formatMoney(total)}</strong>,
     paid ${escapeHtml(first.pay_method || '')} on ${escapeHtml(shortDate(parseDate(first.pay_date), true))}.
-    <span class="muted">Finalized ${escapeHtml(when)} by ${escapeHtml(first.finalized_by || '')}. Employees can see theirs in My Payslips; payslips print from the locked copies.</span>`;
+    <span class="muted">Finalized ${escapeHtml(when)} by ${escapeHtml(first.finalized_by || '')}. Employees can see theirs in My Payslips; payslips print from the locked copies.</span>
+    <div style="margin-top:6px;"><strong>Signed online: ${payouts.filter((p) => p.signed_at).length} of ${payouts.length}</strong>${payouts.some((p) => !p.signed_at)
+      ? ` <span class="muted">- not yet: ${escapeHtml(payouts.filter((p) => !p.signed_at).map((p) => (p.slip && p.slip.displayName) || p.username).join(', '))}</span>` : ''}</div>`;
 
   const changed = list.filter((r) => r.flags.some((f) => /^Changed since|^Not in finalized/.test(f.text))).length;
   const el = document.getElementById('fnChanged');

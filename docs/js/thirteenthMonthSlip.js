@@ -81,18 +81,28 @@ function ensureThirteenthSlipStyle() {
     .tm-slip .tm-draft { color: var(--danger, #b42318); font-weight: 700; }
     .tm-sign-date { margin-top: 18px; font-size: 13px; color: var(--neutral, #555); }
     .tm-sign-date span { display: inline-block; min-width: 140px; border-bottom: 1px solid var(--neutral, #333); margin-left: 6px; }
+    .tm-sig-img { display: block; height: 56px; max-width: 220px; margin: 0 auto -6px; object-fit: contain; }
+    .tm-sig-note { font-size: 11px; margin-top: 4px; }
     @media print { .tm-slip .print-signature-row { margin-top: 40px; } }
   `;
   document.head.appendChild(style);
 }
 
-// opts: { letterheadHtml, draft, payDateText (overrides slip.payDate, for drafts) }
+// When the employee signed online (sql/supabase_payroll_thirteenth_month_signatures.sql), print their signature and
+// the date/time on the Received By line.
+function tmSignedAtText(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+// opts: { letterheadHtml, draft, payDateText (overrides slip.payDate, for drafts), signatureImage, signedAt }
 function thirteenthSlipHtml(s, opts) {
   ensureThirteenthSlipStyle();
   const o = opts || {};
   const cycle = s.payCycle === 'SemiMonthly' ? 'Semi-Monthly' : (s.payCycle || '');
   const rateNote = s.payType === 'Hourly' ? ` (${tmSlipMoney(s.dailyRateOnFile)}/day × 26)` : '';
   const payDate = o.payDateText !== undefined ? o.payDateText : tmSlipDate(s.payDate, 'long');
+  const signed = !!(o.signatureImage && o.signedAt && String(o.signatureImage).startsWith('data:image/png;base64,'));
 
   const segRows = (s.segments || []).map((g) => `
     <tr>
@@ -165,10 +175,12 @@ function thirteenthSlipHtml(s, opts) {
           <div class="tm-sign-date">Date:<span></span></div>
         </div>
         <div class="print-signature-block">
+          ${signed ? `<img class="tm-sig-img" src="${tmSlipEsc(o.signatureImage)}" alt="Signature">` : ''}
           <div class="print-signature-name">${tmSlipEsc(s.displayName)}</div>
           <div class="print-signature-line"></div>
           <div class="print-signature-label">Received By (Employee Signature)</div>
-          <div class="tm-sign-date">Date:<span></span></div>
+          <div class="tm-sign-date">Date:<span>${signed ? tmSlipEsc(tmSignedAtText(o.signedAt)) : ''}</span></div>
+          ${signed ? '<div class="muted tm-sig-note">Signed online by the employee in the RSPetStop portal</div>' : ''}
         </div>
       </div>
     </div>`;

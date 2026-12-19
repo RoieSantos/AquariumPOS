@@ -4,6 +4,8 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-19
 
+- **13th month: employees sign their payslip online.** Opening the slip from My Payslips shows a draw-your-signature pad and "I confirm I received ₱X" (new [signaturePad.js](docs/js/signaturePad.js), [myPayslipPrint.js](docs/js/myPayslipPrint.js)); the signature and date/time print on the Received By line. My Payslips shows Signed / Not signed yet, and the 13th Month page shows who has signed. One signature per slip, own slip only, can't be changed; Unfinalize now refuses once anyone signed ([supabase_payroll_thirteenth_month_signatures.sql](sql/supabase_payroll_thirteenth_month_signatures.sql), ran on live). Amounts untouched. JS cache `tm11`.
+- **Randy's display name** set to "Randy Santos" (was "randy") so his 13th month payslip prints his full name ([supabase_staff_randy_display_name.sql](sql/supabase_staff_randy_display_name.sql), ran on live).
 - **13th month payslip wording (PH law).** The closure line now reads "Less: store closure days (not worked)" instead of "no work, no pay" (Apr 3 and Dec 25 are regular holidays that are still paid in payroll), and the footer follows PD 851 wording: total basic pay earned ÷ 12, holiday pay excluded, ₱90,000 tax exemption shared with other benefits ([thirteenthMonthSlip.js](docs/js/thirteenthMonthSlip.js), cache `tm10`).
 
 ## 2026-12-16

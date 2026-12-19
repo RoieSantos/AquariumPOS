@@ -21,7 +21,7 @@ function draftPayDateText() {
 function render() {
   const payDateText = isDraft ? draftPayDateText() : undefined;
   document.getElementById('slips').innerHTML = slips.length
-    ? slips.map((s) => thirteenthSlipHtml(s, { letterheadHtml, draft: isDraft, payDateText, preparedBy: currentSession.displayName || currentSession.username })).join('')
+    ? slips.map((s) => thirteenthSlipHtml(s, { letterheadHtml, draft: isDraft, payDateText, preparedBy: currentSession.displayName || currentSession.username, signatureImage: s._signatureImage, signedAt: s._signedAt })).join('')
     : '<p class="muted">No 13th month pay to print.</p>';
 }
 
@@ -66,7 +66,7 @@ function render() {
     isDraft = false;
     slips = payouts.data
       .filter((p) => !username || p.username === username)
-      .map((p) => ({ ...p.slip, payDate: p.pay_date, payMethod: p.pay_method }));
+      .map((p) => ({ ...p.slip, payDate: p.pay_date, payMethod: p.pay_method, _signatureImage: p.signature_image, _signedAt: p.signed_at }));
   } else {
     const data = await loadThirteenthMonthData(session, year);
     if (data.error) {

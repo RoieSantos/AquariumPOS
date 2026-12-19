@@ -99,6 +99,8 @@ function renderRows(payslip) {
   `;
 }
 
+let tmLetterheadHtml = null;
+
 async function showThirteenthMonthSlip(payoutId) {
   const content = document.getElementById('printContent');
   const { data, error } = await supabaseClient.rpc('my_list_thirteenth_month_payslips', {
@@ -110,9 +112,77 @@ async function showThirteenthMonthSlip(payoutId) {
     content.innerHTML = `<p class="error-text">${error?.message || 'Payslip not found.'}</p>`;
     return;
   }
-  const letterheadHtml = document.getElementById('companyLetterhead').innerHTML;
+  if (tmLetterheadHtml === null) tmLetterheadHtml = document.getElementById('companyLetterhead').innerHTML;
   document.title = `13th Month Payslip ${row.year} - ${row.slip.displayName || currentSession.username}`;
-  content.innerHTML = thirteenthSlipHtml({ ...row.slip, payDate: row.pay_date, payMethod: row.pay_method }, { letterheadHtml });
+  content.innerHTML = thirteenthSlipHtml({ ...row.slip, payDate: row.pay_date, payMethod: row.pay_method }, {
+    letterheadHtml: tmLetterheadHtml,
+    signatureImage: row.signature_image,
+    signedAt: row.signed_at
+  });
+  renderThirteenthSignBox(row);
+}
+
+// Online signing (my_sign_thirteenth_month, sql/supabase_payroll_thirteenth_month_signatures.sql): the employee
+// draws their signature and confirms they received the amount. Shown above the slip, never printed.
+function renderThirteenthSignBox(row) {
+  let box = document.getElementById('tmSignBox');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tmSignBox';
+    box.className = 'card no-print';
+    box.style.cssText = 'margin-bottom:16px;';
+    document.getElementById('printContent').before(box);
+  }
+
+  if (row.signed_at) {
+    const when = new Date(row.signed_at).toLocaleString('en-US', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    box.innerHTML = `<p style="margin:0;"><strong>✅ Signed</strong> on ${when}. Thank you!</p>`;
+    return;
+  }
+
+  const amount = formatCurrency(row.net_amount);
+  const paid = [row.pay_method ? `in ${row.pay_method}` : '', row.pay_date ? `on ${tmSlipDate(row.pay_date, 'long')}` : ''].filter(Boolean).join(' ');
+  box.innerHTML = `
+    <h2 style="margin:0 0 4px;">Sign your 13th month payslip</h2>
+    <p class="muted" style="margin:0 0 10px;">Please check your payslip below, then draw your signature in the box to confirm you received it.</p>
+    <canvas id="tmSignCanvas" style="width:100%;max-width:520px;height:170px;border:1px dashed var(--neutral, #888);border-radius:8px;background:#fff;display:block;"></canvas>
+    <p style="margin:10px 0;"><strong>I confirm I received my 2026 13th month pay of ${amount}${paid ? ' ' + paid : ''}.</strong></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-secondary" id="tmSignClear">Clear</button>
+      <button type="button" class="btn btn-primary" id="tmSignSubmit" disabled>Sign &amp; Confirm</button>
+    </div>
+    <p id="tmSignMessage" style="margin:8px 0 0;"></p>`;
+
+  const submit = document.getElementById('tmSignSubmit');
+  const message = document.getElementById('tmSignMessage');
+  let pad = null;
+  pad = createSignaturePad(document.getElementById('tmSignCanvas'), {
+    onChange: () => { submit.disabled = pad ? pad.isEmpty() : true; }
+  });
+  submit.disabled = true;
+  document.getElementById('tmSignClear').addEventListener('click', () => pad.clear());
+
+  submit.addEventListener('click', async () => {
+    if (pad.isEmpty()) return;
+    if (!confirm(`Sign and confirm you received ${amount}? You can't change your signature after signing.`)) return;
+    submit.disabled = true;
+    message.className = 'muted';
+    message.textContent = 'Saving...';
+    const { data, error } = await supabaseClient.rpc('my_sign_thirteenth_month', {
+      p_username: currentSession.username,
+      p_password: currentSession.password,
+      p_payout_id: row.payout_id,
+      p_signature: pad.toDataURL()
+    });
+    const result = data && data[0];
+    if (error || !result || !result.success) {
+      message.className = 'error-text';
+      message.textContent = error ? error.message : (result ? result.message : 'Could not save your signature.');
+      submit.disabled = false;
+      return;
+    }
+    await showThirteenthMonthSlip(row.payout_id);
+  });
 }
 
 (async function init() {

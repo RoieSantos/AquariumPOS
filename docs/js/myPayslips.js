@@ -49,7 +49,8 @@ function renderThirteenth(rows) {
       <td>${formatDate(t.pay_date)}</td>
       <td>${t.pay_method || '-'}</td>
       <td style="text-align:right;"><strong>${formatCurrency(t.net_amount)}</strong></td>
-      <td><a class="btn btn-secondary btn-sm" href="my-payslip-print.html?tm=${encodeURIComponent(t.payout_id)}">View / Print</a></td>
+      <td>${t.signed_at ? `<span class="badge badge-success">✅ Signed ${new Date(t.signed_at).toLocaleDateString('en-US', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' })}</span>` : '<span class="badge badge-warning">Not signed yet</span>'}</td>
+      <td><a class="btn ${t.signed_at ? 'btn-secondary' : 'btn-primary'} btn-sm" href="my-payslip-print.html?tm=${encodeURIComponent(t.payout_id)}">${t.signed_at ? 'View / Print' : 'View &amp; Sign'}</a></td>
     </tr>
   `).join('');
 }
