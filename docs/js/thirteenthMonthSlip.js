@@ -111,7 +111,7 @@ function thirteenthSlipHtml(s, opts) {
     </tr>` : '';
   const closRow = s.closureDeduction ? `
     <tr>
-      <td>Less: store closures (no work, no pay)</td>
+      <td>Less: store closure days (not worked)</td>
       <td>${s.closureDates.length} days × ${tmSlipMoney(s.dailyRate)} ÷ 12
         <div class="muted" style="font-size:12px;">${tmSlipEsc(s.closureDates.map((k) => tmSlipDate(k)).join(', '))}</div></td>
       <td class="num">-${tmSlipMoney(s.closureDeduction)}</td>
@@ -152,9 +152,10 @@ function thirteenthSlipHtml(s, opts) {
           </tbody>
         </table>
       </div>
-      <p class="muted tm-note">13th month pay is computed based on the actual days rendered (worked) by the employee: basic pay for the period covered,
-        less days not worked (absences and unpaid store closures), ÷ 12, per PD 851. Overtime, holiday premiums and allowances are not included.
-        Daily rate = monthly rate ÷ 26. Tax-exempt up to ₱90,000; not subject to SSS, PhilHealth or Pag-IBIG.</p>
+      <p class="muted tm-note">13th month pay is computed per PD 851 as total basic pay earned for the period covered, based on actual days
+        rendered (worked), ÷ 12. Days not worked (absences and store closure days) are not part of basic pay. Overtime, holiday pay, premiums
+        and allowances are not included. Daily rate = monthly rate ÷ 26. Tax-exempt up to ₱90,000 together with other benefits; not subject
+        to SSS, PhilHealth or Pag-IBIG.</p>
 
       <div class="print-signature-row">
         <div class="print-signature-block">

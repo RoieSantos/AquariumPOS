@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-19
+
+- **13th month payslip wording (PH law).** The closure line now reads "Less: store closure days (not worked)" instead of "no work, no pay" (Apr 3 and Dec 25 are regular holidays that are still paid in payroll), and the footer follows PD 851 wording: total basic pay earned ÷ 12, holiday pay excluded, ₱90,000 tax exemption shared with other benefits ([thirteenthMonthSlip.js](docs/js/thirteenthMonthSlip.js), cache `tm10`).
+
 ## 2026-12-16
 
 - **Month batch: more informational content per Roie:** 3 extra spoken tips + cards per Reel (e.g. feeder blocks, no soap, lateral line, heater safety, easy plants); all 21 re-rendered, now 48-62 s; drafts' Alice scripts updated.
