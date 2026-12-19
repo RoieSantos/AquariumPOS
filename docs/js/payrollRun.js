@@ -160,7 +160,7 @@ function renderLineRows(lines) {
   tbody.innerHTML = lines
     .map((l) => `
       <tr data-line-row="${l.line_id}" class="${l.line_id === selectedLineId ? 'selected' : ''}">
-        <td><a href="#" class="bc-link" data-line-id="${l.line_id}" title="Open this payroll line">${l.display_name || l.username}</a></td>
+        <td><a href="#" class="bc-link" data-line-id="${l.line_id}" title="Open this payroll line">${l.display_name || l.username}</a>${thirteenthUnsigned.has(l.username) ? ' <span class="badge badge-warning" title="Remind them to sign their 13th month payslip in the portal. Their pay is released as normal.">13th month not signed</span>' : ''}</td>
         <td>${methodCell(l)}</td>
         <td class="num">${formatCurrency(l.base_pay)}</td>
         <td class="num">${hasDaysWorked(l) ? `${formatCurrency(l.daily_rate)}/${unitLabel(l)}` : '<span class="muted">-</span>'}</td>
@@ -735,6 +735,43 @@ async function deleteRun() {
   window.location.href = 'payroll.html';
 }
 
+// 13th month signing reminder - per "build the ... payroll reminder" (Roie, 2026-12-19). Employees who haven't
+// signed their finalized 13th month payslip (payroll_list_thirteenth_month_unsigned,
+// sql/supabase_payroll_thirteenth_month_unsigned.sql) get a badge on their line, so whoever releases the pay can
+// remind them. REMINDER ONLY: their pay is never held for this (Labor Code Art. 116 / Art. 103).
+let thirteenthUnsigned = new Map();
+
+async function loadThirteenthUnsigned() {
+  try {
+    const { data, error } = await supabaseClient.rpc('payroll_list_thirteenth_month_unsigned', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password
+    });
+    if (error || !data) return;
+    thirteenthUnsigned = new Map(data.map((r) => [r.username, r]));
+    if (currentLines.length) renderLineRows(currentLines);
+
+    const onRun = currentLines.filter((l) => thirteenthUnsigned.has(l.username));
+    let banner = document.getElementById('tmUnsignedBanner');
+    if (!onRun.length) {
+      if (banner) banner.remove();
+      return;
+    }
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'tmUnsignedBanner';
+      banner.className = 'no-print';
+      banner.style.cssText = 'margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#fff3d6;color:#7a5408;font-size:13.5px;line-height:1.4;';
+      document.getElementById('lineTableBody').closest('.line-items-wrap').before(banner);
+    }
+    banner.innerHTML = `<strong>✍️ ${onRun.length} employee${onRun.length === 1 ? ' hasn\'t' : 's haven\'t'} signed their 13th month payslip yet:</strong>
+      ${escapeHtmlText(onRun.map((l) => l.display_name || l.username).join(', '))}.
+      Please remind them to sign it in the portal (My Payslips &rarr; 13th Month Pay &rarr; View &amp; Sign). Their pay is released as normal.`;
+  } catch (e) {
+    // Reminder only - never block the payroll page.
+  }
+}
+
 (async function init() {
   const session = await requireAuth();
   if (!session) return;
@@ -761,6 +798,7 @@ async function deleteRun() {
   });
   const loaded = await loadRun();
   if (loaded) await loadLines();
+  loadThirteenthUnsigned();
 
   const lineBody = document.getElementById('lineTableBody');
   lineBody.addEventListener('click', (e) => {

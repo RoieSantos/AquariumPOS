@@ -348,8 +348,55 @@ async function requireAuth() {
 
   startIdleLogoutTimer();
   startSessionKeepAlive();
+  showThirteenthSignPrompt(refreshed);
 
   return refreshed;
+}
+
+// 13th month signing reminder - per "build the login prompt" (Roie, 2026-12-19). Once per login, if the
+// employee has a finalized 13th month payslip they haven't signed yet (my_list_thirteenth_month_payslips,
+// sql/supabase_payroll_thirteenth_month_signatures.sql), a box asks them to sign it, with Sign now / Later.
+// A reminder only: it can be closed and never blocks the portal or anyone's pay.
+const TM_SIGN_PROMPT_SKIP_PAGES = ['my-payslip-print.html', 'staff-login.html', 'change-password.html'];
+
+async function showThirteenthSignPrompt(session) {
+  try {
+    if (!session || TM_SIGN_PROMPT_SKIP_PAGES.includes(currentPageFileName())) return;
+    const key = 'tmSignPrompt:' + session.username + ':' + String(session.password || '').slice(-10);
+    if (sessionStorage.getItem(key)) return;
+
+    const { data, error } = await supabaseClient.rpc('my_list_thirteenth_month_payslips', {
+      p_username: session.username,
+      p_password: session.password
+    });
+    if (error || !data) return;
+    const unsigned = data.filter((t) => !t.signed_at);
+    if (!unsigned.length) return;
+    sessionStorage.setItem(key, '1');
+
+    const t = unsigned[0];
+    const amount = '₱' + Number(t.net_amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const paidOn = t.pay_date ? new Date(t.pay_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+
+    const overlay = document.createElement('div');
+    overlay.className = 'no-print';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-labelledby="tmSignPromptTitle"
+           style="background:var(--panel-bg, #fff);border:1px solid var(--panel-border, #ddd);color:var(--text-main, #111);max-width:420px;width:100%;border-radius:14px;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.35);">
+        <h2 id="tmSignPromptTitle" style="margin:0 0 8px;font-size:20px;">✍️ Please sign your ${t.year} 13th month payslip</h2>
+        <p style="margin:0 0 16px;line-height:1.45;">You received <strong>${amount}</strong>${paidOn ? ` on ${paidOn}` : ''}. Please check your payslip and sign it in the portal to confirm. It only takes a minute.</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" data-tm-later>Later</button>
+          <a class="btn btn-primary" href="my-payslip-print.html?tm=${encodeURIComponent(t.payout_id)}">Sign now</a>
+        </div>
+      </div>`;
+    overlay.querySelector('[data-tm-later]').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  } catch (e) {
+    // Reminder only - never let it break a page.
+  }
 }
 
 // Auto-logout after 15 minutes with no mouse/keyboard/touch activity, warning the user 60s
