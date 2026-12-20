@@ -1,6 +1,7 @@
 """Peace reel (emotional, no shop scene): a frantic office -> "imagine this" -> coming home to a glowing planted tank,
 seen across the room, up close, from inside the tank, and from behind the sofa -> outro.
-Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_peace.py OUT.mp4 [seconds,csv]"""
+Usage: SYNC=.../sync.json AUDIO=.../track.wav python3 render_peace.py OUT.mp4 [seconds,csv]
+REEL_LANG=tl = the Tagalog on-screen text (for reels/peace-tl)."""
 import os, sys, math, random, subprocess
 NO_TEXT = bool(os.environ.get("NO_TEXT"))
 HERE = os.path.dirname(os.path.abspath(__file__)); ASSETS = os.environ.get("REEL_ASSETS", HERE + "/assets")
@@ -15,10 +16,19 @@ S, E = V.S, V.E
 DUR = R.SYNC["dur"]; TSW = R.SYNC["t_swap"]
 R.TIPS = []; R.TITLE = R.SYNC["title"]; R.T_SWAP = V.T_SWAP = TSW
 R.CAPTION_Y = 1480
-V.OUTRO_TOP = "Bring home a little peace"
+TL = {"Traffic: 2 hours": "Traffic: 2 oras", "Missed call (9)": "9 missed calls", "Meeting in 5 min": "Meeting in 5 mins",
+      "Bills due": "Bayarin na naman", "bills": "bayarin", "A UK STUDY FOUND": "PAG-AARAL SA UK", "Lower heart rate, better mood": "Bumababa ang heart rate, gumaganda ang mood",
+      "JUST 5 MINUTES OF LIVE FISH": "5 MINUTONG PANONOOD NG ISDA", "More relaxed, less anxious": "Mas relaxed, mas kaunti ang kaba", "100 AQUARIUM OWNERS ASKED": "TINANONG ANG 100 NA MAY AQUARIUM",
+      "94 said it was good for them": "94 ang nagsabing nakabuti ito", "LIVE FISH": "MAY ISDA", "EMPTY TANK": "WALANG LAMAN", "calmer": "mas kalmado", "not as calm": "hindi gaano",
+      "Top benefit: relaxation": "No. 1 na dahilan: nakaka-relax", "NOT JUST A TANK.": "HINDI LANG AQUARIUM.", "A LITTLE PEACE.": "KONTING KAPAYAPAAN.",
+      "Bring home a little peace": "Mag-uwi ng konting kapayapaan"} if os.environ.get("REEL_LANG") == "tl" else {}
+def L(s): return TL.get(s, s)
+V.OUTRO_TOP = L("Bring home a little peace")
+if TL: V.OUTRO_BOTTOM = "Message mo kami ngayon!"
 SHIRT = (0.85, 0.3, 0.35)
 
 def text(c, s, x, y, fs, col, font="Anton", maxw=None, a=1.0):
+    s = L(s)
     c.select_font_face(font); c.set_font_size(fs); te = c.text_extents(s)
     while maxw and te.width > maxw: fs -= 2; c.set_font_size(fs); te = c.text_extents(s)
     c.move_to(x - te.width / 2 - te.x_bearing, y - te.height / 2 - te.y_bearing); c.set_source_rgba(*col, a); c.show_text(s)
@@ -161,6 +171,7 @@ def office(c, t):
     rrect(c, 385, 1290, 310, 190, 14); c.set_source_rgb(0.2, 0.21, 0.24); c.fill(); rrect(c, 350, 1475, 380, 24, 10); c.set_source_rgb(0.3, 0.31, 0.34); c.fill()
     c.arc(540, 1385, 20, 0, 6.29); c.set_source_rgb(0.6, 0.62, 0.66); c.fill()
     for a, x, y, rot, s, col in NOTES:
+        s = L(s)
         k = ease((t - a) / 0.16)
         if k <= 0: continue
         k *= 1 + 0.12 * max(0, 1 - (t - a) / 0.35)
@@ -332,7 +343,7 @@ def versus(c, t):
         c.restore()
         p = dict(t=t, look=0, look_y=-0.5, brow=-0.5 if i == 0 else 0.0, lid=max(lerp(0, 0.35, on) if i == 0 else 0.3, R.blink(t, 0.5 + i)), pupil=1.1, smile=lerp(0, 1, on) if i == 0 else -0.35); p["raise"] = 0.5
         R.draw_head(c, x + 70, 120, 56, R.CUST_SKIN, p, "cust")
-        text(c, lab, x + 275, 90, 50, (1, 1, 1)); text(c, "calmer" if i == 0 else "not as calm", x + 275, 152, 34, (0.4, 1, 0.65) if i == 0 else (0.75, 0.78, 0.8), "Archivo Black", 250, on)
+        text(c, lab, x + 278, 90, 50, (1, 1, 1), maxw=230); text(c, "calmer" if i == 0 else "not as calm", x + 275, 152, 34, (0.4, 1, 0.65) if i == 0 else (0.75, 0.78, 0.8), "Archivo Black", 250, on)
     text(c, "State University of New York at Fredonia and partners (2019), 5 minutes per tank", 0, 248, 26, (0.85, 0.95, 1), "Archivo Black", 890); c.restore()
 
 def owners(c, t):
@@ -342,7 +353,7 @@ def owners(c, t):
     for i in range(100):
         x = -410 + (i % 20) * 43; y = -215 + (i // 20) * 56; lit = i < n
         c.push_group(); fish(c, x, y + 3 * math.sin(t * 2 + i), 1, 16, ("platy", "gold", "gourami", "tetra")[i * 7 % 4], t, i); c.pop_group_to_source(); c.paint_with_alpha(1 if lit else 0.2)
-    text(c, f"{int(round(n))} out of 100", -0, 115, 92, (1, 0.87, 0.15))
+    text(c, f"{int(round(n))} {'sa' if TL else 'out of'} 100", -0, 115, 92, (1, 0.87, 0.15))
     q = ease((t - E("study3") + 1.5) / 0.4)
     if q > 0: text(c, "Top benefit: relaxation", 0, 192, 44, (0.4, 1, 0.65), "Archivo Black", 890, q)
     text(c, "Kidd and Kidd, home aquarium owners survey (1999)", 0, 248, 26, (0.85, 0.95, 1), "Archivo Black", 890); c.restore()
@@ -352,9 +363,11 @@ def big_line(c, t):
     a = S("bring") + (E("bring") - S("bring")) * 0.45; k = ease((t - a) / 0.5)
     if k <= 0: return
     for s, y, fs, col, d in (("NOT JUST A TANK.", 300, 104, (1, 1, 1), 0), ("A LITTLE PEACE.", 455, 150, (1, 0.87, 0.15), 0.9)):
-        q = ease((t - a - d) / 0.5)
+        q = ease((t - a - d) / 0.5); s = L(s)
         if q <= 0: continue
-        c.select_font_face("Anton"); c.set_font_size(fs); te = c.text_extents(s); c.move_to(540 - te.width / 2 - te.x_bearing, y + 20 * (1 - q)); c.text_path(s)
+        c.select_font_face("Anton"); c.set_font_size(fs); te = c.text_extents(s)
+        if te.width > 980: c.set_font_size(fs * 980 / te.width); te = c.text_extents(s)
+        c.move_to(540 - te.width / 2 - te.x_bearing, y + 20 * (1 - q)); c.text_path(s)
         c.set_source_rgba(0, 0, 0, q); c.set_line_width(18); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve(); c.set_source_rgba(*col, q); c.fill()
 
 CUTS = [TSW, S("living") - 0.35, S("hi") - 0.5, S("wait") - 0.4, S("study") - 0.3, S("peace") - 0.35, S("bring") - 0.5, DUR + 9]
@@ -378,9 +391,9 @@ def frame(c, t, st):
     if not (V.outro(c, t) if t >= TSW else False):
         if t < S("outro") - 0.7:
             if t < CUTS[6]: R.draw_title(c)
-            V.card(c, t, S("study") - 0.1, S("study2") - 0.2, "A UK STUDY FOUND", "Lower heart rate, better mood", "1"); heart(c, t)
-            V.card(c, t, S("study2") - 0.1, S("study3") - 0.2, "JUST 5 MINUTES OF LIVE FISH", "More relaxed, less anxious", "2"); versus(c, t)
-            V.card(c, t, S("study3") - 0.1, S("peace") - 0.2, "100 AQUARIUM OWNERS ASKED", "94 said it was good for them", "3"); owners(c, t); big_line(c, t)
+            V.card(c, t, S("study") - 0.1, S("study2") - 0.2, L("A UK STUDY FOUND"), L("Lower heart rate, better mood"), "1"); heart(c, t)
+            V.card(c, t, S("study2") - 0.1, S("study3") - 0.2, L("JUST 5 MINUTES OF LIVE FISH"), L("More relaxed, less anxious"), "2"); versus(c, t)
+            V.card(c, t, S("study3") - 0.1, S("peace") - 0.2, L("100 AQUARIUM OWNERS ASKED"), L("94 said it was good for them"), "3"); owners(c, t); big_line(c, t)
     if t < S("outro") - 0.2: R.draw_caption(c, t)
 
 def main():

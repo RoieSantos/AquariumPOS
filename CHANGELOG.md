@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-20
 
+- **Reel draft: Tagalog version of "Imagine coming home to this".** New `reels/peace-tl`; `render_peace.py` takes `REEL_LANG=tl` for the Tagalog on-screen text, and `render2.py`'s outro bottom line can now be set per reel (`OUTRO_BOTTOM`). Rendered (88 s) and saved to `review/2027-01-18-peace-tl` for approval.
 - **Reel draft: "Imagine coming home to this" (Roie's idea).** New `reels/peace` script/sfx and `render_peace.py` with new scenes (office, living room at night, planted tank close-up, view from inside the tank). Cites three studies (2015, 2019, 1999), each with its own scene. ElevenLabs voices made; rendered (78 s) and saved to `review/2027-01-17-peace` for approval.
 
 ## 2026-12-19

@@ -722,7 +722,7 @@ def location_tag(c, t):
     c.move_to(-te.width / 2 - te.x_bearing, -te.height / 2 - te.y_bearing); c.show_text(txt)
     c.restore()
 
-OUTRO_TOP = "Want more tips like this?"
+OUTRO_TOP = "Want more tips like this?"; OUTRO_BOTTOM = "for more fish tips!"
 
 def outro(c, t):
     a = S("outro") - 0.7
@@ -746,7 +746,7 @@ def outro(c, t):
     else:
         small_fish(c, 540, 330, 1, (1, 0.55, 0.1), t, 0, 70)
     c.select_font_face("Anton"); c.set_font_size(150); c.set_source_rgb(1, 1, 1)
-    for txt, y, fs in ((OUTRO_TOP, 560, 58), ("FOLLOW", 710, 150), ("RSPetStop", 860, 140), ("for more fish tips!", 960, 64)):
+    for txt, y, fs in ((OUTRO_TOP, 560, 58), ("FOLLOW", 710, 150), ("RSPetStop", 860, 140), (OUTRO_BOTTOM, 960, 64)):
         c.select_font_face("Anton" if fs > 100 else "Archivo Black"); c.set_font_size(fs)
         te = c.text_extents(txt); c.move_to(540 - te.width / 2 - te.x_bearing, y)
         if txt == "RSPetStop":

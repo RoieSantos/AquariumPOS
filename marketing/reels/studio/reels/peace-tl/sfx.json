@@ -1,0 +1,227 @@
+[
+ {
+  "kind": "pop",
+  "off": 0.25,
+  "vol": 0.22,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 0.7,
+  "vol": 0.22,
+  "args": [
+   1100
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 1.1,
+  "vol": 0.22,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 1.5,
+  "vol": 0.22,
+  "args": [
+   1200
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 1.9,
+  "vol": 0.22,
+  "args": [
+   950
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 2.2,
+  "vol": 0.22,
+  "args": [
+   1300
+  ]
+ },
+ {
+  "kind": "pop",
+  "off": 2.5,
+  "vol": 0.22,
+  "args": [
+   1050
+  ]
+ },
+ {
+  "kind": "thump",
+  "off": 0.1,
+  "vol": 0.3
+ },
+ {
+  "kind": "whoosh",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.15,
+  "vol": 0.3
+ },
+ {
+  "kind": "bubbles",
+  "tag": "follow",
+  "rel": "end",
+  "off": 0.4,
+  "vol": 0.15,
+  "args": [
+   1.5
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "home",
+  "rel": "end",
+  "off": -1.0,
+  "vol": 0.1,
+  "args": [
+   [
+    523,
+    659,
+    784
+   ],
+   0.2
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "living",
+  "off": 0.2,
+  "vol": 0.1,
+  "args": [
+   4.0
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "come",
+  "off": 0,
+  "vol": 0.12,
+  "args": [
+   2.0
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "come",
+  "off": 0.5,
+  "vol": 0.08,
+  "args": [
+   [
+    784,
+    988,
+    1175
+   ],
+   0.1
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "wait",
+  "off": 1.6,
+  "vol": 0.14,
+  "args": [
+   700
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "wait",
+  "off": 2.7,
+  "vol": 0.14,
+  "args": [
+   800
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "wait",
+  "off": 3.8,
+  "vol": 0.14,
+  "args": [
+   900
+  ]
+ },
+ {
+  "kind": "pop",
+  "tag": "wait",
+  "off": 4.6,
+  "vol": 0.14,
+  "args": [
+   1000
+  ]
+ },
+ {
+  "kind": "bubbles",
+  "tag": "peace",
+  "off": 0.3,
+  "vol": 0.1,
+  "args": [
+   4.0
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "bring",
+  "rel": "end",
+  "off": 0.1,
+  "vol": 0.15,
+  "args": [
+   [
+    523,
+    659,
+    784,
+    1046
+   ],
+   0.16
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "study",
+  "off": -0.1,
+  "vol": 0.08,
+  "args": [
+   [
+    784,
+    988
+   ],
+   0.12
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "study2",
+  "off": -0.1,
+  "vol": 0.08,
+  "args": [
+   [
+    784,
+    988
+   ],
+   0.12
+  ]
+ },
+ {
+  "kind": "chime",
+  "tag": "study3",
+  "off": -0.1,
+  "vol": 0.08,
+  "args": [
+   [
+    784,
+    988
+   ],
+   0.12
+  ]
+ }
+]
