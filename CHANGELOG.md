@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-20
+
+- **Reel draft: "Imagine coming home to this" (Roie's idea).** New `reels/peace` script/sfx and `render_peace.py` with new scenes (office, living room at night, planted tank close-up, view from inside the tank). ElevenLabs voices made; rendered (62 s) and saved to `review/2027-01-17-peace` for approval.
+
 ## 2026-12-19
 
 - **13th month signing reminders (reminder only, pay is never held).** At login, anyone with an unsigned 13th month payslip gets a "Please sign" box with Sign now / Later, once per login ([auth.js](docs/js/auth.js)). The Payroll Run page shows a "13th month not signed" badge on their line and a banner listing them, so whoever releases pay can remind them ([payrollRun.js](docs/js/payrollRun.js), cache `tmsign1`; new [supabase_payroll_thirteenth_month_unsigned.sql](sql/supabase_payroll_thirteenth_month_unsigned.sql), ran on live). Holding regular pay until they sign was not built: Labor Code Art. 116/103.
