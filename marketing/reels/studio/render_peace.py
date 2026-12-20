@@ -298,7 +298,7 @@ def sofa(c, t, st, t0, t1, final):
 
 def heart(c, t):
     """Heart-rate line that slows down while the study line is spoken."""
-    a, b = S("study") + 0.3, S("peace") - 0.2; k = ease((t - a) / 0.4) * (1 - ease((t - b) / 0.3))
+    a, b = S("study") + 0.3, S("study2") - 0.3; k = ease((t - a) / 0.4) * (1 - ease((t - b) / 0.3))
     if k <= 0 or NO_TEXT: return
     c.save(); c.translate(540, 730); c.scale(k, k)
     rrect(c, -480, -125, 960, 270, 30); c.set_source_rgba(0.02, 0.1, 0.16, 0.82); c.fill()
@@ -313,6 +313,39 @@ def heart(c, t):
     c.stroke(); c.restore()
     text(c, "University of Exeter, Plymouth University, National Marine Aquarium (2015)", 0, 112, 26, (0.85, 0.95, 1), "Archivo Black", 890)
     c.restore()
+
+def panel(c, t, tag, nxt, h):
+    a, b = S(tag) + 0.3, S(nxt) - 0.3; k = ease((t - a) / 0.4) * (1 - ease((t - b) / 0.3))
+    if k <= 0.01 or NO_TEXT: return False
+    c.save(); c.translate(540, 605 + h / 2); c.scale(k, k); rrect(c, -480, -h / 2, 960, h, 30); c.set_source_rgba(0.02, 0.1, 0.16, 0.86); c.fill(); return True
+
+F_MINI = school(5, 15, 5, (("gourami", 1.7, 0.35), ("platy", 1.5, 0.6), ("gold", 1.5, 0.48)))
+def versus(c, t):
+    """Live fish tank vs empty tank, each with a little face."""
+    if not panel(c, t, "study2", "study3", 560): return
+    on = ease((t - S("study2") - 2.2) / 0.8)
+    for i, (x, lab) in enumerate(((-445, "LIVE FISH"), (25, "EMPTY TANK"))):
+        c.rectangle(x - 6, -236, 432, 262); c.set_source_rgb(0.03, 0.04, 0.06); c.fill()
+        c.save(); c.translate(x, -230)
+        if i == 0: aquascape(c, t, 420, 250, 0.48, 21, F_MINI)
+        else: vgrad(c, 0, 0, 420, 250, (0, (0.42, 0.47, 0.5)), (1, (0.27, 0.3, 0.33))); c.set_source_rgba(1, 1, 1, 0.1); c.move_to(40, 20); c.line_to(120, 20); c.line_to(60, 230); c.line_to(10, 230); c.close_path(); c.fill()
+        c.restore()
+        p = dict(t=t, look=0, look_y=-0.5, brow=-0.5 if i == 0 else 0.0, lid=max(lerp(0, 0.35, on) if i == 0 else 0.3, R.blink(t, 0.5 + i)), pupil=1.1, smile=lerp(0, 1, on) if i == 0 else -0.35); p["raise"] = 0.5
+        R.draw_head(c, x + 70, 120, 56, R.CUST_SKIN, p, "cust")
+        text(c, lab, x + 275, 90, 50, (1, 1, 1)); text(c, "calmer" if i == 0 else "not as calm", x + 275, 152, 34, (0.4, 1, 0.65) if i == 0 else (0.75, 0.78, 0.8), "Archivo Black", 250, on)
+    text(c, "State University of New York at Fredonia and partners (2019), 5 minutes per tank", 0, 248, 26, (0.85, 0.95, 1), "Archivo Black", 890); c.restore()
+
+def owners(c, t):
+    """100 little fish, 94 light up."""
+    if not panel(c, t, "study3", "peace", 560): return
+    n = 94 * ease((t - S("study3") - 0.8) / 2.6)
+    for i in range(100):
+        x = -410 + (i % 20) * 43; y = -215 + (i // 20) * 56; lit = i < n
+        c.push_group(); fish(c, x, y + 3 * math.sin(t * 2 + i), 1, 16, ("platy", "gold", "gourami", "tetra")[i * 7 % 4], t, i); c.pop_group_to_source(); c.paint_with_alpha(1 if lit else 0.2)
+    text(c, f"{int(round(n))} out of 100", -0, 115, 92, (1, 0.87, 0.15))
+    q = ease((t - E("study3") + 1.5) / 0.4)
+    if q > 0: text(c, "Top benefit: relaxation", 0, 192, 44, (0.4, 1, 0.65), "Archivo Black", 890, q)
+    text(c, "Kidd and Kidd, home aquarium owners survey (1999)", 0, 248, 26, (0.85, 0.95, 1), "Archivo Black", 890); c.restore()
 
 def big_line(c, t):
     if NO_TEXT: return
@@ -345,7 +378,9 @@ def frame(c, t, st):
     if not (V.outro(c, t) if t >= TSW else False):
         if t < S("outro") - 0.7:
             if t < CUTS[6]: R.draw_title(c)
-            V.card(c, t, S("study") - 0.1, S("peace") - 0.2, "A UK STUDY FOUND", "Lower heart rate, better mood", "+"); heart(c, t); big_line(c, t)
+            V.card(c, t, S("study") - 0.1, S("study2") - 0.2, "A UK STUDY FOUND", "Lower heart rate, better mood", "1"); heart(c, t)
+            V.card(c, t, S("study2") - 0.1, S("study3") - 0.2, "JUST 5 MINUTES OF LIVE FISH", "More relaxed, less anxious", "2"); versus(c, t)
+            V.card(c, t, S("study3") - 0.1, S("peace") - 0.2, "100 AQUARIUM OWNERS ASKED", "94 said it was good for them", "3"); owners(c, t); big_line(c, t)
     if t < S("outro") - 0.2: R.draw_caption(c, t)
 
 def main():

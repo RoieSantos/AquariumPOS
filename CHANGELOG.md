@@ -4,7 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-20
 
-- **Reel draft: "Imagine coming home to this" (Roie's idea).** New `reels/peace` script/sfx and `render_peace.py` with new scenes (office, living room at night, planted tank close-up, view from inside the tank). ElevenLabs voices made; rendered (62 s) and saved to `review/2027-01-17-peace` for approval.
+- **Reel draft: "Imagine coming home to this" (Roie's idea).** New `reels/peace` script/sfx and `render_peace.py` with new scenes (office, living room at night, planted tank close-up, view from inside the tank). Cites three studies (2015, 2019, 1999), each with its own scene. ElevenLabs voices made; rendered (78 s) and saved to `review/2027-01-17-peace` for approval.
 
 ## 2026-12-19
 
