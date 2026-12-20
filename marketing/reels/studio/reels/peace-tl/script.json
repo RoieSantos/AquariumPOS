@@ -1,0 +1,105 @@
+{
+ "title": "Isipin mo, ito ang uuwian mo",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "chaos",
+   "text": "Emails! Traffic! Deadlines! Ayoko na!",
+   "at": 0.3,
+   "el": "[stressed, talking fast] Emails! Traffic! Deadlines! [frustrated scream] Ayoko naaa!"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Nakakapagod, ’no? Ngayon... isipin mo ’to.",
+   "gap": 0.3,
+   "el": "[softly] Nakakapagod, 'no? ... Ngayon, isipin mo 'to."
+  },
+  {
+   "who": "own",
+   "tag": "home",
+   "text": "Uuwi ka sa bahay. Patay ang ilaw. At ang aquarium mo, nagliliwanag.",
+   "gap": 1.5,
+   "el": "[softly, slowly] Uuwi ka sa bahay. Patay ang ilaw. At ang aquarium mo... nagliliwanag."
+  },
+  {
+   "who": "own",
+   "tag": "living",
+   "text": "Sumasayaw ang mga halaman. Dahan-dahang lumalangoy ang mga isda, parang walang dapat madaliin.",
+   "gap": 0.7,
+   "el": "[softly, slowly] Sumasayaw ang mga halaman. Dahan-dahang lumalangoy ang mga isda... parang walang dapat madaliin."
+  },
+  {
+   "who": "cust",
+   "tag": "hi",
+   "text": "Hi, babies. Nandito na ’ko.",
+   "gap": 0.8,
+   "el": "[tired but warm] Hi, babies. Nandito na 'ko."
+  },
+  {
+   "who": "own",
+   "tag": "come",
+   "text": "At lalapit sila, para batiin ka.",
+   "gap": 0.4,
+   "el": "[warmly] At lalapit sila, para batiin ka."
+  },
+  {
+   "who": "own",
+   "tag": "wait",
+   "text": "Kahit ilang minuto lang, makakapaghintay ang emails. Wala na ang traffic. Ikaw lang, at sila.",
+   "gap": 0.8,
+   "el": "[softly, slowly] Kahit ilang minuto lang, makakapaghintay ang emails. Wala na ang traffic. Ikaw lang... at sila."
+  },
+  {
+   "who": "own",
+   "tag": "study",
+   "text": "Ayon sa isang pag-aaral sa UK, puwedeng bumaba ang heart rate at gumanda ang mood mo sa panonood ng aquarium.",
+   "gap": 0.6,
+   "el": "[calmly] Ayon sa isang pag-aaral sa U.K., puwedeng bumaba ang heart rate, at gumanda ang mood mo, sa panonood ng aquarium."
+  },
+  {
+   "who": "own",
+   "tag": "study2",
+   "text": "Sa isa pa, limang minuto lang na panonood ng isda, mas relaxed at mas kaunti ang kaba ng mga tao, kumpara sa tangkeng walang laman.",
+   "gap": 0.5,
+   "el": "[calmly] Sa isa pa, limang minuto lang na panonood ng isda, mas relaxed, at mas kaunti ang kaba ng mga tao, kumpara sa tangkeng walang laman."
+  },
+  {
+   "who": "own",
+   "tag": "study3",
+   "text": "At sa 100 na may aquarium, 94 ang nagsabing nakabuti ito sa kanila. Ang numero unong dahilan? Nakaka-relax.",
+   "gap": 0.5,
+   "el": "[warmly] At sa one hundred na may aquarium, ninety-four ang nagsabing nakabuti ito sa kanila. Ang numero unong dahilan? Nakaka-relax."
+  },
+  {
+   "who": "own",
+   "tag": "peace",
+   "text": "Hindi nito maaayos ang lahat ng problema. Pero kahit sandali, may kapayapaan ka.",
+   "gap": 0.7,
+   "el": "[softly] Hindi nito maaayos ang lahat ng problema. Pero kahit sandali... may kapayapaan ka."
+  },
+  {
+   "who": "cust",
+   "tag": "needed",
+   "text": "Hay... kailangan ko ’to.",
+   "gap": 0.8,
+   "el": "[exhales, relieved] Hay... kailangan ko 'to."
+  },
+  {
+   "who": "own",
+   "tag": "bring",
+   "text": "’Yan ang totoong iuuwi mo. Hindi lang aquarium. Konting kapayapaan din.",
+   "gap": 0.8,
+   "el": "[warmly, slowly] 'Yan ang totoong iuuwi mo. Hindi lang aquarium. Konting kapayapaan din."
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "Message mo kami, at gawin natin ang aquarium mo. Follow us for more!",
+   "gap": 1.2,
+   "el": "[warmly] Message mo kami, at gawin natin ang aquarium mo. Follow us for more!"
+  }
+ ]
+}
