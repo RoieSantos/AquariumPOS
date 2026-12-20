@@ -1,0 +1,74 @@
+{
+ "01": {
+  "hash": "1a348e8f64b5209d",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[stressed, talking fast] Emails! Traffic! Deadlines! [frustrated scream] Aaaah!"
+ },
+ "02": {
+  "hash": "329fc12f89822c5a",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly] Long day, huh? ... Now, imagine this."
+ },
+ "03": {
+  "hash": "7ee440b96409468f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly, slowly] You come home. The lights are low. And your tank... is glowing."
+ },
+ "04": {
+  "hash": "972c70d841c423ab",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly, slowly] Plants swaying. Little fish gliding by... like nothing in the world is urgent."
+ },
+ "05": {
+  "hash": "e7568136c9627f3e",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[tired but warm] Hi, babies. I'm home."
+ },
+ "06": {
+  "hash": "8ed599a01013d8ae",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] And they swim right up to say hello."
+ },
+ "07": {
+  "hash": "4a92bc66ca0ed858",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly, slowly] For a few minutes, the emails can wait. The traffic is gone. It's just you... and them."
+ },
+ "08": {
+  "hash": "8d780eee4b3765f8",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] A UK study found that watching an aquarium can lower your heart rate, and lift your mood."
+ },
+ "09": {
+  "hash": "b003fee3e5a14338",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[softly] It won't fix every problem. But for a moment... it brings you peace."
+ },
+ "10": {
+  "hash": "192665e628dda258",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[exhales, relieved] ... I needed this."
+ },
+ "11": {
+  "hash": "702229e563a54ba5",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly, slowly] That's what you really take home. Not just a tank. A little peace."
+ },
+ "12": {
+  "hash": "b04d08e2c06419a0",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] We'd love to build yours. Follow us for more!"
+ }
+}
