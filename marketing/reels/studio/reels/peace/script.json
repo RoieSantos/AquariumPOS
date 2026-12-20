@@ -61,6 +61,20 @@
   },
   {
    "who": "own",
+   "tag": "study2",
+   "text": "In another study, just five minutes of watching live fish left people more relaxed and less anxious than an empty tank.",
+   "gap": 0.5,
+   "el": "[calmly] In another study, just five minutes of watching live fish left people more relaxed, and less anxious, than an empty tank."
+  },
+  {
+   "who": "own",
+   "tag": "study3",
+   "text": "And in a survey of 100 aquarium owners, 94 said it was good for them. The top benefit? Relaxation.",
+   "gap": 0.5,
+   "el": "[warmly] And in a survey of one hundred aquarium owners, ninety-four said it was good for them. The top benefit? Relaxation."
+  },
+  {
+   "who": "own",
    "tag": "peace",
    "text": "It won't fix every problem. But for a moment, it brings you peace.",
    "gap": 0.7,
