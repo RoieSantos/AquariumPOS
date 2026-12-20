@@ -1,0 +1,91 @@
+{
+ "title": "Imagine coming home to this",
+ "owner_voice": "am_onyx",
+ "customer_voice": "af_heart",
+ "lines": [
+  {
+   "who": "cust",
+   "tag": "chaos",
+   "text": "Emails! Traffic! Deadlines! Aaaah!",
+   "at": 0.3,
+   "el": "[stressed, talking fast] Emails! Traffic! Deadlines! [frustrated scream] Aaaah!"
+  },
+  {
+   "who": "own",
+   "tag": "follow",
+   "text": "Long day, huh? Now... imagine this.",
+   "gap": 0.3,
+   "el": "[softly] Long day, huh? ... Now, imagine this."
+  },
+  {
+   "who": "own",
+   "tag": "home",
+   "text": "You come home. The lights are low. And your tank is glowing.",
+   "gap": 1.5,
+   "el": "[softly, slowly] You come home. The lights are low. And your tank... is glowing."
+  },
+  {
+   "who": "own",
+   "tag": "living",
+   "text": "Plants swaying. Little fish gliding by, like nothing in the world is urgent.",
+   "gap": 0.7,
+   "el": "[softly, slowly] Plants swaying. Little fish gliding by... like nothing in the world is urgent."
+  },
+  {
+   "who": "cust",
+   "tag": "hi",
+   "text": "Hi, babies. I'm home.",
+   "gap": 0.8,
+   "el": "[tired but warm] Hi, babies. I'm home."
+  },
+  {
+   "who": "own",
+   "tag": "come",
+   "text": "And they swim right up to say hello.",
+   "gap": 0.4,
+   "el": "[warmly] And they swim right up to say hello."
+  },
+  {
+   "who": "own",
+   "tag": "wait",
+   "text": "For a few minutes, the emails can wait. The traffic is gone. It's just you, and them.",
+   "gap": 0.8,
+   "el": "[softly, slowly] For a few minutes, the emails can wait. The traffic is gone. It's just you... and them."
+  },
+  {
+   "who": "own",
+   "tag": "study",
+   "text": "A UK study found that watching an aquarium can lower your heart rate, and lift your mood.",
+   "gap": 0.6,
+   "el": "[calmly] A UK study found that watching an aquarium can lower your heart rate, and lift your mood."
+  },
+  {
+   "who": "own",
+   "tag": "peace",
+   "text": "It won't fix every problem. But for a moment, it brings you peace.",
+   "gap": 0.7,
+   "el": "[softly] It won't fix every problem. But for a moment... it brings you peace."
+  },
+  {
+   "who": "cust",
+   "tag": "needed",
+   "text": "I needed this.",
+   "gap": 0.8,
+   "el": "[exhales, relieved] ... I needed this."
+  },
+  {
+   "who": "own",
+   "tag": "bring",
+   "text": "That's what you really take home. Not just a tank. A little peace.",
+   "gap": 0.8,
+   "el": "[warmly, slowly] That's what you really take home. Not just a tank. A little peace."
+  },
+  {
+   "who": "own",
+   "tag": "outro",
+   "text": "We'd love to build yours. Follow us for more!",
+   "gap": 1.2,
+   "el": "[warmly] We'd love to build yours. Follow us for more!"
+  }
+ ]
+}
