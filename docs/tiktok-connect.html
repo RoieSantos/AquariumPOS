@@ -46,6 +46,22 @@
       </div>
 
       <div class="card" style="padding:16px; margin-bottom:16px;">
+        <h2 style="margin-top:0;">TikTok Business (automatic public posting)</h2>
+        <p class="muted">
+          The approved TikTok API for Business app "RS Pet Stop Portal". Once connected and the media folder is
+          verified, choose <strong>Post automatically (TikTok Business)</strong> below: every post then goes up
+          publicly on its own - no drafts - with its caption, hashtags and the Reel cover.
+        </p>
+        <div id="bizStatusBox" class="muted">Loading...</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary" type="button" id="bizConnectBtn">Connect TikTok Business</button>
+          <button class="btn btn-secondary hidden" type="button" id="bizTestBtn">Test connection</button>
+          <button class="btn btn-secondary" type="button" id="bizVerifyBtn">Verify media folder</button>
+          <button class="btn btn-secondary hidden" type="button" id="bizDisconnectBtn">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px; margin-bottom:16px;">
         <h2 style="margin-top:0;">Auto-posting</h2>
         <p class="muted">
           After each Facebook post goes out, the same Reel / photo is queued here and posted to TikTok within
@@ -60,19 +76,21 @@
           <label><input type="checkbox" id="setQuickPost"> Quick Post photos</label>
           <label>Mode
             <select id="setMode">
-              <option value="direct">Post directly</option>
+              <option value="business">Post automatically (TikTok Business) - public, no drafts</option>
               <option value="draft">Send to the TikTok app's inbox as a draft (finish by hand)</option>
+              <option value="direct">Post directly (creator app - private only)</option>
             </select>
           </label>
-          <label>Who can see direct posts
+          <label>Who can see photo posts (Business mode) / direct posts
             <select id="setPrivacy">
-              <option value="SELF_ONLY">Only me (private) - required until TikTok approves the app</option>
-              <option value="PUBLIC_TO_EVERYONE">Everyone (public) - after TikTok's audit</option>
+              <option value="PUBLIC_TO_EVERYONE">Everyone (public)</option>
+              <option value="SELF_ONLY">Only me (private)</option>
               <option value="FOLLOWER_OF_CREATOR">Followers</option>
               <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
             </select>
           </label>
-          <label>Most posts per day <input type="number" id="setDailyLimit" min="1" max="50" style="width:80px;"></label>
+          <label>Most posts per day <input type="number" id="setDailyLimit" min="1" max="50" style="width:80px;">
+            <span class="muted">(TikTok Business allows 15 videos + 15 photos a day)</span></label>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button class="btn btn-primary" type="button" id="saveSettingsBtn">Save</button>
@@ -130,7 +148,7 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/tiktokConnect.js?v=3"></script>
+  <script src="js/tiktokConnect.js?v=4"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

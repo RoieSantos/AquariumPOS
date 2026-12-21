@@ -134,7 +134,7 @@ async function loadQueue() {
   tbody.innerHTML = rows.map((r) => {
     const cap = String(r.caption || '');
     const short = cap.length > 100 ? `${cap.slice(0, 100)}...` : cap;
-    const privacy = r.post_mode === 'draft' ? 'draft' : (r.privacy_level === 'SELF_ONLY' ? 'private' : (r.privacy_level ? r.privacy_level.toLowerCase() : ''));
+    const privacy = r.post_mode === 'draft' ? 'draft' : r.post_mode === 'business' ? 'public (Business)' : (r.privacy_level === 'SELF_ONLY' ? 'private' : (r.privacy_level ? r.privacy_level.toLowerCase() : ''));
     const actions = [
       ['failed', 'skipped'].includes(r.status) ? `<button class="btn btn-secondary btn-sm" type="button" data-act="retry" data-id="${r.post_id}">Retry</button>` : '',
       ['queued', 'failed'].includes(r.status) ? `<button class="btn btn-secondary btn-sm" type="button" data-act="skip" data-id="${r.post_id}">Skip</button>` : ''
@@ -195,6 +195,64 @@ async function loadStatus() {
     <div>Login renewed: ${escapeHtml(when(row.refreshed_at || row.connected_at))} · token good until ${escapeHtml(when(row.access_expires_at))}</div>
     <div>Reconnect needed by: <strong>${escapeHtml(when(row.refresh_expires_at))}</strong>${refreshLeftDays >= 0 ? ` (${refreshLeftDays} days)` : ' (expired)'}</div>
     ${row.last_error ? `<div class="error-text" style="margin-top:6px;">${escapeHtml(row.last_error)}</div>` : ''}`;
+}
+
+// ---- TikTok Business (sql/supabase_tiktok_business.sql) ----
+async function loadBizStatus() {
+  const box = document.getElementById('bizStatusBox');
+  const { data, error } = await supabaseClient.rpc('admin_tiktok_biz_status', creds());
+  if (error) {
+    box.innerHTML = `<span class="error-text">${escapeHtml(error.message)}</span>`;
+    return;
+  }
+  const s = data || {};
+  document.getElementById('bizConnectBtn').textContent = s.connected ? 'Reconnect TikTok Business' : 'Connect TikTok Business';
+  document.getElementById('bizTestBtn').classList.toggle('hidden', !s.connected);
+  document.getElementById('bizDisconnectBtn').classList.toggle('hidden', !s.connected);
+  const media = s.media_verified_at
+    ? `<span class="badge badge-success">Media folder verified</span> <span class="muted">${escapeHtml(when(s.media_verified_at))}</span>`
+    : '<span class="badge badge-warning">Media folder not verified yet</span> <span class="muted">click Verify media folder</span>';
+  if (!s.connected) {
+    box.innerHTML = `<div><span class="badge badge-neutral">Not connected</span></div><div style="margin-top:6px;">${media}</div>`;
+    return;
+  }
+  const refreshLeftDays = Math.floor((new Date(s.refresh_expires_at).getTime() - Date.now()) / 86400000);
+  box.innerHTML = `
+    <div style="display:flex; gap:12px; align-items:center;">
+      ${s.avatar_url ? `<img src="${escapeHtml(s.avatar_url)}" alt="" style="width:48px; height:48px; border-radius:50%;">` : ''}
+      <div>
+        <div><strong>${escapeHtml(s.display_name || 'TikTok account')}</strong>
+          <span class="badge ${s.last_error ? 'badge-danger' : 'badge-success'}">${s.last_error ? 'Needs attention' : 'Connected'}</span></div>
+        <div class="muted">Connected ${escapeHtml(when(s.connected_at))} by ${escapeHtml(s.connected_by || '-')}</div>
+      </div>
+    </div>
+    <div style="margin-top:6px;">${media}</div>
+    <div style="margin-top:6px;">Login renewed: ${escapeHtml(when(s.refreshed_at || s.connected_at))} · reconnect needed by
+      <strong>${escapeHtml(when(s.refresh_expires_at))}</strong>${refreshLeftDays >= 0 ? ` (${refreshLeftDays} days)` : ' (expired)'}</div>
+    ${s.last_error ? `<div class="error-text" style="margin-top:6px;">${escapeHtml(s.last_error)}</div>` : ''}`;
+}
+
+async function bizConnect() {
+  const btn = document.getElementById('bizConnectBtn');
+  btn.disabled = true;
+  try {
+    const { url } = await callAuth('start_business');
+    window.location.href = url;
+  } catch (err) {
+    showResult(err.message, true);
+    btn.disabled = false;
+  }
+}
+
+async function bizDisconnect() {
+  if (!window.confirm('Disconnect TikTok Business? Automatic public TikTok posts stop until it is connected again.')) return;
+  try {
+    await callAuth('disconnect_business');
+    showResult('TikTok Business disconnected.', false);
+  } catch (err) {
+    showResult(err.message, true);
+  }
+  await loadBizStatus();
 }
 
 async function connect() {
@@ -259,11 +317,27 @@ async function disconnect() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('tiktok') === 'connected') showResult('TikTok connected.', false);
   else if (params.get('tiktok_error')) showResult(`TikTok connection failed: ${params.get('tiktok_error')}`, true);
-  if (params.has('tiktok') || params.has('tiktok_error')) history.replaceState(null, '', window.location.pathname);
+  if (params.get('tiktok_business') === 'connected') showResult('TikTok Business connected. Next: Verify media folder, then choose "Post automatically (TikTok Business)" and Save.', false);
+  if (params.has('tiktok') || params.has('tiktok_error') || params.has('tiktok_business')) history.replaceState(null, '', window.location.pathname);
 
   document.getElementById('connectBtn').addEventListener('click', connect);
   document.getElementById('testBtn').addEventListener('click', testConnection);
   document.getElementById('disconnectBtn').addEventListener('click', disconnect);
+  document.getElementById('bizConnectBtn').addEventListener('click', bizConnect);
+  document.getElementById('bizDisconnectBtn').addEventListener('click', bizDisconnect);
+  document.getElementById('bizTestBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Testing...', async () => {
+    const r = await callAuth('test_business');
+    showResult(`TikTok Business works. Account: ${r.display_name || r.username || '(no name)'}.`, false);
+    await loadBizStatus();
+  }));
+  document.getElementById('bizVerifyBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Verifying...', async () => {
+    try {
+      const r = await callPost('verify_media_business');
+      showResult(`Media folder verified for TikTok Business: ${r.url}`, false);
+    } finally {
+      await loadBizStatus();
+    }
+  }));
 
   document.getElementById('mediaPrefix').textContent =
     `${window.APP_CONFIG.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/tiktok-media/`;
@@ -286,5 +360,5 @@ async function disconnect() {
     showResult(`Added: ${r.url} - now click Verify in TikTok.`, false);
   }));
 
-  await Promise.all([loadStatus(), loadSettings(), loadQueue()]);
+  await Promise.all([loadStatus(), loadBizStatus(), loadSettings(), loadQueue()]);
 })();

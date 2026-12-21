@@ -20,10 +20,19 @@
 // tiktok-media bucket's public folder: https://<project>.supabase.co/storage/v1/object/public/tiktok-media/
 // (its signature file sits at the bucket root). Override with TIKTOK_MEDIA_BASE_URL if that changes.
 //
+// Business mode (TikTokSettings.PostMode = 'business', sql/supabase_tiktok_business.sql): the approved TikTok
+// API for Business app publishes straight to @rspetstop - public, no drafts, labelled "Promotional content"
+// (is_brand_organic). Videos: POST /business/video/publish/ with the caption and the Reel's cover.jpg as
+// custom_thumbnail_url. Photos: POST /business/photo/publish/ (title + caption, PUBLIC_TO_EVERYONE).
+// Status: GET /business/publish/status/. TikTok allows 15 video + 15 photo posts a day per account.
+//   { action: 'verify_media_business' }  (super users) registers + verifies the tiktok-media URL prefix
+//       with the Business app (property add -> signature file at the bucket root -> property verify).
+//   { action: 'business_settings' }      (super users) /business/video/settings/ for the account.
+//
 // Deploy: supabase functions deploy tiktok-post --project-ref hymcmesqgpliyyeghpgq --no-verify-jwt
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { getTikTokAccessToken } from '../_shared/tiktok.ts';
+import { getTikTokAccessToken, getTikTokBizAccessToken, tiktokBizApp, tiktokBizCall } from '../_shared/tiktok.ts';
 import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 
 const TIKTOK_API = 'https://open.tiktokapis.com/v2';
@@ -47,11 +56,12 @@ function jsonResponse(body: unknown, status = 200): Response {
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 type QueueRow = {
-  PostId: number; Source: string; MediaType: 'video' | 'photo'; MediaBucket: string; MediaPath: string;
+  PostId: number; Source: string; SourceKey: string; PostMode: string | null; MediaType: 'video' | 'photo'; MediaBucket: string; MediaPath: string;
   Caption: string; Label: string | null; Attempts: number; PublishId: string | null; CopyPath: string | null;
   ClaimedAtUtc: string | null; Status: string;
 };
-type Settings = { Enabled: boolean; PostMode: 'direct' | 'draft'; PrivacyLevel: string };
+type Settings = { Enabled: boolean; PostMode: 'direct' | 'draft' | 'business'; PrivacyLevel: string };
+type Biz = { token: string; openId: string };
 
 async function tiktokPost(path: string, token: string, payload: unknown): Promise<Record<string, any>> {
   const res = await fetch(`${TIKTOK_API}${path}`, {
@@ -92,9 +102,40 @@ async function updateRow(supabase: SupabaseClient, id: number, fields: {
 }
 
 async function removeCopy(supabase: SupabaseClient, row: { PostId: number; CopyPath: string | null }) {
-  if (!row.CopyPath) return;
-  await supabase.storage.from(MEDIA_BUCKET).remove([row.CopyPath]).catch(() => null);
-  await supabase.rpc('service_tiktok_clear_copy', { p_post_id: row.PostId });
+  // Everything copied for this post sits in tiktok-media/<PostId>/ (the media and, for Reels, the cover).
+  const { data: files } = await supabase.storage.from(MEDIA_BUCKET).list(String(row.PostId)).catch(() => ({ data: null }));
+  const paths = (files ?? []).map((f: { name: string }) => `${row.PostId}/${f.name}`);
+  if (row.CopyPath && !paths.includes(row.CopyPath)) paths.push(row.CopyPath);
+  if (paths.length) await supabase.storage.from(MEDIA_BUCKET).remove(paths).catch(() => null);
+  if (row.CopyPath) await supabase.rpc('service_tiktok_clear_copy', { p_post_id: row.PostId });
+}
+
+// TikTok photos and video covers: JPG within 1080 x 1920 (portrait) / 1920 x 1080 (landscape).
+async function toTikTokJpeg(bytes: Uint8Array): Promise<Blob> {
+  const img = await Image.decode(bytes);
+  const [maxW, maxH] = img.width > img.height ? [1920, 1080] : [1080, 1920];
+  const scale = Math.min(1, maxW / img.width, maxH / img.height);
+  if (scale < 1) img.resize(Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale)));
+  return new Blob([await img.encodeJPEG(88)], { type: 'image/jpeg' });
+}
+
+// A Reel's cover.jpg (ReelQueue.CoverPath), copied next to the video for custom_thumbnail_url. Null if none.
+async function copyReelCover(supabase: SupabaseClient, row: QueueRow): Promise<string | null> {
+  const m = row.SourceKey.match(/^(?:test:)?reel:(\d+)/);
+  if (!m || row.MediaType !== 'video') return null;
+  try {
+    const { data: reel } = await supabase.from('ReelQueue').select('"CoverPath"').eq('QueueId', Number(m[1])).maybeSingle();
+    if (!reel?.CoverPath) return null;
+    const { data } = await supabase.storage.from('video-ad-media').download(reel.CoverPath);
+    if (!data) return null;
+    const jpg = await toTikTokJpeg(new Uint8Array(await data.arrayBuffer()));
+    const path = `${row.PostId}/cover-${Date.now()}.jpg`;
+    const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, jpg, { contentType: 'image/jpeg', upsert: true });
+    return error ? null : `${mediaBaseUrl()}${path}`;
+  } catch (err) {
+    console.error(`Reel cover for TikTok #${row.PostId} skipped: ${errorText(err)}`);
+    return null;
+  }
 }
 
 // Once TikTok has the post: a source file kept only for TikTok (Shipped photos, src/ in tiktok-media) goes too.
@@ -123,11 +164,7 @@ async function copyMedia(supabase: SupabaseClient, row: QueueRow): Promise<{ pat
     // TikTok photo posts take JPG / WEBP only, at most 1080p (picture_size_check_failed otherwise).
     // Every photo is re-encoded as JPG and shrunk to fit 1080 x 1920 (portrait) / 1920 x 1080 (landscape).
     try {
-      const img = await Image.decode(new Uint8Array(await blob.arrayBuffer()));
-      const [maxW, maxH] = img.width > img.height ? [1920, 1080] : [1080, 1920];
-      const scale = Math.min(1, maxW / img.width, maxH / img.height);
-      if (scale < 1) img.resize(Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale)));
-      blob = new Blob([await img.encodeJPEG(88)], { type: 'image/jpeg' });
+      blob = await toTikTokJpeg(new Uint8Array(await blob.arrayBuffer()));
       ext = 'jpg';
     } catch (err) {
       throw new Error(`Could not prepare the photo for TikTok (JPG, max 1080p): ${errorText(err)}`);
@@ -142,6 +179,38 @@ async function copyMedia(supabase: SupabaseClient, row: QueueRow): Promise<{ pat
 
 async function creatorInfo(token: string): Promise<Record<string, any>> {
   return await tiktokPost('/post/publish/creator_info/query/', token, {});
+}
+
+// Business mode: publishes straight to @rspetstop (public). Returns the share_id as publish_id.
+async function startBusinessPost(supabase: SupabaseClient, biz: Biz, row: QueueRow, settings: Settings, mediaUrl: string) {
+  const caption = row.Caption || row.Label || 'RS Pet Stop';
+  if (row.MediaType === 'video') {
+    const cover = await copyReelCover(supabase, row);
+    const d = await tiktokBizCall('/business/video/publish/', {
+      token: biz.token,
+      body: {
+        business_id: biz.openId, video_url: mediaUrl, ...(cover ? { custom_thumbnail_url: cover } : {}),
+        post_info: {
+          caption: clip(caption, 2200), is_brand_organic: true, is_branded_content: false,
+          disable_comment: false, disable_duet: false, disable_stitch: false
+        }
+      }
+    });
+    return { publishId: String(d.share_id), mode: 'business', privacy: 'PUBLIC_TO_EVERYONE' };
+  }
+  const privacy = settings.PrivacyLevel || 'PUBLIC_TO_EVERYONE';
+  const d = await tiktokBizCall('/business/photo/publish/', {
+    token: biz.token,
+    body: {
+      business_id: biz.openId, photo_images: [mediaUrl], photo_cover_index: 0,
+      post_info: {
+        title: clip(caption.split('\n')[0] || 'RS Pet Stop', 90), caption: clip(caption, 4000),
+        privacy_level: privacy, auto_add_music: true, is_brand_organic: true, is_branded_content: false,
+        disable_comment: false
+      }
+    }
+  });
+  return { publishId: String(d.share_id), mode: 'business', privacy };
 }
 
 // Starts one post at TikTok. Returns the publish_id plus the mode/privacy used.
@@ -188,12 +257,19 @@ async function startPost(token: string, row: QueueRow, settings: Settings, media
   return { publishId: String(d.publish_id), mode: 'direct', privacy: settings.PrivacyLevel };
 }
 
-async function checkProcessing(supabase: SupabaseClient, token: string) {
+async function checkProcessing(supabase: SupabaseClient, getToken: () => Promise<string>, getBiz: () => Promise<Biz>) {
   const { data: rows } = await supabase.from('TikTokPostQueue').select('*').eq('Status', 'processing').order('PostId').limit(20);
   const results: Array<{ post_id: number; status: string; error?: string }> = [];
   for (const row of (rows ?? []) as QueueRow[]) {
     try {
-      const d = await tiktokPost('/post/publish/status/fetch/', token, { publish_id: row.PublishId });
+      let d: Record<string, any>;
+      if (row.PostMode === 'business') {
+        const biz = await getBiz();
+        d = await tiktokBizCall('/business/publish/status/', { token: biz.token, query: { business_id: biz.openId, publish_id: String(row.PublishId) } });
+        d = { ...d, fail_reason: d.reason, publicaly_available_post_id: d.post_ids };
+      } else {
+        d = await tiktokPost('/post/publish/status/fetch/', await getToken(), { publish_id: row.PublishId });
+      }
       const status = String(d.status ?? '');
       if (status === 'PUBLISH_COMPLETE') {
         const ids = Array.isArray(d.publicaly_available_post_id) ? d.publicaly_available_post_id : [];
@@ -229,14 +305,19 @@ async function dispatch(supabase: SupabaseClient) {
   const settings = s as Settings | null;
   if (!settings?.Enabled) return { enabled: false, checked: [], started: [] };
 
-  let token: string;
+  // Logins are fetched only when needed: Business mode never touches the creator login and vice versa
+  // (rows still 'processing' from the other mode are checked with their own login).
+  let tokenP: Promise<string> | null = null;
+  let bizP: Promise<Biz> | null = null;
+  const getToken = () => (tokenP ??= getTikTokAccessToken(supabase).then((t) => t.accessToken));
+  const getBiz = () => (bizP ??= getTikTokBizAccessToken(supabase).then((t) => ({ token: t.accessToken, openId: t.openId })));
   try {
-    token = (await getTikTokAccessToken(supabase)).accessToken;
+    if (settings.PostMode === 'business') await getBiz(); else await getToken();
   } catch (err) {
     return { enabled: true, error: errorText(err), checked: [], started: [] };
   }
 
-  const checked = await checkProcessing(supabase, token);
+  const checked = await checkProcessing(supabase, getToken, getBiz);
 
   const { data: claimed, error: claimError } = await supabase.rpc('service_tiktok_claim_due', { p_limit: STARTS_PER_RUN });
   if (claimError) return { enabled: true, error: `Claim failed: ${claimError.message}`, checked, started: [] };
@@ -247,7 +328,9 @@ async function dispatch(supabase: SupabaseClient) {
     try {
       const copy = await copyMedia(supabase, row);
       copyPath = copy.path;
-      const r = await startPost(token, row, settings, copy.url);
+      const r = settings.PostMode === 'business'
+        ? await startBusinessPost(supabase, await getBiz(), row, settings, copy.url)
+        : await startPost(await getToken(), row, settings, copy.url);
       await updateRow(supabase, row.PostId, { status: 'processing', publishId: r.publishId, mode: r.mode, privacy: r.privacy, copyPath });
       started.push({ post_id: row.PostId, status: 'processing' });
     } catch (err) {
@@ -308,6 +391,45 @@ Deno.serve(async (req) => {
     const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(name, content, { contentType: 'text/plain', upsert: true });
     if (error) return jsonResponse({ error: `Could not save it: ${error.message}` }, 500);
     return jsonResponse({ ok: true, url: `${mediaBaseUrl()}${name}` });
+  }
+
+  // Registers the tiktok-media folder with the Business app and verifies it: property/add returns a file
+  // name + signature, the file goes to the bucket root, then property/verify. Safe to repeat.
+  if (action === 'verify_media_business') {
+    const app = tiktokBizApp();
+    if (!app) return jsonResponse({ error: 'TIKTOK_BIZ_APP_ID / TIKTOK_BIZ_SECRET are not set in the Supabase Edge Function secrets yet.' }, 400);
+    const meta = { property_type: 2, url: mediaBaseUrl() };
+    const steps: string[] = [];
+    try {
+      try {
+        const added = await tiktokBizCall('/business/property/add/', { body: { app_id: app.appId, secret: app.secret, url_property_meta: meta } });
+        const info = added.url_property_info ?? {};
+        const name = String(info.file_name ?? '').replace(/(\.txt)+$/i, '') + '.txt';
+        if (!info.signature || name === '.txt') throw new Error('TikTok sent no signature file.');
+        const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(name, new TextEncoder().encode(String(info.signature)),
+          { contentType: 'text/plain', upsert: true });
+        if (error) throw new Error(`Could not save ${name}: ${error.message}`);
+        steps.push(`added; signature file ${name} saved`);
+      } catch (err) {
+        // Already added earlier (its file should already be in place) - go straight to verify.
+        steps.push(`add skipped: ${errorText(err)}`);
+      }
+      const v = await tiktokBizCall('/business/property/verify/', { body: { app_id: app.appId, secret: app.secret, url_property_meta: meta } });
+      const ok = Number(v.url_property_info?.property_status) === 1;
+      await supabase.rpc('service_tiktok_biz_media_verified', { p_verified: ok });
+      return jsonResponse(ok ? { ok: true, url: meta.url, steps } : { error: `TikTok did not verify ${meta.url} yet (status ${v.url_property_info?.property_status}).`, steps }, ok ? 200 : 502);
+    } catch (err) {
+      return jsonResponse({ error: errorText(err), steps }, 502);
+    }
+  }
+
+  if (action === 'business_settings') {
+    try {
+      const biz = await getTikTokBizAccessToken(supabase);
+      return jsonResponse({ ok: true, info: await tiktokBizCall('/business/video/settings/', { token: biz.accessToken, query: { business_id: biz.openId } }) });
+    } catch (err) {
+      return jsonResponse({ error: errorText(err) }, 502);
+    }
   }
 
   if (action === 'dispatch_now') {

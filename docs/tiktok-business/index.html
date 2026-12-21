@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Connecting TikTok - RS Pet Stop</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0;
+           display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+    p { font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <p id="msg">Connecting the RS Pet Stop TikTok account...</p>
+  <script>
+    // TikTok API for Business redirect URL (https://rspetstop.com/tiktok-business/). TikTok requires a
+    // static https URL ending in "/", so this page just hands TikTok's code and state on to the
+    // tiktok-auth Edge Function, which saves the login and sends the browser back to tiktok-connect.html.
+    (function () {
+      var q = new URLSearchParams(window.location.search);
+      if (!q.get('code') && !q.get('auth_code') && !q.get('error')) {
+        document.getElementById('msg').textContent = 'Nothing to connect here. Open Connect TikTok in the portal.';
+        return;
+      }
+      q.set('biz', '1');
+      window.location.replace('https://hymcmesqgpliyyeghpgq.supabase.co/functions/v1/tiktok-auth?' + q.toString());
+    })();
+  </script>
+</body>
+</html>

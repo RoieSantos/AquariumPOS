@@ -92,6 +92,28 @@ TikTok has two separate gates:
 - Starts **off**. While the app is unaudited: Direct + "Only me" (the TikTok account must be private), or
   Draft (goes to the TikTok app inbox; finish the post there). After the audit: Direct + Everyone.
 
+## G. TikTok API for Business - fully automatic public posting (built 2026-12-21)
+
+The creator app above can only send drafts (TikTok's audit rejects in-house tools). The approved
+TikTok API for Business app **RS Pet Stop Portal** (App ID `7717602642045714440`, scope TikTok accounts)
+publishes straight to @rspetstop: public, no drafts, labelled "Promotional content", Reels with their
+caption, hashtags and `cover.jpg`. 15 videos + 15 photos a day.
+
+1. **Secrets (Roie):** Supabase > Project Settings > Edge Functions > Secrets:
+   `TIKTOK_BIZ_APP_ID` = `7717602642045714440`, `TIKTOK_BIZ_SECRET` = the app's Secret
+   (business-api.tiktok.com > My Apps > RS Pet Stop Portal > Basic Information).
+2. **Database:** [supabase_tiktok_business.sql](../../sql/supabase_tiktok_business.sql) (run 2026-12-21).
+3. **Deploy:** `tiktok-auth` and `tiktok-post` (both `--no-verify-jwt`); push `docs/` (the
+   `tiktok-business/` return page and the Connect TikTok page).
+4. **Connect (Roie):** Connect TikTok page > **Connect TikTok Business**, log in as @rspetstop, approve.
+   TikTok returns to `https://rspetstop.com/tiktok-business/`, which hands the code to `tiktok-auth`.
+5. **Verify media folder:** click **Verify media folder** (registers the `tiktok-media` URL prefix with
+   the Business app and puts TikTok's signature file in the bucket).
+6. **Switch on:** Mode = **Post automatically (TikTok Business)**, photo privacy = Everyone, Save.
+   Test with **Send latest Reel to TikTok now**.
+
+The Business login lasts a year (refreshed by itself); reconnect by the date on the page.
+
 ## Notes
 
 - One TikTok account serves both branches. A Reel posted to both Facebook Pages posts **once** on TikTok.
