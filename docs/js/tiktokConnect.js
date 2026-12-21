@@ -209,6 +209,11 @@ async function loadBizStatus() {
   document.getElementById('bizConnectBtn').textContent = s.connected ? 'Reconnect TikTok Business' : 'Connect TikTok Business';
   document.getElementById('bizTestBtn').classList.toggle('hidden', !s.connected);
   document.getElementById('bizDisconnectBtn').classList.toggle('hidden', !s.connected);
+  document.getElementById('bizCommentAutoReply').checked = s.comment_auto_reply !== false;
+  document.getElementById('bizCommentsNote').innerHTML = !s.connected ? ''
+    : s.comments_sync_error
+      ? `<span class="error-text">Last comment check ${escapeHtml(when(s.comments_synced_at))}: ${escapeHtml(s.comments_sync_error)}</span>`
+      : `Comments last checked: ${escapeHtml(when(s.comments_synced_at))}`;
   const media = s.media_verified_at
     ? `<span class="badge badge-success">Media folder verified</span> <span class="muted">${escapeHtml(when(s.media_verified_at))}</span>`
     : '<span class="badge badge-warning">Media folder not verified yet</span> <span class="muted">click Verify media folder</span>';
@@ -325,6 +330,13 @@ async function disconnect() {
   document.getElementById('disconnectBtn').addEventListener('click', disconnect);
   document.getElementById('bizConnectBtn').addEventListener('click', bizConnect);
   document.getElementById('bizDisconnectBtn').addEventListener('click', bizDisconnect);
+  document.getElementById('bizCommentAutoReply').addEventListener('change', async (e) => {
+    const on = e.currentTarget.checked;
+    const { error } = await supabaseClient.rpc('admin_tiktok_comment_auto_reply_set', { ...creds(), p_on: on });
+    if (error) showResult(`Save failed: ${error.message}`, true);
+    else showResult(on ? 'Alice now answers new TikTok comments.' : 'Alice stopped answering TikTok comments (they still show in Conversations).', false);
+    await loadBizStatus();
+  });
   document.getElementById('bizTestBtn').addEventListener('click', (e) => runAction(e.currentTarget, 'Testing...', async () => {
     const r = await callAuth('test_business');
     showResult(`TikTok Business works. Account: ${r.display_name || r.username || '(no name)'}.`, false);

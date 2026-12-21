@@ -59,6 +59,12 @@
           <button class="btn btn-secondary" type="button" id="bizVerifyBtn">Verify media folder</button>
           <button class="btn btn-secondary hidden" type="button" id="bizDisconnectBtn">Disconnect</button>
         </div>
+        <div style="margin-top:14px; border-top:1px solid var(--panel-border, #e5e7eb); padding-top:10px;">
+          <label><input type="checkbox" id="bizCommentAutoReply"> <strong>Alice answers TikTok comments</strong></label>
+          <div class="muted">Comments on our TikTok videos are checked every 5 minutes and show in GMA Conversations &gt; Comments
+            (TikTok badge). Alice posts a short public reply; prices and orders go to Facebook Messenger.</div>
+          <div id="bizCommentsNote" class="muted" style="margin-top:4px;"></div>
+        </div>
       </div>
 
       <div class="card" style="padding:16px; margin-bottom:16px;">
@@ -148,7 +154,7 @@
   <script src="js/supabaseClient.js"></script>
   <script src="js/auth.js?v=livestock4"></script>
   <script src="js/nav.js?v=misseddemand1"></script>
-  <script src="js/tiktokConnect.js?v=4"></script>
+  <script src="js/tiktokConnect.js?v=5"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -2,6 +2,12 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-21
+
+- **TikTok comments in GMA Conversations, answered by Alice.** New `tiktok-comments` Edge Function (every 5 min, pg_cron `sync-tiktok-comments`) reads comments on our TikTok videos via the TikTok API for Business and saves them in the Facebook comments table (`PageId` 'tiktok'), so the Comments tab lists them with a TikTok badge. Alice posts a short public reply (no prices in public; points to Messenger / rspetstop.com), uses the Reel script on Reels, and escalates complaints to Telegram. Staff can reply from the Comments tab. [supabase_tiktok_comments.sql](sql/supabase_tiktok_comments.sql) (run on live; only comments after 2026-12-21 get auto-replies); Alice on/off switch on the Connect TikTok page ([gmaConversations.js](docs/js/gmaConversations.js) cache `tiktokcomments1`, [tiktokConnect.js](docs/js/tiktokConnect.js) `v=5`). Deployed; first run read 20 videos. Fix the same day: bundled thread replies carry their date as text, not seconds - the first run read them as "now", so Alice answered 2 replies from Dec 20; dates corrected via [supabase_tiktok_comments_reread.sql](sql/supabase_tiktok_comments_reread.sql).
+- **TikTok switched to automatic public posting.** Business login connected (RSPetStop) and media folder verified on the Connect TikTok page; [supabase_tiktok_switch_business_mode.sql](sql/supabase_tiktok_switch_business_mode.sql) (run on live) sets PostMode business, photos public, 20 a day.
+- **TikTok: fully automatic public posting (TikTok API for Business).** TikTok approved the Business app "RS Pet Stop Portal": Business login (`tiktok-auth`), `docs/tiktok-business/` return page, `tiktok-post` Business mode (public posts, Reel covers, publish status, Verify media folder), Connect TikTok page card ([supabase_tiktok_business.sql](sql/supabase_tiktok_business.sql)). Deployed (tiktok-auth v2, tiktok-post v4), commit f1ec1d2.
+
 ## 2026-12-20
 
 - **Reel draft: Tagalog version of "Imagine coming home to this".** New `reels/peace-tl`; `render_peace.py` takes `REEL_LANG=tl` for the Tagalog on-screen text, and `render2.py`'s outro bottom line can now be set per reel (`OUTRO_BOTTOM`). Rendered (88 s) and saved to `review/2027-01-18-peace-tl` for approval.

@@ -467,14 +467,17 @@ function renderThreadHeaderTags(conv) {
 const PAGE_LABELS = {
   '1272627559275402': { label: 'GMA', cls: 'inbox-badge-page-gma' },
   '195716644410829': { label: 'RS Pet Stop', cls: 'inbox-badge-page-rspetstop' },
-  website: { label: 'Website', cls: '' }
+  website: { label: 'Website', cls: '' },
+  // TikTok comments (tiktok-comments Edge Function, sql/supabase_tiktok_comments.sql) share the Comments tab.
+  tiktok: { label: 'TikTok', cls: 'inbox-badge-page-tiktok' }
 };
 
 function pageBadgeHtml(pageId) {
   if (!pageId) return '';
   const known = PAGE_LABELS[pageId];
   const label = known ? known.label : `Page …${String(pageId).slice(-4)}`;
-  return `<span class="inbox-badge inbox-badge-page ${known?.cls || ''}" title="Facebook Page ${escapeHtml(pageId)}">${escapeHtml(label)}</span>`;
+  const title = pageId === 'tiktok' ? 'TikTok @rspetstop' : `Facebook Page ${pageId}`;
+  return `<span class="inbox-badge inbox-badge-page ${known?.cls || ''}" title="${escapeHtml(title)}">${escapeHtml(label)}</span>`;
 }
 
 const MOBILE_BACK_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -6713,6 +6716,7 @@ let inboxCallsError = null;
 const COMMENT_STATUS_LABEL = {
   Received: ['Needs reply', 'inbox-badge-escalated'],
   Processing: ['Alice replying…', 'inbox-badge-paused'],
+  Replying: ['Alice replying…', 'inbox-badge-paused'],
   Replied: ['Alice replied', ''],
   Skipped: ['No reply (spam/empty)', 'inbox-badge-paused'],
   Failed: ['Reply failed', 'inbox-badge-escalated']
@@ -6730,12 +6734,16 @@ function commentStatusBadgeHtml(c) {
 }
 
 function commentNeedsReply(c) {
-  return !commentAnswered(c) && c.status !== 'Skipped' && c.status !== 'Processing';
+  return !commentAnswered(c) && c.status !== 'Skipped' && c.status !== 'Processing' && c.status !== 'Replying';
 }
 
 function commentLink(c) {
+  if (c.page_id === 'tiktok') return c.post_permalink || 'https://www.tiktok.com/@rspetstop';
   return c.post_permalink || `https://www.facebook.com/${encodeURIComponent(c.comment_id)}`;
 }
+
+const isTikTokComment = (c) => c.page_id === 'tiktok';
+const commenterName = (c) => c.from_name || (isTikTokComment(c) ? 'TikTok user' : 'Facebook user');
 
 async function loadPostComments() {
   const { data, error } = await supabaseClient.rpc('admin_list_facebook_post_comments', {
@@ -6807,7 +6815,7 @@ function renderCommentList(listEl) {
     return;
   }
   if (!postComments.length) {
-    listEl.innerHTML = '<div class="inbox-empty-state">No post comments yet. New comments on the Pages\' posts show here.</div>';
+    listEl.innerHTML = '<div class="inbox-empty-state">No post comments yet. New comments on the Pages\' posts and our TikTok videos show here.</div>';
     return;
   }
   listEl.innerHTML = postComments.map((c) => {
@@ -6817,7 +6825,7 @@ function renderCommentList(listEl) {
         ${conversationAvatarHtml({ psid: `comment:${c.from_id}`, customer_name: c.from_name, page_id: c.page_id })}
         <div class="inbox-conv-body">
           <div class="inbox-conv-top">
-            <span class="inbox-conv-psid">${escapeHtml(c.from_name || 'Facebook user')}${pageBadgeHtml(c.page_id)}${commentStatusBadgeHtml(c)}</span>
+            <span class="inbox-conv-psid">${escapeHtml(commenterName(c))}${pageBadgeHtml(c.page_id)}${commentStatusBadgeHtml(c)}</span>
             <span class="inbox-conv-time">${formatRelativeTime(c.received_at_utc)}${unanswered ? '<span class="inbox-unread-dot" title="Not answered yet"></span>' : ''}</span>
           </div>
           <div class="inbox-conv-preview">💬 ${escapeHtml(c.message || (c.photo_url ? '[Photo/sticker]' : '(no text)'))}</div>
@@ -6914,12 +6922,12 @@ function renderCommentThread(resetComposer) {
     <button type="button" class="inbox-mobile-back" id="threadBackBtn" aria-label="Back to comments">${MOBILE_BACK_ICON}</button>
     <span class="inbox-thread-title">
       <span class="inbox-thread-title-text">
-        <span class="inbox-thread-name">💬 ${escapeHtml(c.from_name || 'Facebook user')}${pageBadgeHtml(c.page_id)}</span>
-        <span class="inbox-thread-sub">Comment on a Page post · ${escapeHtml(new Date(c.received_at_utc).toLocaleString())}</span>
+        <span class="inbox-thread-name">💬 ${escapeHtml(commenterName(c))}${pageBadgeHtml(c.page_id)}</span>
+        <span class="inbox-thread-sub">Comment on ${isTikTokComment(c) ? 'our TikTok video' : 'a Page post'} · ${escapeHtml(new Date(c.received_at_utc).toLocaleString())}</span>
       </span>
     </span>
     <span class="inbox-header-actions">
-      <a class="btn btn-secondary btn-sm" href="${escapeHtml(commentLink(c))}" target="_blank" rel="noopener">View on Facebook ↗</a>
+      <a class="btn btn-secondary btn-sm" href="${escapeHtml(commentLink(c))}" target="_blank" rel="noopener">View on ${isTikTokComment(c) ? 'TikTok' : 'Facebook'} ↗</a>
       ${c.psid ? '<button class="btn btn-secondary btn-sm" id="commentOpenChatBtn" type="button">Open Messenger chat</button>' : ''}
     </span>`;
   document.getElementById('threadBackBtn').addEventListener('click', mobileBack);
@@ -6932,7 +6940,8 @@ function renderCommentThread(resetComposer) {
     </div>`;
   const parts = [];
   const postFetch = postInfoFetches.get(c.comment_id);
-  const postMissing = !c.post_message && !c.post_picture;
+  // TikTok rows carry the video's caption/thumbnail from the sync; nothing to fetch from Facebook.
+  const postMissing = !c.post_message && !c.post_picture && !isTikTokComment(c);
   let postBody = '';
   if (c.post_picture) postBody += `<a href="${escapeHtml(commentLink(c))}" target="_blank" rel="noopener"><img class="inbox-comment-post-photo" src="${escapeHtml(c.post_picture)}" alt="Post photo"></a>`;
   if (c.post_message) postBody += `<div class="inbox-comment-post-text">${messageTextHtml(c.post_message)}</div>`;
@@ -6949,7 +6958,7 @@ function renderCommentThread(resetComposer) {
   </div>`);
   parts.push(`
     <div class="inbox-msg-row inbox-msg-row-user inbox-msg-group-start">
-      <span class="inbox-msg-sender">${escapeHtml(c.from_name || 'Facebook user')} commented</span>
+      <span class="inbox-msg-sender">${escapeHtml(commenterName(c))} commented</span>
       <div class="inbox-msg inbox-msg-user">${c.photo_url ? `<img class="inbox-comment-photo" src="${escapeHtml(c.photo_url)}" alt="">` : ''}${messageTextHtml(c.message || (c.photo_url ? '' : '(no text)'))}</div>
     </div>`);
   if (c.public_reply_text) parts.push(pageRow(c.public_reply_text, 'Alice · public reply', 'assistant'));
@@ -6960,12 +6969,13 @@ function renderCommentThread(resetComposer) {
   if (c.error) parts.push(`<div class="inbox-comment-note error-text">${escapeHtml(c.error)}</div>`);
 
   const dmSent = c.dm_status === 'Sent';
+  const tiktok = isTikTokComment(c);
   parts.push(`
     <div class="inbox-comment-composer">
       <textarea id="commentReplyInput" rows="2" placeholder="Write a reply…">${escapeHtml(draft)}</textarea>
       <div class="inbox-comment-composer-actions">
         <button class="btn btn-primary btn-sm" id="commentReplyPublicBtn" type="button" title="Posts under their comment - everyone can see it. Don't put prices here.">Reply publicly</button>
-        <button class="btn btn-secondary btn-sm" id="commentReplyPrivateBtn" type="button" ${dmSent ? 'disabled' : ''}
+        <button class="btn btn-secondary btn-sm${tiktok ? ' hidden' : ''}" id="commentReplyPrivateBtn" type="button" ${dmSent ? 'disabled' : ''}
           title="${dmSent ? 'Facebook allows only one private message per comment - already sent. Continue in their Messenger chat once they reply.' : 'Sends a Messenger message tied to this comment (one per comment, within 7 days). It then appears as a normal chat.'}">Send private message</button>
       </div>
       <div class="inbox-comment-note error-text hidden" id="commentReplyErrorEl"></div>
@@ -6978,7 +6988,11 @@ function renderCommentThread(resetComposer) {
   document.getElementById('commentReplyPrivateBtn').addEventListener('click', () => sendCommentReply(c, true));
   const customerPanel = document.getElementById('customerPanelEl');
   customerPanel?.classList.remove('is-create-mode');
-  if (customerPanel) customerPanel.innerHTML = '<div class="inbox-empty-state">Customer details and orders appear once they message the Page - send a private message to start a Messenger chat.</div>';
+  if (customerPanel) {
+    customerPanel.innerHTML = tiktok
+      ? '<div class="inbox-empty-state">TikTok comment - replies post publicly under it on TikTok (no private messages from here). For prices or orders, ask them to message us on Facebook Messenger.</div>'
+      : '<div class="inbox-empty-state">Customer details and orders appear once they message the Page - send a private message to start a Messenger chat.</div>';
+  }
 }
 
 // Post caption/photo not saved yet (comments from before comments.ts saved posts) - fetch it once per
@@ -7033,7 +7047,8 @@ async function sendCommentReply(c, isPrivate) {
   buttons.forEach((b) => { b.disabled = true; });
   errorEl.classList.add('hidden');
   try {
-    const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/chatbot-staff-reply`, {
+    const tiktok = isTikTokComment(c);
+    const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/${tiktok ? 'tiktok-comments' : 'chatbot-staff-reply'}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -7043,7 +7058,9 @@ async function sendCommentReply(c, isPrivate) {
       body: JSON.stringify({
         admin_username: currentSession.username,
         admin_password: currentSession.password,
-        comment_reply: { comment_id: c.comment_id, message, private: isPrivate }
+        ...(tiktok
+          ? { action: 'staff_reply', comment_id: c.comment_id, message }
+          : { comment_reply: { comment_id: c.comment_id, message, private: isPrivate } })
       })
     });
     const result = await response.json().catch(() => ({}));
