@@ -204,9 +204,10 @@ async function startBusinessPost(supabase: SupabaseClient, biz: Biz, row: QueueR
     body: {
       business_id: biz.openId, photo_images: [mediaUrl], photo_cover_index: 0,
       post_info: {
+        // Only the photo fields TikTok documents: auto_add_music / disable_comment (Content Posting API
+        // names) made /business/photo/publish/ fail with 40002 "request parameter type is incorrect".
         title: clip(caption.split('\n')[0] || 'RS Pet Stop', 90), caption: clip(caption, 4000),
-        privacy_level: privacy, auto_add_music: true, is_brand_organic: true, is_branded_content: false,
-        disable_comment: false
+        privacy_level: privacy, is_brand_organic: true, is_branded_content: false
       }
     }
   });
