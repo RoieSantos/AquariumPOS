@@ -150,7 +150,8 @@ export async function tiktokBizCall(
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || Number(body?.code ?? -1) !== 0) {
-    throw new Error(`TikTok ${path.replace(/^\/|\/$/g, '')} ${body?.code ?? `HTTP ${res.status}`}: ${body?.message || res.statusText || 'request failed'}`);
+    throw new Error(`TikTok ${path.replace(/^\/|\/$/g, '')} ${body?.code ?? `HTTP ${res.status}`}: ${body?.message || res.statusText || 'request failed'}` +
+      (body?.request_id ? ` (request_id ${body.request_id})` : ''));
   }
   return body.data ?? {};
 }

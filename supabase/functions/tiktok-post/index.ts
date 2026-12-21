@@ -199,20 +199,24 @@ async function startBusinessPost(supabase: SupabaseClient, biz: Biz, row: QueueR
     return { publishId: String(d.share_id), mode: 'business', privacy: 'PUBLIC_TO_EVERYONE' };
   }
   const privacy = settings.PrivacyLevel || 'PUBLIC_TO_EVERYONE';
+  // As documented. Since 2026-12-21 TikTok answers 40002 "request parameter type is incorrect" to every
+  // photo body (even a bare draft) for our account; dispatch() then sends the photo to the TikTok drafts
+  // with the creator login instead (PHOTO_BIZ_REJECTED), so photos go public again by themselves once fixed.
   const d = await tiktokBizCall('/business/photo/publish/', {
     token: biz.token,
     body: {
       business_id: biz.openId, photo_images: [mediaUrl], photo_cover_index: 0,
       post_info: {
-        // Only the photo fields TikTok documents: auto_add_music / disable_comment (Content Posting API
-        // names) made /business/photo/publish/ fail with 40002 "request parameter type is incorrect".
         title: clip(caption.split('\n')[0] || 'RS Pet Stop', 90), caption: clip(caption, 4000),
-        privacy_level: privacy, is_brand_organic: true, is_branded_content: false
+        privacy_level: privacy, auto_add_music: true, is_brand_organic: true, is_branded_content: false,
+        disable_comment: false
       }
     }
   });
   return { publishId: String(d.share_id), mode: 'business', privacy };
 }
+
+const PHOTO_BIZ_REJECTED = /photo\/publish 40002\b/;
 
 // Starts one post at TikTok. Returns the publish_id plus the mode/privacy used.
 async function startPost(token: string, row: QueueRow, settings: Settings, mediaUrl: string) {
@@ -329,9 +333,18 @@ async function dispatch(supabase: SupabaseClient) {
     try {
       const copy = await copyMedia(supabase, row);
       copyPath = copy.path;
-      const r = settings.PostMode === 'business'
-        ? await startBusinessPost(supabase, await getBiz(), row, settings, copy.url)
-        : await startPost(await getToken(), row, settings, copy.url);
+      let r: { publishId: string; mode: string; privacy: string | null };
+      if (settings.PostMode !== 'business') {
+        r = await startPost(await getToken(), row, settings, copy.url);
+      } else {
+        try {
+          r = await startBusinessPost(supabase, await getBiz(), row, settings, copy.url);
+        } catch (err) {
+          if (row.MediaType !== 'photo' || !PHOTO_BIZ_REJECTED.test(errorText(err))) throw err;
+          // Business photo posts rejected (see startBusinessPost): drafts via the creator login instead.
+          r = await startPost(await getToken(), row, { ...settings, PostMode: 'draft' }, copy.url);
+        }
+      }
       await updateRow(supabase, row.PostId, { status: 'processing', publishId: r.publishId, mode: r.mode, privacy: r.privacy, copyPath });
       started.push({ post_id: row.PostId, status: 'processing' });
     } catch (err) {
