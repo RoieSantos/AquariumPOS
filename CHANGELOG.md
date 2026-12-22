@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-22
 
+- **Pickup Branch column in the Online Orders list.** New column beside Warehouse (orange badge when it's another branch), also in Export to Excel. Online list only; walk-ins don't have one ([onlineOrders.js](docs/js/onlineOrders.js), [bc-list.css](docs/css/bc-list.css)).
 - **Pickup Branch always highlighted.** The card's Pickup Branch row is now always amber and bold (stronger orange when it differs from the warehouse), and its dropdown and Save sit on one line ([styles.css](docs/css/styles.css)).
 - **Online Orders: Pickup Branch.** New field on the order card, separate from Warehouse: the stock still comes from the warehouse, and the customer collects at the Pickup Branch (Amaya / GMA only). It starts as the warehouse and can be changed up to To Ship, delivery orders included. The pickup branch's staff now see the order. When it differs from the warehouse, the order header and the list show a solid orange "Pick up at …" badge and the card's Pickup Branch row is highlighted amber and bold. The Delivery Slip prints a "Pick up at" line ([supabase_online_order_pickup_branch.sql](sql/supabase_online_order_pickup_branch.sql), [onlineOrders.js](docs/js/onlineOrders.js), [partialDelivery.js](docs/js/partialDelivery.js)).
 

@@ -320,10 +320,10 @@
 .bc-ile .oo-grid.oo-walkin :is(th, td):is(:nth-child(11), :nth-child(19), :nth-child(20)) {
   display: none;
 }
-/* POS Receipt / Customer / Description / Items / Cashier (16-20) are Walk-in list columns only -
+/* POS Receipt / Customer / Description / Items / Cashier (17-21, after Pickup Branch at 6) are Walk-in list columns only -
    the Online list keeps the combined POS cell in Print Note (js/onlineOrders.js posFieldCellsHtml).
    Scoped to #orderGridWrap: the Advance Orders table is an .oo-grid too, with different columns. */
-.bc-ile #orderGridWrap .oo-grid:not(.oo-walkin) :is(th, td):is(:nth-child(16), :nth-child(17), :nth-child(18), :nth-child(19), :nth-child(20)) {
+.bc-ile #orderGridWrap .oo-grid:not(.oo-walkin) :is(th, td):is(:nth-child(17), :nth-child(18), :nth-child(19), :nth-child(20), :nth-child(21)) {
   display: none;
 }
 .bc-ile .oo-grid .oo-pos-items-cell { min-width: 260px; max-width: 420px; }

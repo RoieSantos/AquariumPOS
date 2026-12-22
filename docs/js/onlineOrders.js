@@ -1747,6 +1747,13 @@ function otherPickupBranch(o) {
   return String(o.pickup_location_id) !== String(o.location_id || '') ? (o.pickup_warehouse_name || '') : '';
 }
 
+// Online list's Pickup Branch column: plain when collected at the warehouse, orange badge when not.
+function pickupCellHtml(o) {
+  const other = otherPickupBranch(o);
+  if (other) return `<span class="badge badge-pickup" title="The customer collects this order at ${escapeHtml(other)} - the stock still comes from ${escapeHtml(o.warehouse_name || 'the warehouse')}.">${escapeHtml(other)}</span>`;
+  return escapeHtml(o.pickup_warehouse_name || o.warehouse_name || o.location_id || '');
+}
+
 function pickupBranchSuffixHtml(o) {
   const b = otherPickupBranch(o);
   return b ? ` <span class="badge badge-pickup" title="The customer collects this order at ${escapeHtml(b)} - the stock still comes from ${escapeHtml(o.warehouse_name || 'the warehouse')}.">Pick up at ${escapeHtml(b)}</span>` : '';
@@ -2733,7 +2740,8 @@ function orderRowsHtml(orders) {
         <td>${o.order_date || ''}</td>
         <td>${formatTime12(o.order_time)}</td>
         <td>${escapeHtml(o.customer_name)}</td>
-        <td>${escapeHtml(o.warehouse_name || o.location_id)}${pickupBranchSuffixHtml(o)}</td>
+        <td>${escapeHtml(o.warehouse_name || o.location_id)}</td>
+        ${walkin ? '' : `<td>${pickupCellHtml(o)}</td>`}
         <td>${escapeHtml(listDisplayStatus(o))}${reworkCountBadgeHtml(o)}${deliveryTagHtml(o)}</td>
         ${walkin ? posFieldCellsHtml(o, 'desc') : `
         <td>${escapeHtml(o.confirmed_by)}</td>
@@ -8242,7 +8250,7 @@ async function loadOrders(search, status) {
     if (grouped) {
       document.getElementById('groupedOrdersList').innerHTML = `<p class="error-text">${error.message}</p>`;
     } else {
-      document.getElementById('orderTableBody').innerHTML = `<tr><td colspan="25" class="cell-msg error-text">${escapeHtml(error.message)}</td></tr>`;
+      document.getElementById('orderTableBody').innerHTML = `<tr><td colspan="26" class="cell-msg error-text">${escapeHtml(error.message)}</td></tr>`;
       document.getElementById('orderPhoneCards').innerHTML = `<div class="oo-mc-empty error-text">${escapeHtml(error.message)}</div>`;
     }
     return;
@@ -8309,7 +8317,7 @@ async function loadOrders(search, status) {
 
   const tbody = document.getElementById('orderTableBody');
   tbody.innerHTML = rows.length === 0
-    ? `<tr><td colspan="25" class="cell-msg">${myAssignmentsOnly ? 'Nothing to do right now - no open work is assigned to you.' : 'No online orders found.'}</td></tr>`
+    ? `<tr><td colspan="26" class="cell-msg">${myAssignmentsOnly ? 'Nothing to do right now - no open work is assigned to you.' : 'No online orders found.'}</td></tr>`
     : orderRowsHtml(rows);
   document.getElementById('orderPhoneCards').innerHTML = rows.length === 0
     ? '<div class="oo-mc-empty">No orders found.</div>'
@@ -8444,7 +8452,7 @@ async function exportOrdersToExcel() {
     // Every field admin_list_online_orders returns (except total_count, which is pagination
     // metadata, not an order field) - per "include all available fields in the export".
     const headers = [
-      'Order ID', 'Date', 'Time', 'Status', 'Customer', 'Location ID', 'Warehouse',
+      'Order ID', 'Date', 'Time', 'Status', 'Customer', 'Location ID', 'Warehouse', 'Pickup Branch',
       'Money To Collect', 'Amount Paid', 'Discount', 'Balance', 'For Delivery',
       'Shipping Address', 'Est. Delivery Date', 'Last Updated', 'Synced At', 'Glass Thickness',
       'Created By', 'Confirmed By', 'Confirmed Date', 'Print Note', 'Delivery Fee', 'Has Custom Line', 'Assigned Production Member',
@@ -8460,6 +8468,7 @@ async function exportOrdersToExcel() {
         o.customer_name,
         o.location_id,
         o.warehouse_name,
+        o.received_at_shop ? '' : (o.pickup_warehouse_name || o.warehouse_name),
         o.money_to_collect,
         o.amount_paid,
         o.discount,
@@ -8721,7 +8730,7 @@ if (new URLSearchParams(window.location.search).get('scope') === 'walkin') {
   // init() can put it back for accounts that don't get the walk-in layout.
   walkinGrid._onlineHeaderCells = headerCells;
   const byCaption = (caption) => headerCells.find((th) => th.textContent.trim() === caption);
-  ['Confirmed By', 'Confirmed Date', 'Created By'].forEach((caption) => byCaption(caption)?.remove());
+  ['Confirmed By', 'Confirmed Date', 'Created By', 'Pickup Branch'].forEach((caption) => byCaption(caption)?.remove());
   const statusHeader = byCaption('Status');
   if (statusHeader) statusHeader.after(...['POS Description', 'POS Items'].map(byCaption).filter(Boolean));
   // The POS description has its own columns here (posFieldCellsHtml) - "Print Note" stays as is.
