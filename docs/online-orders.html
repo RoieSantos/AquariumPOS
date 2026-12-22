@@ -524,6 +524,8 @@
                     <select id="ocPickupSelect"></select>
                     <button type="button" class="bc-cmd" id="ocPickupSaveBtn">Save</button>
                   </span>
+                  <!-- Arrived at the pickup branch (sql/supabase_branch_drop_list.sql) - shown when it's another branch. -->
+                  <div id="ocPickupArrived" class="hidden" style="margin-top:4px;"></div>
                 </div>
               </div>
               <div class="bc-doc-field"><label>Confirmed By</label><div class="bc-doc-value" id="ocConfirmedBy"></div></div>
@@ -867,6 +869,18 @@
               <div class="bc-doc-field"><label>Order Date</label><div class="bc-doc-value" id="acOrderDate"></div></div>
               <div class="bc-doc-field"><label>Cashier</label><div class="bc-doc-value" id="acUser"></div></div>
               <div class="bc-doc-field"><label>Warehouse</label><div class="bc-doc-value" id="acWarehouse"></div></div>
+              <!-- Built at + arrived back at the order's branch (sql/supabase_branch_drop_list.sql,
+                   js/onlineOrders.js loadAdvanceCardBranchDrop). Blank = the assigned makers' branch. -->
+              <div class="bc-doc-field" id="acBuiltAtField"><label for="acBuiltAtSelect">Built at</label>
+                <div class="bc-doc-value">
+                  <span id="acBuiltAt"></span>
+                  <span class="oc-walkin-customer hidden" id="acBuiltAtEdit">
+                    <select id="acBuiltAtSelect"></select>
+                    <button type="button" class="bc-cmd" id="acBuiltAtSaveBtn">Save</button>
+                  </span>
+                  <div id="acBranchArrived" class="hidden" style="margin-top:4px;"></div>
+                </div>
+              </div>
             </div>
           </div>
         </details>
@@ -1742,7 +1756,7 @@
   <script src="js/itemStockFactbox.js?v=tagserial1"></script>
   <script src="js/calcEmbedLines.js?v=keepunit1"></script>
   <script src="js/sizePricePicker.js?v=size1"></script>
-  <script src="js/onlineOrders.js?v=pickup3"></script>
+  <script src="js/onlineOrders.js?v=branchdrop1"></script>
   <script src="js/onlineNewOrders.js?v=salesmgrpay1"></script>
   <script src="js/pwa.js"></script>
 </body>

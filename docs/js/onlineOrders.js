@@ -1750,7 +1750,10 @@ function otherPickupBranch(o) {
 // Online list's Pickup Branch column: plain when collected at the warehouse, orange badge when not.
 function pickupCellHtml(o) {
   const other = otherPickupBranch(o);
-  if (other) return `<span class="badge badge-pickup" title="The customer collects this order at ${escapeHtml(other)} - the stock still comes from ${escapeHtml(o.warehouse_name || 'the warehouse')}.">${escapeHtml(other)}</span>`;
+  if (other) {
+    return `<span class="badge badge-pickup" title="The customer collects this order at ${escapeHtml(other)} - the stock still comes from ${escapeHtml(o.warehouse_name || 'the warehouse')}.">${escapeHtml(other)}</span>`
+      + (o.pickup_arrived_at ? ` <span class="badge badge-success" title="Arrived at ${escapeHtml(other)} ${escapeHtml(new Date(o.pickup_arrived_at).toLocaleString())}${o.pickup_arrived_by_name ? ' by ' + escapeHtml(o.pickup_arrived_by_name) : ''}">&#10003; Arrived</span>` : '');
+  }
   return escapeHtml(o.pickup_warehouse_name || o.warehouse_name || o.location_id || '');
 }
 
@@ -1771,8 +1774,7 @@ function canEditCardPickup(o) {
 }
 
 let pickupBranches = null;
-async function fillPickupSelect(o) {
-  const select = document.getElementById('ocPickupSelect');
+async function ensurePickupBranches() {
   if (!pickupBranches) {
     const { data, error } = await supabaseClient.rpc('staff_list_pickup_branches', {
       p_admin_username: currentSession.username,
@@ -1780,6 +1782,110 @@ async function fillPickupSelect(o) {
     });
     pickupBranches = error ? [] : (data || []);
   }
+  return pickupBranches;
+}
+
+// ---- Arrived at the branch (sql/supabase_branch_drop_list.sql) - per "how can they see if the order has been
+// delivered to GMA?". Same people as the server: that branch's own staff, Super User, Store Manager,
+// Production Manager. Also ticked from the Delivery calendar's "Drop at <branch>" panel.
+function canMarkBranchArrived(branchName) {
+  const s = currentSession || {};
+  if (s.isSuperUser || s.isStoreManager || s.isProductionManager) return true;
+  return !!branchName && (s.warehouseName || '').trim().toLowerCase() === String(branchName).trim().toLowerCase();
+}
+
+function branchArrivedHtml(kind, ref, branch, arrivedAt, arrivedBy) {
+  const can = canMarkBranchArrived(branch);
+  if (arrivedAt) {
+    return `<span class="badge badge-success">&#10003; Arrived at ${escapeHtml(branch)}</span> <span class="muted">${escapeHtml(new Date(arrivedAt).toLocaleString())}${arrivedBy ? ' by ' + escapeHtml(arrivedBy) : ''}</span>`
+      + (can ? ` <button type="button" class="bc-cmd" data-branch-arrived="0" data-kind="${kind}" data-ref="${escapeHtml(ref)}">Undo</button>` : '');
+  }
+  return `<span class="badge badge-warning">Not yet at ${escapeHtml(branch)}</span>`
+    + (can ? ` <button type="button" class="bc-cmd" data-branch-arrived="1" data-kind="${kind}" data-ref="${escapeHtml(ref)}">Mark arrived at ${escapeHtml(branch)}</button>` : '');
+}
+
+async function onBranchArrivedClick(e) {
+  const btn = e.target.closest('[data-branch-arrived]');
+  if (!btn) return;
+  const arrived = btn.dataset.branchArrived === '1';
+  if (!arrived && !confirm(`Undo "arrived" for ${btn.dataset.ref}?`)) return;
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc('staff_set_branch_drop_arrived', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_kind: btn.dataset.kind,
+    p_ref: btn.dataset.ref,
+    p_arrived: arrived
+  });
+  btn.disabled = false;
+  if (error) {
+    alert(/could not find the function|schema cache/i.test(error.message) ? 'Not set up yet - run sql/supabase_branch_drop_list.sql.' : error.message);
+    return;
+  }
+  if (btn.dataset.kind === 'advance') { if (openAdvanceNo) loadAdvanceCardBranchDrop(openAdvanceNo); }
+  else await refreshCurrentOrders();
+}
+
+// Advance card: Built at (blank = the assigned makers' branch) + arrived back at the order's branch.
+function canSetAdvanceBuiltAt() {
+  const s = currentSession || {};
+  return !!(s.isSuperUser || s.isProductionManager || s.isStoreManager || s.isSalesUser);
+}
+
+async function loadAdvanceCardBranchDrop(transactionNo) {
+  const field = document.getElementById('acBuiltAtField');
+  if (!field) return;
+  const o = advanceRowsByNo.get(String(transactionNo));
+  const { data, error } = await supabaseClient.rpc('staff_get_advance_order_branch_drop', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_transaction_no: String(transactionNo)
+  });
+  if (openAdvanceNo !== String(transactionNo)) return;
+  field.classList.toggle('hidden', !!error);
+  if (error) return;
+  const d = data?.[0] || {};
+  const builtName = d.built_at_name || '';
+  setCardText('acBuiltAt', builtName ? `${builtName}${d.built_at_is_set ? '' : ' (makers\' branch)'}` : '');
+  const editable = canSetAdvanceBuiltAt();
+  document.getElementById('acBuiltAt').classList.toggle('hidden', editable);
+  document.getElementById('acBuiltAtEdit').classList.toggle('hidden', !editable);
+  if (editable) {
+    const branches = await ensurePickupBranches();
+    const select = document.getElementById('acBuiltAtSelect');
+    select.innerHTML = `<option value="">${escapeHtml(d.built_at_is_set || !builtName ? 'Makers\' branch (auto)' : `Makers' branch (${builtName})`)}</option>`
+      + branches.map((b) => `<option value="${escapeHtml(String(b.id))}">${escapeHtml(b.name || b.id)}</option>`).join('');
+    select.value = d.built_at_is_set ? String(d.built_at_id || '') : '';
+  }
+  const branch = o?.warehouse || '';
+  const elsewhere = builtName && branch && builtName.trim().toLowerCase() !== branch.trim().toLowerCase();
+  const arrEl = document.getElementById('acBranchArrived');
+  arrEl.classList.toggle('hidden', !elsewhere);
+  arrEl.innerHTML = elsewhere ? branchArrivedHtml('advance', `ADV-${transactionNo}`, branch, d.arrived_at, d.arrived_by) : '';
+}
+
+async function saveAdvanceBuiltAt() {
+  const no = openAdvanceNo;
+  if (!no) return;
+  const btn = document.getElementById('acBuiltAtSaveBtn');
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc('staff_set_advance_order_built_at', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_transaction_no: no,
+    p_warehouse_id: document.getElementById('acBuiltAtSelect').value || null
+  });
+  btn.disabled = false;
+  if (error) {
+    alert(/could not find the function|schema cache/i.test(error.message) ? 'Not set up yet - run sql/supabase_branch_drop_list.sql.' : error.message);
+    return;
+  }
+  loadAdvanceCardBranchDrop(no);
+}
+
+async function fillPickupSelect(o) {
+  const select = document.getElementById('ocPickupSelect');
+  await ensurePickupBranches();
   const list = [...pickupBranches];
   const current = String(o.pickup_location_id || o.location_id || '');
   if (current && !list.some((b) => String(b.id) === current)) {
@@ -5686,6 +5792,10 @@ function fillOrderCardHeader(o) {
   pickupField.classList.toggle('hidden', !!o.received_at_shop || o.pickup_location_id === undefined);
   // Highlighted (amber, bold) when the customer collects at another branch than the warehouse.
   pickupField.classList.toggle('oc-pickup-other', !!otherPickupBranch(o));
+  const pickupArrived = document.getElementById('ocPickupArrived');
+  pickupArrived.classList.toggle('hidden', !otherPickupBranch(o));
+  pickupArrived.innerHTML = otherPickupBranch(o)
+    ? branchArrivedHtml('online', o.order_id, otherPickupBranch(o), o.pickup_arrived_at, o.pickup_arrived_by_name) : '';
   setCardText('ocPickup', o.pickup_warehouse_name || o.warehouse_name || o.location_id);
   const pickupEditable = canEditCardPickup(o);
   const pickupEdit = document.getElementById('ocPickupEdit');
@@ -8072,6 +8182,7 @@ function wireOrderCard() {
 // orders on screen via staff_get_online_order_assignments (supabase_online_order_dispatcher.sql)
 // and merged onto each row before rendering. A failed lookup only leaves the dropdowns blank.
   document.getElementById('ocPickupSaveBtn').addEventListener('click', saveCardPickup);
+  document.getElementById('ocPickupArrived').addEventListener('click', onBranchArrivedClick);
 async function attachDispatchers(rows) {
   if (!rows.length) return;
   const { data, error } = await supabaseClient.rpc('staff_get_online_order_assignments', {
@@ -9994,6 +10105,7 @@ function openAdvanceCard(transactionNo) {
   loadAdvanceCardPortalPayments(openAdvanceNo);
   loadAdvanceCardTransfers(openAdvanceNo);
   loadAdvanceCardAddOns(openAdvanceNo);
+  loadAdvanceCardBranchDrop(openAdvanceNo);
   renderSerialsFactbox('advanceCard', []); // clear the previous order's while loading
   loadAdvanceCardSerials(openAdvanceNo);
 }
@@ -10551,6 +10663,8 @@ function wireAdvanceCard() {
   applyAdvanceCardMaximized(readStoredFlag(ADVANCE_CARD_MAXIMIZED_KEY, false));
   // Here, not in wireOrderCard - the Advance tab's init returns before that runs.
   document.getElementById('acDeliveryFeeSaveBtn').addEventListener('click', saveAdvanceCardDeliveryFee);
+  document.getElementById('acBuiltAtSaveBtn').addEventListener('click', saveAdvanceBuiltAt);
+  document.getElementById('acBranchArrived').addEventListener('click', onBranchArrivedClick);
   document.getElementById('advanceCardMaximizeBtn').addEventListener('click', () => {
     const next = !document.getElementById('advanceCardModal').classList.contains('modal-maximized');
     writeStoredFlag(ADVANCE_CARD_MAXIMIZED_KEY, next);

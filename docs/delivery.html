@@ -123,6 +123,11 @@
               <tbody id="dayStopsTableBody"></tbody>
             </table>
           </div>
+          <!-- Drop at <branch> - what this day's route brings TO a branch tagged on it in Delivery Setup
+               (e.g. Sun / Wed GMA Restocking -> GMA): transfers, Online Orders picked up there, Advance Orders
+               built elsewhere. Branch staff tick Arrived. js/delivery.js renderBranchDrops,
+               sql/supabase_branch_drop_list.sql. -->
+          <div id="branchDropsSection" class="hidden" style="margin:16px 0;"></div>
           <!-- Money the driver collected at the door this day (js/delivery.js renderDayCollections,
                sql/supabase_delivery_driver_collections.sql) - With driver until a Super User marks it Remitted. -->
           <div id="dayCollectionsSection" class="hidden" style="margin:16px 0;">
@@ -418,7 +423,7 @@
   <script src="js/facebookPostSettings.js?v=fbpost1"></script>
   <script src="js/facebookPostShared.js?v=qp1"></script>
   <script src="js/deliverySerialGate.js?v=sergate2"></script>
-  <script src="js/delivery.js?v=closures1"></script>
+  <script src="js/delivery.js?v=branchdrop1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

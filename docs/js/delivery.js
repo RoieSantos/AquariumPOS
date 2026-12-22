@@ -1844,6 +1844,149 @@ async function openStopPrintWithSerialGate(stops, stopId, url) {
   else window.open(url, '_blank');
 }
 
+// ---- Drop at <branch> (sql/supabase_branch_drop_list.sql) - per "how can we know all the orders that is
+// coming from Amaya then sending to GMA" / "how can they see if the order has been delivered to GMA?".
+// For each branch tagged on this weekday's route (Delivery Setup), lists what the truck brings to it:
+// Transfer Orders (arrived = received on Transfer Orders), Online Orders picked up there (Pickup Branch)
+// and Advance Orders built at another branch. Online / Advance rows get an Arrived tick for the branch's
+// own staff (and Super User / Store Manager / Production Manager). Print gives the driver a checklist.
+let branchDropsRenderSeq = 0;
+
+function branchDropKindLabel(kind) {
+  return kind === 'transfer' ? 'Transfer' : kind === 'advance' ? 'Advance Order' : 'Online Order';
+}
+
+function branchDropRefHtml(r) {
+  const ref = escapeHtmlText(r.ref);
+  if (r.kind === 'transfer') {
+    const page = r.status === 'Received' ? 'posted-transfer-orders.html' : 'transfer-orders.html';
+    return `<a href="${page}?doc=${encodeURIComponent(r.ref)}" target="_blank" rel="noopener" title="Open this transfer">${ref}</a>`;
+  }
+  return stopOrderLinkHtml({ order_id: r.ref, source: r.kind === 'advance' ? 'advance' : 'online' });
+}
+
+function branchDropWhen(value) {
+  return value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+}
+
+function branchDropArrivedHtml(r, dateKey) {
+  if (r.kind === 'transfer') {
+    return r.arrived_at
+      ? `<span class="badge badge-success">Received</span><br><span class="muted">${escapeHtmlText(r.arrived_by || '')}</span>`
+      : '<span class="muted">Receive it on Transfer Orders</span>';
+  }
+  if (r.arrived_at) {
+    return `<span class="badge badge-success">&#10003; Arrived</span><br><span class="muted">${escapeHtmlText(branchDropWhen(r.arrived_at))}${r.arrived_by ? ' by ' + escapeHtmlText(r.arrived_by) : ''}</span>`
+      + (r.can_mark ? `<br><button type="button" class="btn btn-secondary btn-sm" data-drop-kind="${r.kind}" data-drop-ref="${escapeHtmlText(r.ref)}" data-drop-arrived="0">Undo</button>` : '');
+  }
+  return r.can_mark
+    ? `<button type="button" class="btn btn-primary btn-sm" data-drop-kind="${r.kind}" data-drop-ref="${escapeHtmlText(r.ref)}" data-drop-arrived="1">Mark Arrived</button>`
+    : '<span class="muted">Not yet</span>';
+}
+
+function branchDropStatusHtml(r, dateKey) {
+  const overdue = r.kind === 'transfer' && !r.arrived_at && r.due_date && r.due_date < dateKey;
+  return `${escapeHtmlText(r.status || '')}`
+    + (r.kind !== 'transfer' && !r.arrived_at ? (r.ready ? ' <span class="badge badge-success">Ready to load</span>' : ' <span class="badge badge-warning">Not ready</span>') : '')
+    + (r.due_date ? `<br><span class="${overdue ? 'error-text' : 'muted'}">Due ${escapeHtmlText(r.due_date)}${overdue ? ' (overdue)' : ''}</span>` : '');
+}
+
+async function renderBranchDrops(dateKey) {
+  const section = document.getElementById('branchDropsSection');
+  if (!section) return;
+  const seq = ++branchDropsRenderSeq;
+  const dow = new Date(`${dateKey}T00:00:00`).getDay();
+  const route = routeScheduleByDayOfWeek[dow];
+  const ids = route?.warehouse_ids || [];
+  const names = route?.warehouse_names || [];
+  if (!ids.length) { section.classList.add('hidden'); section.innerHTML = ''; return; }
+
+  section.classList.remove('hidden');
+  section.innerHTML = '<p class="muted">Loading branch drops...</p>';
+  const results = await Promise.all(ids.map((id) => supabaseClient.rpc('staff_list_branch_drops', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_to_warehouse_id: id,
+    p_date: dateKey
+  })));
+  if (seq !== branchDropsRenderSeq) return; // another day was opened meanwhile
+
+  section.innerHTML = ids.map((id, i) => {
+    const branch = names[i] || 'branch';
+    const { data, error } = results[i];
+    if (error) {
+      return `<h3 style="margin:0 0 6px;">Drop at ${escapeHtmlText(branch)} branch</h3><p class="error-text">${escapeHtmlText(
+        /could not find the function|schema cache/i.test(error.message) ? 'Not set up yet - run sql/supabase_branch_drop_list.sql.' : error.message)}</p>`;
+    }
+    const rows = data || [];
+    const arrived = rows.filter((r) => r.arrived_at).length;
+    return `
+      <div class="toolbar" style="margin-bottom:6px;">
+        <h3 style="margin:0;">Drop at ${escapeHtmlText(branch)} branch
+          <span class="muted" style="font-size:13px; font-weight:400;">${rows.length ? `${arrived} of ${rows.length} arrived` : 'nothing to bring'}</span></h3>
+        ${rows.length ? `<button class="btn btn-secondary btn-sm" type="button" data-print-drops="${i}">Print checklist</button>` : ''}
+      </div>
+      ${rows.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>No.</th><th>From</th><th>Customer</th><th>Details</th><th>Status</th><th>Arrived at ${escapeHtmlText(branch)}</th></tr></thead>
+          <tbody>${rows.map((r) => `
+            <tr${r.arrived_at ? ' style="background:#eefaf0;"' : ''}>
+              <td>${branchDropKindLabel(r.kind)}</td>
+              <td>${branchDropRefHtml(r)}</td>
+              <td>${escapeHtmlText(r.from_branch || '')}</td>
+              <td>${escapeHtmlText(r.customer || '')}</td>
+              <td>${escapeHtmlText(r.details || '')}</td>
+              <td>${branchDropStatusHtml(r, dateKey)}</td>
+              <td>${branchDropArrivedHtml(r, dateKey)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : ''}`;
+  }).join('<div style="height:12px;"></div>');
+
+  section.querySelectorAll('[data-drop-ref]').forEach((btn) => btn.addEventListener('click', () => setBranchDropArrived(btn, dateKey)));
+  section.querySelectorAll('[data-print-drops]').forEach((btn) => btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.printDrops);
+    printBranchDrops(names[i] || 'branch', dateKey, results[i].data || []);
+  }));
+}
+
+async function setBranchDropArrived(btn, dateKey) {
+  const arrived = btn.dataset.dropArrived === '1';
+  if (!arrived && !confirm(`Undo "arrived" for ${btn.dataset.dropRef}?`)) return;
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc('staff_set_branch_drop_arrived', {
+    p_admin_username: currentSession.username,
+    p_admin_password: currentSession.password,
+    p_kind: btn.dataset.dropKind,
+    p_ref: btn.dataset.dropRef,
+    p_arrived: arrived
+  });
+  if (error) { btn.disabled = false; alert(error.message); return; }
+  await renderBranchDrops(dateKey);
+}
+
+function printBranchDrops(branch, dateKey, rows) {
+  const label = new Date(`${dateKey}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const w = window.open('', '_blank');
+  if (!w) { alert('Allow pop-ups to print the checklist.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>Drop at ${escapeHtmlText(branch)} - ${escapeHtmlText(dateKey)}</title>
+    <style>body{font-family:Arial,sans-serif;font-size:13px;margin:24px;}h1{font-size:18px;margin:0 0 4px;}
+    table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #999;padding:6px;text-align:left;vertical-align:top;}
+    th{background:#eee;}.box{width:18px;height:18px;border:2px solid #333;display:inline-block;}.sign{margin-top:28px;display:flex;gap:48px;}
+    .sign div{flex:1;border-top:1px solid #333;padding-top:4px;}</style></head><body>
+    <h1>Drop at ${escapeHtmlText(branch)} branch</h1><div>${escapeHtmlText(label)} &middot; ${rows.length} item(s)</div>
+    <table><thead><tr><th>Loaded</th><th>Type</th><th>No.</th><th>From</th><th>Customer</th><th>Details</th><th>Status</th><th>Received at ${escapeHtmlText(branch)}</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><span class="box"></span></td><td>${branchDropKindLabel(r.kind)}</td><td>${escapeHtmlText(r.ref)}</td>
+      <td>${escapeHtmlText(r.from_branch || '')}</td><td>${escapeHtmlText(r.customer || '')}</td><td>${escapeHtmlText(r.details || '')}</td>
+      <td>${escapeHtmlText(r.status || '')}</td><td>${r.arrived_at ? 'Arrived' : '<span class="box"></span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="sign"><div>Loaded by (Amaya)</div><div>Driver</div><div>Received by (${escapeHtmlText(branch)})</div></div>
+    <script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
 function showDayDetail(dateKey) {
   selectedDateKey = dateKey;
   document.querySelectorAll('.delivery-day-cell[data-date]').forEach((cell) => {
@@ -1961,6 +2104,7 @@ function showDayDetail(dateKey) {
   });
 
   renderDayCollections(dateKey, stops);
+  renderBranchDrops(dateKey);
   renderDayMap(stops, dateKey);
 }
 
