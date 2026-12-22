@@ -7137,10 +7137,17 @@ body:has(#czQuoteBar:not(.hidden)) .wizard-page {
 .moving-row { cursor: pointer; }
 .moving-row:hover td { background: rgba(77, 127, 196, 0.10); }
 
-/* Online Orders - Pickup Branch (js/onlineOrders.js pickupBranchSuffixHtml): the customer collects at
-   another branch than the order's warehouse - made loud so staff notice it. */
+/* Online Orders - Pickup Branch (js/onlineOrders.js pickupBranchSuffixHtml): always highlighted so staff
+   notice where the customer collects; louder (orange bar, dark-orange text) when it's another branch
+   than the order's warehouse. Dropdown + Save on one line. */
 .badge-pickup { background: #e8590c; color: #fff; font-weight: 700; }
-.bc-doc-field.oc-pickup-other { background: #fff3d6; border-left: 4px solid #e8590c; padding-left: 8px; border-radius: 4px; }
-.bc-doc-field.oc-pickup-other label,
-.bc-doc-field.oc-pickup-other .bc-doc-value,
-.bc-doc-field.oc-pickup-other select { font-weight: 700; color: #a6420a; }
+#ocPickupField { background: #fff3d6; border-left: 4px solid #f0b429; padding: 4px 8px; border-radius: 4px; }
+#ocPickupField label,
+#ocPickupField .bc-doc-value,
+#ocPickupField select { font-weight: 700; color: #7a4a00; }
+#ocPickupEdit { flex-wrap: nowrap; }
+#ocPickupSelect { width: auto; flex: 0 1 180px; min-width: 120px; }
+#ocPickupField.oc-pickup-other { border-left-color: #e8590c; }
+#ocPickupField.oc-pickup-other label,
+#ocPickupField.oc-pickup-other .bc-doc-value,
+#ocPickupField.oc-pickup-other select { color: #a6420a; }
