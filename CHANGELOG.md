@@ -2,6 +2,9 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-22
+
+- **Alice gives the Messenger link on TikTok.** TikTok comment replies that send people to Messenger now say m.me/RSPetStop (Amaya Page) instead of just the Page name ([tiktok-comments](supabase/functions/tiktok-comments/index.ts)).
 ## 2026-12-21
 
 - **TikTok photos (Shipped / Delivered / New Arrivals / Quick Post) go to TikTok drafts for now.** In Business mode TikTok rejects every `/business/photo/publish/` call with 40002 "request parameter type is incorrect" (tested: documented body, no text, two photos, draft upload), so [tiktok-post](supabase/functions/tiktok-post/index.ts) tries public once and then uploads the photo to the TikTok drafts with the creator login (tap Post in the app). Reels stay automatic and public. TikTok errors now include the request_id. AO-00400 / AO-00410 re-sent via [supabase_tiktok_retry_ship_60_61.sql](sql/supabase_tiktok_retry_ship_60_61.sql) (both in drafts).
