@@ -4,6 +4,8 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-22
 
+- **Online Orders: Pickup Branch.** New field on the order card, separate from Warehouse: the stock still comes from the warehouse, and the customer collects at the Pickup Branch (Amaya / GMA only). It starts as the warehouse and can be changed up to To Ship, delivery orders included. The pickup branch's staff now see the order. When it differs from the warehouse, the order header and the list show a solid orange "Pick up at …" badge and the card's Pickup Branch row is highlighted amber and bold. The Delivery Slip prints a "Pick up at" line ([supabase_online_order_pickup_branch.sql](sql/supabase_online_order_pickup_branch.sql), [onlineOrders.js](docs/js/onlineOrders.js), [partialDelivery.js](docs/js/partialDelivery.js)).
+
 - **Alice gives the Messenger link on TikTok.** TikTok comment replies that send people to Messenger now say m.me/RSPetStop (Amaya Page) instead of just the Page name ([tiktok-comments](supabase/functions/tiktok-comments/index.ts)).
 ## 2026-12-21
 

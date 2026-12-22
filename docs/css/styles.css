@@ -7136,3 +7136,11 @@ body:has(#czQuoteBar:not(.hidden)) .wizard-page {
 }
 .moving-row { cursor: pointer; }
 .moving-row:hover td { background: rgba(77, 127, 196, 0.10); }
+
+/* Online Orders - Pickup Branch (js/onlineOrders.js pickupBranchSuffixHtml): the customer collects at
+   another branch than the order's warehouse - made loud so staff notice it. */
+.badge-pickup { background: #e8590c; color: #fff; font-weight: 700; }
+.bc-doc-field.oc-pickup-other { background: #fff3d6; border-left: 4px solid #e8590c; padding-left: 8px; border-radius: 4px; }
+.bc-doc-field.oc-pickup-other label,
+.bc-doc-field.oc-pickup-other .bc-doc-value,
+.bc-doc-field.oc-pickup-other select { font-weight: 700; color: #a6420a; }

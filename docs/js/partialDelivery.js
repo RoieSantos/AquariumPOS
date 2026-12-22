@@ -285,6 +285,11 @@ async function loadOnlineSlip(orderId, batchNo) {
   setText('slipAoNo', h.advance_order_no ? `Advance Order : ${h.advance_order_no}` : '');
   setText('slipOrderDate', h.order_date ? `Order date: ${formatDate(h.order_date)}` : '');
   setText('slipLocation', h.warehouse_name ? `Location : ${h.warehouse_name}` : '');
+  // Pickup Branch (sql/supabase_online_order_pickup_branch.sql) - passed by the Online Orders page only
+  // when the customer collects at another branch than the Location above.
+  const pickup = new URLSearchParams(window.location.search).get('pickup');
+  setText('slipPickup', pickup ? `Pick up at : ${pickup}` : '');
+  document.getElementById('slipPickup').classList.toggle('hidden', !pickup);
   document.getElementById('slipReceiverName').innerHTML = `Receiver: <strong>${escapeHtml(h.customer_name)}</strong>`;
   setText('slipReceiverAddress', h.shipping_address);
   setText('slipReceiverPhone', h.shipping_phone);

@@ -198,6 +198,7 @@ async function resolveIsProductionWarehouse(session) {
 function matchesWarehouseFilter(order) {
   if (!currentSession.warehouseName) return true;
   if ((order.warehouse_name || '') === currentSession.warehouseName) return true;
+  if ((order.pickup_warehouse_name || '') === currentSession.warehouseName) return true; // collected here
   return canSeeAllBranchFabrication() && isOpenFabricationOrder(order);
 }
 
@@ -359,7 +360,7 @@ function releaseBadgeHtml(order) {
 }
 
 function orderBadgesHtml(order) {
-  return `${codBadgeHtml(order)} ${otherBranchBadgeHtml(order)} ${glassBadgeHtml(order)} ${customBadgeHtml(order)} ${gmaBadgeHtml(order)} ${prodOrderBadgeHtml(order)} ${releaseBadgeHtml(order)}`;
+  return `${pickupBranchSuffixHtml(order)} ${codBadgeHtml(order)} ${otherBranchBadgeHtml(order)} ${glassBadgeHtml(order)} ${customBadgeHtml(order)} ${gmaBadgeHtml(order)} ${prodOrderBadgeHtml(order)} ${releaseBadgeHtml(order)}`;
 }
 
 // Cash on delivery (attachCod, sql/supabase_automated_order_cod.sql) - the rider collects the balance.
@@ -694,7 +695,7 @@ function renderMyAssignmentCards(rows) {
         ${o.received_at_shop ? `<div class="oo-mc-line"><span>Walk-in</span>${escapeHtml(o.walkin_customer_phone || 'No contact no.')}</div>` : ''}
         <div class="oo-mc-line oo-mc-eta"><span>Est. Delivery</span>${etaHtml(o.estimated_delivery_date)}</div>
         <div class="oo-mc-line"><span>Handover</span>${o.for_delivery ? 'Delivery' : 'Pickup'}</div>
-        <div class="oo-mc-line"><span>Branch</span>${escapeHtml(o.warehouse_name || o.location_id || '-')} ${glassBadgeHtml(o)}</div>
+        <div class="oo-mc-line"><span>Branch</span>${escapeHtml(o.warehouse_name || o.location_id || '-')} ${glassBadgeHtml(o)}${pickupBranchSuffixHtml(o)}</div>
         ${dispatcher}
         <div class="oo-mc-parts">${partChips}</div>
         ${reworkNoteText(o) ? `<div class="oo-mc-rework"><b>Sent back for rework</b> ${escapeHtml(reworkNoteText(o))}</div>` : ''}
@@ -1735,6 +1736,84 @@ async function cancelCardOrder(orderId, btn) {
   }
 }
 
+// ---- Pickup Branch (sql/supabase_online_order_pickup_branch.sql) - per "the stocks coming from Amaya then
+// they will deliver it to GMA branch because customer wants to pick it up there". The Warehouse stays where
+// the stock comes from; the Pickup Branch is where the customer collects it. Blank on the server = same as
+// the warehouse, so it defaults to the warehouse until someone changes it.
+
+// The pickup branch's name, only when it differs from the warehouse ('' = collected at the warehouse).
+function otherPickupBranch(o) {
+  if (!o || o.received_at_shop || !o.pickup_location_id) return '';
+  return String(o.pickup_location_id) !== String(o.location_id || '') ? (o.pickup_warehouse_name || '') : '';
+}
+
+function pickupBranchSuffixHtml(o) {
+  const b = otherPickupBranch(o);
+  return b ? ` <span class="badge badge-pickup" title="The customer collects this order at ${escapeHtml(b)} - the stock still comes from ${escapeHtml(o.warehouse_name || 'the warehouse')}.">Pick up at ${escapeHtml(b)}</span>` : '';
+}
+
+// Same accounts as the server: Super User, Sales User, Store Manager, Production Manager, Conversations
+// Staff, Online Order Staff. Any open online order up to To Ship (delivery orders too: the branch delivers
+// it to the pickup branch). Never a walk-in.
+function canEditCardPickup(o) {
+  if (!o || myAssignmentsLocked || o.received_at_shop || o.pickup_location_id === undefined) return false;
+  const s = currentSession || {};
+  if (!(s.isSuperUser || s.isSalesUser || s.isStoreManager || s.isProductionManager || s.isConversationsStaff || s.isOnlineOrderStaff)) return false;
+  return !['shipped', 'delivered', 'completed', 'received', 'canceled', 'cancelled', 'returned', 'returning', '2', '3']
+    .includes((o.status || '').trim().toLowerCase());
+}
+
+let pickupBranches = null;
+async function fillPickupSelect(o) {
+  const select = document.getElementById('ocPickupSelect');
+  if (!pickupBranches) {
+    const { data, error } = await supabaseClient.rpc('staff_list_pickup_branches', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password
+    });
+    pickupBranches = error ? [] : (data || []);
+  }
+  const list = [...pickupBranches];
+  const current = String(o.pickup_location_id || o.location_id || '');
+  if (current && !list.some((b) => String(b.id) === current)) {
+    list.unshift({ id: current, name: o.pickup_warehouse_name || o.warehouse_name || current });
+  }
+  select.innerHTML = list.map((b) => `<option value="${escapeHtml(String(b.id))}">${escapeHtml(b.name || b.id)}</option>`).join('');
+  select.value = current;
+}
+
+async function saveCardPickup() {
+  const orderId = openCardOrderId;
+  const o = findFlatOrder(orderId);
+  if (!o) return;
+  const select = document.getElementById('ocPickupSelect');
+  const btn = document.getElementById('ocPickupSaveBtn');
+  const to = select.value;
+  const toName = select.options[select.selectedIndex]?.text || to;
+  if (String(to) === String(o.pickup_location_id || o.location_id || '')) { alert(`Order ${orderId} is already picked up at ${toName}.`); return; }
+  const sameAsWarehouse = String(to) === String(o.location_id || '');
+  if (!confirm(`Customer picks up order ${orderId} at ${toName}?`
+    + (sameAsWarehouse ? '' : `\n\nThe stock still comes from ${o.warehouse_name || 'the warehouse'} - bring it to ${toName} for the customer. ${toName} staff will see this order too.`))) return;
+  btn.disabled = true;
+  try {
+    const { error } = await supabaseClient.rpc('staff_set_online_order_pickup_branch', {
+      p_admin_username: currentSession.username,
+      p_admin_password: currentSession.password,
+      p_order_id: String(orderId),
+      p_warehouse_id: to
+    });
+    if (error) {
+      alert(/could not find the function|schema cache/i.test(error.message)
+        ? 'Pickup Branch isn\'t set up yet - run sql/supabase_online_order_pickup_branch.sql.' : error.message);
+      return;
+    }
+    delete document.getElementById('ocPickupEdit').dataset.orderId;
+    await refreshCurrentOrders();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // Every active warehouse, loaded once, for the branch picker (value = warehouse ID).
 let branchWarehouses = null;
 async function fillBranchSelect(o) {
@@ -2323,7 +2402,8 @@ async function loadOrderCardReleaseHistory(orderId) {
 }
 
 function partialDeliverySlipUrl(orderId, batchNo) {
-  return `partial-delivery.html?order=${encodeURIComponent(orderId)}${batchNo ? `&batch=${batchNo}` : ''}`;
+  const pickup = otherPickupBranch(findFlatOrder(orderId)); // "Pick up at" line (Pickup Branch)
+  return `partial-delivery.html?order=${encodeURIComponent(orderId)}${batchNo ? `&batch=${batchNo}` : ''}${pickup ? `&pickup=${encodeURIComponent(pickup)}` : ''}`;
 }
 
 function wireNextStepButtons() {
@@ -2653,7 +2733,7 @@ function orderRowsHtml(orders) {
         <td>${o.order_date || ''}</td>
         <td>${formatTime12(o.order_time)}</td>
         <td>${escapeHtml(o.customer_name)}</td>
-        <td>${escapeHtml(o.warehouse_name || o.location_id)}</td>
+        <td>${escapeHtml(o.warehouse_name || o.location_id)}${pickupBranchSuffixHtml(o)}</td>
         <td>${escapeHtml(listDisplayStatus(o))}${reworkCountBadgeHtml(o)}${deliveryTagHtml(o)}</td>
         ${walkin ? posFieldCellsHtml(o, 'desc') : `
         <td>${escapeHtml(o.confirmed_by)}</td>
@@ -2734,7 +2814,7 @@ function orderPhoneCardsHtml(orders) {
         </header>
         <div class="oo-pc-customer">${escapeHtml(o.customer_name || 'No name on order')}</div>
         <div class="oo-pc-meta">${escapeHtml(when)}${o.warehouse_name || o.location_id ? ` · ${escapeHtml(o.warehouse_name || o.location_id)}` : ''}</div>
-        <div class="oo-pc-due"><span class="oo-pc-handover">${o.for_delivery ? '&#128666; Delivery' : '&#127978; Pickup'}</span>${due}</div>
+        <div class="oo-pc-due"><span class="oo-pc-handover">${o.for_delivery ? '&#128666; Delivery' : '&#127978; Pickup'}${otherPickupBranch(o) ? ` at ${escapeHtml(otherPickupBranch(o))}` : ''}</span>${due}</div>
         ${badges ? `<div class="oo-pc-badges">${badges}</div>` : ''}
         ${parts.length ? `<div class="oo-pc-parts">${parts.join('')}</div>` : ''}
         ${pay}
@@ -5593,6 +5673,20 @@ function fillOrderCardHeader(o) {
     document.getElementById('ocBranchSaveBtn').textContent = canMoveOrderBranch() ? 'Move' : 'Save';
     fillBranchSelect(o);
   }
+  // Pickup Branch: walk-ins have none; until the SQL file is run the field isn't in the list (undefined).
+  const pickupField = document.getElementById('ocPickupField');
+  pickupField.classList.toggle('hidden', !!o.received_at_shop || o.pickup_location_id === undefined);
+  // Highlighted (amber, bold) when the customer collects at another branch than the warehouse.
+  pickupField.classList.toggle('oc-pickup-other', !!otherPickupBranch(o));
+  setCardText('ocPickup', o.pickup_warehouse_name || o.warehouse_name || o.location_id);
+  const pickupEditable = canEditCardPickup(o);
+  const pickupEdit = document.getElementById('ocPickupEdit');
+  document.getElementById('ocPickup').classList.toggle('hidden', pickupEditable);
+  pickupEdit.classList.toggle('hidden', !pickupEditable);
+  if (pickupEditable && pickupEdit.dataset.orderId !== `${o.order_id}|${o.pickup_location_id}`) {
+    pickupEdit.dataset.orderId = `${o.order_id}|${o.pickup_location_id}`;
+    fillPickupSelect(o);
+  }
   document.getElementById('cardCancelOrderBtn').classList.toggle('hidden', !canCancelOrder(o));
   document.getElementById('cardReturnBtn').classList.toggle('hidden', !canOpenOrderReturn(o));
   setCardText('ocConfirmedBy', o.confirmed_by);
@@ -7969,6 +8063,7 @@ function wireOrderCard() {
 // Assigned Dispatcher isn't part of admin_list_online_orders' result - it's looked up for just the
 // orders on screen via staff_get_online_order_assignments (supabase_online_order_dispatcher.sql)
 // and merged onto each row before rendering. A failed lookup only leaves the dropdowns blank.
+  document.getElementById('ocPickupSaveBtn').addEventListener('click', saveCardPickup);
 async function attachDispatchers(rows) {
   if (!rows.length) return;
   const { data, error } = await supabaseClient.rpc('staff_get_online_order_assignments', {

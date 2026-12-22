@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Online Orders - RS Pet Stop Portal</title>
-  <link rel="stylesheet" href="css/styles.css?v=navgroups1" />
+  <link rel="stylesheet" href="css/styles.css?v=pickup1" />
   <link rel="stylesheet" href="css/bc-list.css?v=fordeliv1" />
   <script src="js/theme.js?v=auto1"></script>
   <link rel="manifest" href="manifest.json" />
@@ -509,6 +509,17 @@
                   <span class="oc-walkin-customer hidden" id="ocBranchEdit">
                     <select id="ocBranchSelect"><option value="Amaya">Amaya</option><option value="GMA">GMA</option></select>
                     <button type="button" class="bc-cmd" id="ocBranchSaveBtn">Save</button>
+                  </span>
+                </div>
+              </div>
+              <!-- Where the customer collects it - stock stays at the Warehouse above.
+                   js/onlineOrders.js saveCardPickup, sql/supabase_online_order_pickup_branch.sql. -->
+              <div class="bc-doc-field" id="ocPickupField"><label for="ocPickupSelect">Pickup Branch</label>
+                <div class="bc-doc-value">
+                  <span id="ocPickup"></span>
+                  <span class="oc-walkin-customer hidden" id="ocPickupEdit">
+                    <select id="ocPickupSelect"></select>
+                    <button type="button" class="bc-cmd" id="ocPickupSaveBtn">Save</button>
                   </span>
                 </div>
               </div>
@@ -1728,7 +1739,7 @@
   <script src="js/itemStockFactbox.js?v=tagserial1"></script>
   <script src="js/calcEmbedLines.js?v=keepunit1"></script>
   <script src="js/sizePricePicker.js?v=size1"></script>
-  <script src="js/onlineOrders.js?v=keepunit2"></script>
+  <script src="js/onlineOrders.js?v=pickup2"></script>
   <script src="js/onlineNewOrders.js?v=salesmgrpay1"></script>
   <script src="js/pwa.js"></script>
 </body>
