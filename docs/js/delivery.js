@@ -551,6 +551,7 @@ async function renderDriverRouteView(dateKey) {
     loadDriverCollections(stops.map((s) => s.stop_id));
   }
 
+  renderBranchDrops(dateKey, 'driverBranchDrops');
   await renderDayMap(stops, dateKey, 'driverRouteMap');
 }
 
@@ -1850,7 +1851,10 @@ async function openStopPrintWithSerialGate(stops, stopId, url) {
 // Transfer Orders (arrived = received on Transfer Orders), Online Orders picked up there (Pickup Branch)
 // and Advance Orders built at another branch. Online / Advance rows get an Arrived tick for the branch's
 // own staff (and Super User / Store Manager / Production Manager). Print gives the driver a checklist.
-let branchDropsRenderSeq = 0;
+// Also on the Driver Route View (#driverBranchDrops, as cards) - per "add the drop list to the driver
+// route view too". The driver sees what to load / drop; the Arrived tick stays with the branch's staff
+// (the server's can_mark decides, so a driver account gets it read-only).
+const branchDropsRenderSeq = {};
 
 function branchDropKindLabel(kind) {
   return kind === 'transfer' ? 'Transfer' : kind === 'advance' ? 'Advance Order' : 'Online Order';
@@ -1891,10 +1895,11 @@ function branchDropStatusHtml(r, dateKey) {
     + (r.due_date ? `<br><span class="${overdue ? 'error-text' : 'muted'}">Due ${escapeHtmlText(r.due_date)}${overdue ? ' (overdue)' : ''}</span>` : '');
 }
 
-async function renderBranchDrops(dateKey) {
-  const section = document.getElementById('branchDropsSection');
+async function renderBranchDrops(dateKey, sectionId = 'branchDropsSection') {
+  const section = document.getElementById(sectionId);
   if (!section) return;
-  const seq = ++branchDropsRenderSeq;
+  const asCards = sectionId === 'driverBranchDrops';
+  const seq = (branchDropsRenderSeq[sectionId] = (branchDropsRenderSeq[sectionId] || 0) + 1);
   const dow = new Date(`${dateKey}T00:00:00`).getDay();
   const route = routeScheduleByDayOfWeek[dow];
   const ids = route?.warehouse_ids || [];
@@ -1909,7 +1914,7 @@ async function renderBranchDrops(dateKey) {
     p_to_warehouse_id: id,
     p_date: dateKey
   })));
-  if (seq !== branchDropsRenderSeq) return; // another day was opened meanwhile
+  if (seq !== branchDropsRenderSeq[sectionId]) return; // another day was opened meanwhile
 
   section.innerHTML = ids.map((id, i) => {
     const branch = names[i] || 'branch';
@@ -1920,6 +1925,7 @@ async function renderBranchDrops(dateKey) {
     }
     const rows = data || [];
     const arrived = rows.filter((r) => r.arrived_at).length;
+    if (asCards) return branchDropCardsHtml(branch, rows, arrived, dateKey);
     return `
       <div class="toolbar" style="margin-bottom:6px;">
         <h3 style="margin:0;">Drop at ${escapeHtmlText(branch)} branch
@@ -1945,14 +1951,33 @@ async function renderBranchDrops(dateKey) {
       </div>` : ''}`;
   }).join('<div style="height:12px;"></div>');
 
-  section.querySelectorAll('[data-drop-ref]').forEach((btn) => btn.addEventListener('click', () => setBranchDropArrived(btn, dateKey)));
+  section.querySelectorAll('[data-drop-ref]').forEach((btn) => btn.addEventListener('click', () => setBranchDropArrived(btn, dateKey, sectionId)));
   section.querySelectorAll('[data-print-drops]').forEach((btn) => btn.addEventListener('click', () => {
     const i = Number(btn.dataset.printDrops);
     printBranchDrops(names[i] || 'branch', dateKey, results[i].data || []);
   }));
 }
 
-async function setBranchDropArrived(btn, dateKey) {
+// Driver Route View: one card per item, same look as the stop cards.
+function branchDropCardsHtml(branch, rows, arrived, dateKey) {
+  const head = `<h3 style="margin:0 0 8px;">&#127978; Drop at ${escapeHtmlText(branch)} branch
+    <span class="muted" style="font-size:13px; font-weight:400;">${rows.length ? `${arrived} of ${rows.length} arrived` : 'nothing to bring'}</span></h3>`;
+  if (!rows.length) return head;
+  return head + '<div class="driver-stop-cards">' + rows.map((r) => `
+    <div class="driver-stop-card"${r.arrived_at ? ' style="background:#eefaf0;"' : ''}>
+      <div class="driver-stop-card-header">
+        <strong>${branchDropRefHtml(r)}</strong>
+        <span class="badge badge-neutral">${branchDropKindLabel(r.kind)}</span>
+      </div>
+      ${r.customer ? `<div class="driver-stop-customer">${escapeHtmlText(r.customer)}</div>` : ''}
+      <div class="muted">&#128666; ${escapeHtmlText(r.from_branch || '-')} &rarr; ${escapeHtmlText(branch)}</div>
+      ${r.details ? `<div class="driver-stop-notes muted">&#128230; ${escapeHtmlText(r.details)}</div>` : ''}
+      <div style="margin-top:6px;">${branchDropStatusHtml(r, dateKey)}</div>
+      <div style="margin-top:8px;">${branchDropArrivedHtml(r, dateKey)}</div>
+    </div>`).join('') + '</div>';
+}
+
+async function setBranchDropArrived(btn, dateKey, sectionId = 'branchDropsSection') {
   const arrived = btn.dataset.dropArrived === '1';
   if (!arrived && !confirm(`Undo "arrived" for ${btn.dataset.dropRef}?`)) return;
   btn.disabled = true;
@@ -1964,7 +1989,7 @@ async function setBranchDropArrived(btn, dateKey) {
     p_arrived: arrived
   });
   if (error) { btn.disabled = false; alert(error.message); return; }
-  await renderBranchDrops(dateKey);
+  await renderBranchDrops(dateKey, sectionId);
 }
 
 function printBranchDrops(branch, dateKey, rows) {

@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-22
 
+- **Driver Route View shows the "Drop at GMA branch" list too.** Same list as the calendar day panel, as phone cards under the stops (read-only for drivers; GMA staff still tick Arrived) ([delivery.js](docs/js/delivery.js)).
 - **Delivery calendar: "Drop at GMA branch" list + Arrived tick.** On a route day with a branch tagged in Delivery Setup (Sun/Wed GMA Restocking -> GMA), the day panel lists what the truck brings to that branch: open Transfer Orders (overdue flagged), Online Orders picked up there, and Advance Orders built at another branch, with a Print checklist. GMA staff (or Super User / Store / Production Manager) tick Arrived, which also shows on the Online and Advance order cards and in the list. Advance Orders get a "Built at" field (blank = the makers' branch, else the Production branch) ([supabase_branch_drop_list.sql](sql/supabase_branch_drop_list.sql), [delivery.js](docs/js/delivery.js), [onlineOrders.js](docs/js/onlineOrders.js)).
 - **Pickup Branch column in the Online Orders list.** New column beside Warehouse (orange badge when it's another branch), also in Export to Excel. Online list only; walk-ins don't have one ([onlineOrders.js](docs/js/onlineOrders.js), [bc-list.css](docs/css/bc-list.css)).
 - **Pickup Branch always highlighted.** The card's Pickup Branch row is now always amber and bold (stronger orange when it differs from the warehouse), and its dropdown and Save sit on one line ([styles.css](docs/css/styles.css)).
