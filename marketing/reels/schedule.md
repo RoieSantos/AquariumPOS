@@ -22,6 +22,31 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-22 | AIO tanks up close: back or side filter? | scheduled (both Pages, ReelQueue #17; TikTok same) |
 | 2026-12-23 | Isipin mo, ito ang uuwian mo (Tagalog peace Reel) | scheduled (both Pages, ReelQueue #18; TikTok queued automatically); took the overfeed Reel's slot |
 | 2026-12-24 | Why every stand needs 2 layers (and the right frame) | scheduled (both Pages, ReelQueue #19; TikTok queued automatically); re-rendered with both layers labelled |
+| 2026-12-25 | How an aquarium can help you relax | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-27 | Black, white or blue background? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-28 | How much water should you change? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-29 | Can you put tap water straight in the tank? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-30 | Brownout! What happens to your fish? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-31 | Why you should never tap the glass | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-01 | New year, clean tank: vacuum your gravel | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-02 | How to add new fish the right way | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-03 | Don't wash your filter under the tap! | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-04 | Why your tank keeps turning green | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-05 | How thick should your aquarium glass be? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-06 | Where should you put your aquarium? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-07 | Why are your fish gasping at the top? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-08 | Why is my new tank cloudy? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-09 | How to order a custom aquarium | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-10 | Can you mix any fish together? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-11 | Do tropical fish need a heater? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-12 | How big a tank does an arowana need? (with glass/filter/weight/stand facts) | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-13 | Signs your fish is stressed or sick | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-14 | Why your aquarium needs a lid | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-15 | Why add live plants to your aquarium? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-16 | How to pick a healthy fish | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-17 | Imagine coming home to this (English peace) | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2027-01-18 | When a customer dumps the whole jar of fish food (overfeed, moved from Dec 23) | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 
 ## Test: Tagalog vs English (started 2026-12-23)
 

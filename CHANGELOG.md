@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-23
 
+- **25 Reels scheduled, Dec 25 - Jan 18.** Roie approved the whole review queue; all posted to the outbox in 3 batches and scheduled on both Pages (50 Facebook videos, TikTok queued automatically). Overfeed moved to Jan 18; schedule.md and topics.md updated.
 - **Order Confirmation / Invoice now show edited lines.** They read the portal source lines (AutomatedOrderLines), which a line edit only updated for price/qty and a product swap not at all, so AO-00417's added PLANTS note was missing while its new price showed. Both functions now copy note, description and swapped product there, plus a backfill of the 57 mismatched lines ([supabase_order_line_edits_mirror_to_portal_source.sql](sql/supabase_order_line_edits_mirror_to_portal_source.sql)).
 - **Aquascape note.** Ticking Aquascape service on the staff calculator or Order Now's custom aquarium now shows a red note: only the aquascape service is included, plants are quoted separately ([index.html](docs/WebAquariumCalculator/index.html), [order-now.html](docs/order-now.html)).
 - **Arowana Reel: more facts.** Added glass (10mm min, 12mm if bigger), undersump filter for 4 ft+, 6x2x2 ft = about 680 L, and 2x2 tubular stand with 2 layers (from the shop rules), at Roie's request; new voices, re-rendered (72.6 s), caption updated ([render_arowana2.py](marketing/reels/studio/render_arowana2.py), review/2027-01-12-arowana).
