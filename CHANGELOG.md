@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-23
+
+- **Sump dividers default to 3 and grow with the sump length** (3, +1 per foot past 3 ft: 48in = 4, 60in = 5) instead of always 1. The staff calculator follows the sump length until staff type their own count ([index.html](docs/WebAquariumCalculator/index.html)). Alice now uses the same standard count unless the customer asks for another, and no longer has to ask first ([chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts); deployed).
+
 ## 2026-12-22
 
 - **Driver Route View shows the "Drop at GMA branch" list too.** Same list as the calendar day panel, as phone cards under the stops (read-only for drivers; GMA staff still tick Arrived) ([delivery.js](docs/js/delivery.js)).

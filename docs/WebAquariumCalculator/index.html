@@ -761,7 +761,7 @@
             <div class="field-grid">
               <div class="field">
                 <label for="sumpDividerCount">Sump dividers (qty)</label>
-                <input id="sumpDividerCount" type="number" value="1" min="1" step="1">
+                <input id="sumpDividerCount" type="number" value="3" min="1" step="1">
               </div>
               <div class="field">
                 <label for="sumpDividerHeight">Divider height (blank = full)</label>
@@ -1437,6 +1437,7 @@
             // Both Undersump and Overhead Sump default to the aquarium's own Length (it keeps
             // following the tank length afterwards - see syncSumpLengthToAquarium).
             syncSumpLengthToAquarium(true);
+            sumpDividerCountEditedByHand = false; // re-defaulted - follow the sump length again
           }
 
           sumpAutoFillState.sumpEnabled = true;
@@ -2448,6 +2449,7 @@
       byId('sumpRaisedChamberWrap').classList.toggle('hidden', !raisedChamberOn);
       if (topDrawerOn || raisedChamberOn) byId('allumTopCover').checked = false;
       byId('allumTopCover').disabled = topDrawerOn || raisedChamberOn;
+      syncSumpDividerDefault();
       syncTopDrawerDefaults();
       syncRaisedChamberDefaults();
       byId('allSidesRow').classList.toggle('hidden', !backgroundEnabled);
@@ -2464,6 +2466,21 @@
     // Every sump built from this calculator has at least 1 divider.
     function getSumpDividerCount() {
       return Math.max(1, Math.round(Number(byId('sumpDividerCount').value) || 0));
+    }
+
+    // Default divider count: 3, plus 1 for every foot of sump length past 3 ft (48in = 4, 60in = 5).
+    // Follows the sump length until staff type their own count. Same rule as Alice's
+    // defaultSumpDividerCount in chatbot-engine.ts.
+    var sumpDividerCountEditedByHand = false;
+    function defaultSumpDividerCount(lengthInches) {
+      return Math.max(3, Math.floor((Number(lengthInches) || 0) / 12));
+    }
+    function syncSumpDividerDefault() {
+      if (sumpDividerCountEditedByHand || !byId('sumpEnabled').checked) return;
+      var sumpLength = Number(byId('sumpLength').value) || 0;
+      if (!(sumpLength > 0)) return;
+      var lengthInches = window.CustomAquariumCalculator.toInches(sumpLength, byId('sumpUnit').value);
+      byId('sumpDividerCount').value = defaultSumpDividerCount(lengthInches);
     }
 
     // Prefills the drawer from the sump (its width, one chamber's length, 6in tall) until staff edit
@@ -3549,6 +3566,7 @@
       });
 
       // On change, not input, so clearing the box to type a new number isn't overwritten mid-edit.
+      byId('sumpDividerCount').addEventListener('input', function () { sumpDividerCountEditedByHand = true; });
       byId('sumpDividerCount').addEventListener('change', function () {
         byId('sumpDividerCount').value = getSumpDividerCount();
       });
@@ -3734,6 +3752,7 @@
         sumpAutoFillState.sumpEnabled = true;
         sumpAutoFillState.sumpType = byId('sumpType').value;
         if (params.has('sumpLength')) sumpLengthEditedByHand = true;
+        if (params.has('sumpDividerCount')) sumpDividerCountEditedByHand = true;
         if (params.has('sumpGlass')) byId('sumpGlass').value = params.get('sumpGlass');
         ['filterMedias', 'piping', 'pipingDrain', 'overflowBox', 'allumTopCover'].forEach(function (id) {
           if (params.get(id) === '1') byId(id).checked = true;
