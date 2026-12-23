@@ -54,24 +54,36 @@
   "text": "Arowanas are big jumpers, so always use a tight lid."
  },
  "10": {
-  "hash": "d017b6c229107c7f",
+  "hash": "cb5c137a06ff17db",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "A big tank needs a big filter, so plan the filter with the tank."
+  "text": "For the glass: a six foot tank, up to twenty-four inches tall and wide, needs at least ten millimeter glass. Bigger than that, twelve millimeter."
  },
  "11": {
-  "hash": "9aa1509f5f878ec8",
+  "hash": "ac25d5c3a393505b",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
-  "text": "Plan the stand too. A six foot tank full of water is very heavy."
+  "text": "For the filter: an undersump is best for tanks four feet and up. It hides in the stand, and holds extra water."
  },
  "12": {
+  "hash": "ab8611755af5966b",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "A six by two by two foot tank holds about six hundred eighty liters. That's about six hundred eighty kilos of water!"
+ },
+ "13": {
+  "hash": "52e508c6883f9414",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "So the stand must be two by two tubular, with at least two layers."
+ },
+ "14": {
   "hash": "173a6af1ae1d9d58",
   "model": "eleven_v4",
   "voice": "w9xM4Spfmuw28ZXAirWK",
   "text": "[amazed] Six feet! I'd better plan ahead!"
  },
- "13": {
+ "15": {
   "hash": "a69178ccc4a558a1",
   "model": "eleven_v4",
   "voice": "LkUb1pElAyWL4DSkysVo",
