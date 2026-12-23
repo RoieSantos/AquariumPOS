@@ -299,6 +299,19 @@
           </div>
           <label class="checkbox-row"><input type="checkbox" id="customHighStrip" /> High Strip</label>
           <label class="checkbox-row"><input type="checkbox" id="customAquascape" /> Aquascape Service</label>
+          <div id="customAquascapeNote" hidden style="color:#c62828;font-size:15px;font-weight:700;line-height:1.35;margin:2px 0 6px 24px;">Only the aquascape service is included. Plants will be quoted separately.</div>
+          <script>
+            // Shown while Aquascape Service is ticked. Re-checked on any change, so a box ticked by code
+            // (a prefilled link, a reset) still shows or hides the note.
+            (function () {
+              function syncAquascapeNote() {
+                var box = document.getElementById('customAquascape');
+                document.getElementById('customAquascapeNote').hidden = !(box && box.checked);
+              }
+              document.addEventListener('change', syncAquascapeNote);
+              document.addEventListener('DOMContentLoaded', syncAquascapeNote);
+            })();
+          </script>
           <label class="checkbox-row"><input type="checkbox" id="customEnclosure" /> Enclosure (Best for reptile keepers)</label>
         </div>
         <div class="form-grid" style="margin-top:12px;">

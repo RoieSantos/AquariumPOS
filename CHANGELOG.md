@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-23
 
+- **Aquascape note.** Ticking Aquascape service on the staff calculator or Order Now's custom aquarium now shows a red note: only the aquascape service is included, plants are quoted separately ([index.html](docs/WebAquariumCalculator/index.html), [order-now.html](docs/order-now.html)).
 - **Arowana Reel: more facts.** Added glass (10mm min, 12mm if bigger), undersump filter for 4 ft+, 6x2x2 ft = about 680 L, and 2x2 tubular stand with 2 layers (from the shop rules), at Roie's request; new voices, re-rendered (72.6 s), caption updated ([render_arowana2.py](marketing/reels/studio/render_arowana2.py), review/2027-01-12-arowana).
 - **Stand Reel: both layers now visible.** Roie: the 2x2 card made the stand look like a 1-layer table. The bottom layer now sits off the floor as a shelf, with "LAYER 1" / "LAYER 2" labels on cards 1-3 and the stand raised above the characters ([render_stand.py](marketing/reels/studio/render_stand.py)); re-rendered and scheduled for Dec 24 8 PM (both Pages + TikTok, ReelQueue #19).
 - **Reels: Tagalog vs English test.** Added a note to [schedule.md](marketing/reels/schedule.md) so the daily runs compare the Tagalog peace Reel's stats with recent English Reels (with an English baseline; ages per Reel corrected).

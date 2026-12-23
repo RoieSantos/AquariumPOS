@@ -648,6 +648,7 @@
             <label class="checkbox-row"><input id="highStrip" type="checkbox">High Strip</label>
             <label class="checkbox-row"><input id="sumpEnabled" type="checkbox">Filtration sump</label>
             <label class="checkbox-row"><input id="aquascape" type="checkbox">Aquascape service</label>
+            <div id="aquascapeNote" class="hidden" style="color:#c62828;font-size:15px;font-weight:700;line-height:1.35;margin:2px 0 6px 26px;">Only the aquascape service is included. Plants will be quoted separately.</div>
             <label class="checkbox-row"><input id="enclosure" type="checkbox">Enclosure</label>
             <label class="checkbox-row"><input id="turtleTank" type="checkbox">Turtle tank (basking area)</label>
           </div>
@@ -2446,6 +2447,7 @@
       var topDrawerOn = byId('sumpTopDrawer').checked;
       var raisedChamberOn = byId('sumpRaisedChamber').checked;
       byId('sumpTopDrawerWrap').classList.toggle('hidden', !topDrawerOn);
+      byId('aquascapeNote').classList.toggle('hidden', !byId('aquascape').checked);
       byId('sumpRaisedChamberWrap').classList.toggle('hidden', !raisedChamberOn);
       if (topDrawerOn || raisedChamberOn) byId('allumTopCover').checked = false;
       byId('allumTopCover').disabled = topDrawerOn || raisedChamberOn;
