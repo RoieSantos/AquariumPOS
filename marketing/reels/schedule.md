@@ -21,6 +21,7 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-21 (9 PM) | Going away for the holidays? Who feeds your fish? | scheduled (both Pages, ReelQueue #16; TikTok queued automatically if the switch is on) |
 | 2026-12-22 | AIO tanks up close: back or side filter? | scheduled (both Pages, ReelQueue #17; TikTok same) |
 | 2026-12-23 | Isipin mo, ito ang uuwian mo (Tagalog peace Reel) | scheduled (both Pages, ReelQueue #18; TikTok queued automatically); took the overfeed Reel's slot |
+| 2026-12-24 | Why every stand needs 2 layers (and the right frame) | scheduled (both Pages, ReelQueue #19; TikTok queued automatically); re-rendered with both layers labelled |
 
 ## Test: Tagalog vs English (started 2026-12-23)
 
