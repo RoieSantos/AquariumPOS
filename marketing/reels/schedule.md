@@ -27,6 +27,6 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 Roie wants to see if Tagalog Reels get more views than English ones. The Dec 23 Reel (`2026-12-23-peace-tl`) is the
 first fully Tagalog Reel. In every daily run's stats note, compare it with recent English Reels at the same age
 (day 1, day 3, day 7): plays, avg watch, % still watching at 10 s, per Page. Leave out "Which fish won't die" (viral outlier).
-English baseline on RS Pet Stop at 1-3 days: AIO 18 plays / 14.1 s / 86% (day 1); vacation 40 / 9.3 s / 60%;
-turtle 95 / 7.2 s / 58%; cure 97 / 6.2 s / 52%.
+English baseline on RS Pet Stop (stats read 2026-12-22 11 PM): AIO 18 plays / 14.1 s / 86% (only 3 hours live); vacation 40 / 9.3 s / 60% (day 1);
+turtle 95 / 7.2 s / 58% (day 2); cure 97 / 6.2 s / 52% (day 3).
 
