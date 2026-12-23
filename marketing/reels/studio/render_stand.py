@@ -99,7 +99,8 @@ def media(c, x, y, w, h, kind):
 
 # ---------------- the stand (screen coordinates)
 PX = 10.0                # pixels per inch (the whole stand is scaled down to fit when it gets tall)
-FLOOR = 1110             # screen y of the floor (stand feet)
+FLOOR = 1060             # screen y of the floor (stand feet); kept above the characters' heads
+FOOT = 7 * PX            # the bottom layer sits this high off the floor, so it reads as a 2nd shelf
 CXS = 540                # stand centre x
 TUB = {1.0: "1 x 1", 1.5: "1½ x 1½", 2.0: "2 x 2"}
 
@@ -133,7 +134,7 @@ def smooth_spec(t):
 def fit_scale(L, Wd, Ht, tub, layers):
     tubk = min(TUB, key=lambda v: abs(v - tub))
     tot = (stand_height_in(max(2, round(layers)), tubk) + Ht + Wd * 0.3 + 16) * PX   # + room for the overhead sump holder
-    return min(1.0, (FLOOR - 540) / tot, 760 / ((L + Wd * 0.42) * PX))
+    return min(1.0, (FLOOR - 560) / tot, 760 / ((L + Wd * 0.42) * PX))
 
 def draw_stand(c, t):
     L, Wd, Ht, tub, layers, bottom, sump, sway, glass = smooth_spec(t)
@@ -142,7 +143,7 @@ def draw_stand(c, t):
     geo = _draw_stand(c, t, L, Wd, Ht, tub, layers, bottom, sump, sway, glass)
     c.restore()
     x0, x1, top, sh, tubk, nl = geo
-    return CXS + (x0 - CXS) * sc, CXS + (x1 - CXS) * sc, FLOOR - (FLOOR - top) * sc, sh * sc, tubk, nl
+    return CXS + (x0 - CXS) * sc, CXS + (x1 - CXS) * sc, FLOOR - (FLOOR - top) * sc, sh * sc, tubk, nl, FLOOR - FOOT * sc
 
 def _draw_stand(c, t, L, Wd, Ht, tub, layers, bottom, sump, sway, glass):
     tubk = min(TUB, key=lambda v: abs(v - tub))
@@ -163,12 +164,14 @@ def _draw_stand(c, t, L, Wd, Ht, tub, layers, bottom, sump, sway, glass):
     bar((x0 + dx, top + dy), (x1 + dx, top + dy), lw * 0.8, hi)
     # layers: top frame always, bottom frame slides in, middle layers for 3+
     nl = max(2, round(layers))
-    ys = [top + i * (FLOOR - 14 - top) / (nl - 1) for i in range(nl)]
+    ys = [top + i * (FLOOR - FOOT - top) / (nl - 1) for i in range(nl)]
     for i, y in enumerate(ys):
         k = 1 if i == 0 else (bottom if i == nl - 1 else 1)
         if i == nl - 1 and t < S("adult") - 0.3 and bottom <= 0: continue
         if k <= 0: continue
         xa = lerp(x1, x0, k)
+        if i > 0 and k >= 1:   # shelf panel, so each lower layer reads as a real shelf
+            quad(c, [P(x0, y), P(x1, y), P(x1 + dx, y + dy), P(x0 + dx, y + dy)]); c.set_source_rgba(0.62, 0.64, 0.7, 0.35); c.fill()
         bar((xa, y), (x1, y)); bar((x1, y), (x1 + dx, y + dy), lw * 0.9)
         bar((x0, y), (x0 + dx * k, y + dy * k), lw * 0.9)
         if i > 0 and 0 < k < 1:   # the bar sliding in
@@ -244,13 +247,16 @@ def tag(c, t, at, end, x, y, txt, col=GREEN):
     c.restore()
 
 def tags(c, t, geo):
-    x0, x1, top, sh, tubk, nl = geo
+    x0, x1, top, sh, tubk, nl, yb = geo
+    if S("frame") - 0.1 < t < S("layers") - 0.2:   # name both layers on cards 1-3, so the stand never looks like a 1-layer table
+        tag(c, t, S("frame"), S("layers") - 0.2, x0 - 120, top + 4, "LAYER 1", GREEN)
+        tag(c, t, S("frame") + 0.3, S("layers") - 0.2, x0 - 120, yb, "LAYER 2", GREEN)
     if S("adult") - 0.1 < t < S("space"):
-        tag(c, t, S("adult"), S("space"), (x0 - 150) if t > S("layers") else CXS, FLOOR - sh * 0.5, TUB[tubk] + " TUBULAR", BLUE)
+        tag(c, t, S("adult"), S("space"), (x0 - 150) if t > S("layers") else min(x1 + 150, 920), FLOOR - sh * 0.5, TUB[tubk] + " TUBULAR", BLUE)
     if S("layers") - 0.1 < t < S("space"):
         tag(c, t, S("layers") + 0.3, S("space"), x1 + 10, top + sh * 0.25, f"{nl} LAYERS", GREEN) if False else None
     if S("grow") + 0.8 < t < S("frame"):
-        tag(c, t, S("grow") + 0.8, S("frame"), CXS, FLOOR - 40, "BOTTOM LAYER = NO WOBBLE")
+        tag(c, t, S("grow") + 0.8, S("frame"), CXS, FLOOR + 30, "BOTTOM LAYER = NO WOBBLE")
     if S("sump") + 0.6 < t < S("space"):
         tag(c, t, S("sump") + 0.6, S("space"), x0 - 150, top - 120, "SUMP HOLDER", GREEN)
     d = E("sump") - S("sump")
