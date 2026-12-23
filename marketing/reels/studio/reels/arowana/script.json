@@ -66,15 +66,30 @@
   {
    "who": "own",
    "tag": "t5",
-   "text": "A big tank needs a big filter, so plan the filter with the tank.",
-   "gap": 0.4
+   "text": "Glass: a 6 foot tank up to 24 inches tall and wide needs at least 10mm. Bigger than that, 12mm.",
+   "gap": 0.4,
+   "el": "For the glass: a six foot tank, up to twenty-four inches tall and wide, needs at least ten millimeter glass. Bigger than that, twelve millimeter."
   },
   {
    "who": "own",
    "tag": "t6",
-   "text": "Plan the stand too. A 6 foot tank full of water is very heavy.",
+   "text": "Filter: an undersump is best for tanks 4 feet and up. It hides in the stand and holds extra water.",
    "gap": 0.4,
-   "el": "Plan the stand too. A six foot tank full of water is very heavy."
+   "el": "For the filter: an undersump is best for tanks four feet and up. It hides in the stand, and holds extra water."
+  },
+  {
+   "who": "own",
+   "tag": "t7",
+   "text": "A 6 by 2 by 2 foot tank holds about 680 liters. That's about 680 kilos of water!",
+   "gap": 0.4,
+   "el": "A six by two by two foot tank holds about six hundred eighty liters. That's about six hundred eighty kilos of water!"
+  },
+  {
+   "who": "own",
+   "tag": "t8",
+   "text": "So the stand must be 2 by 2 tubular, with at least 2 layers.",
+   "gap": 0.4,
+   "el": "So the stand must be two by two tubular, with at least two layers."
   },
   {
    "who": "cust",
