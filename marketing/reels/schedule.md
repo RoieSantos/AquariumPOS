@@ -20,3 +20,4 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-20 | Turtle tanks and reptile enclosures | scheduled (both Pages, ReelQueue #15); swapped with the glass Reel, which moves to Dec 24 (still in review) |
 | 2026-12-21 (9 PM) | Going away for the holidays? Who feeds your fish? | scheduled (both Pages, ReelQueue #16; TikTok queued automatically if the switch is on) |
 | 2026-12-22 | AIO tanks up close: back or side filter? | scheduled (both Pages, ReelQueue #17; TikTok same) |
+| 2026-12-23 | Isipin mo, ito ang uuwian mo (Tagalog peace Reel) | scheduled (both Pages, ReelQueue #18; TikTok queued automatically); took the overfeed Reel's slot |

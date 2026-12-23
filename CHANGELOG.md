@@ -4,6 +4,7 @@ Dated log of code changes made to this project (see CLAUDE.md's "Changelog" inst
 
 ## 2026-12-23
 
+- **Tagalog "peace" Reel scheduled for tonight.** Roie moved `peace-tl` from Jan 18 to Dec 23 8 PM on both Pages + TikTok (outbox/2026-12-23-peace-tl, ReelQueue #18, scheduled on GMA and RS Pet Stop); overfeed (in review) needs a new date.
 - **Sump dividers default to 3 and grow with the sump length** (3, +1 per foot past 3 ft: 48in = 4, 60in = 5) instead of always 1. The staff calculator follows the sump length until staff type their own count ([index.html](docs/WebAquariumCalculator/index.html)). Alice now uses the same standard count unless the customer asks for another, and no longer has to ask first ([chatbot-engine.ts](supabase/functions/_shared/chatbot-engine.ts); deployed).
 
 ## 2026-12-22

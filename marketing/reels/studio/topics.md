@@ -45,6 +45,6 @@ Roie (2026-12-16): make a month's worth, every day incl. holidays, Claude may wr
 Note: Publish Reel only accepts scheduled_at up to 29 days ahead, so move the latest ones to outbox/ only once their slot is within 29 days.
 
 22. What it feels like to come home to an aquarium (Roie's idea, 2026-12-20; built - reels/peace, render_peace.py; review/2027-01-17-peace, waiting for Roie's approval). Emotional, no tips: stressful office -> home -> glowing planted tank -> "not just a tank, a little peace". Fact: 2015 study by the University of Exeter, Plymouth University and the National Marine Aquarium (lower heart rate, better mood); 2019 SUNY Fredonia and partners, 5 min per 20 gal tank: live fish = more relaxed and less anxious than an empty tank (heart rate did not change consistently); Kidd & Kidd 1999 survey of 100 home aquarium owners: 94% reported benefits, relaxation the most common. Must NOT claim it treats stress or anxiety.
-22b. Tagalog version of 22 (reels/peace-tl, same render_peace.py with REEL_LANG=tl; review/2027-01-18-peace-tl, waiting for Roie's approval). Roie still has to choose English, Tagalog or both, and the dates.
+22b. Tagalog version of 22 (reels/peace-tl, same render_peace.py with REEL_LANG=tl; DONE: Roie picked it for 2026-12-23 8 PM, both Pages + TikTok, Facebook ReelQueue #18). English version (review/2027-01-17-peace) still waiting.
 
 Ideas Roie can add any time: write them at the end of "To build".
