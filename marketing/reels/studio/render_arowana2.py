@@ -413,7 +413,9 @@ if __name__ == "__main__":
         ("WIDTH", "20 to 24 inches, so it can turn around", "2"),
         ("HEIGHT", "Depends on your setup. We build custom tanks!", "3"),
         ("JUMPER!", "Always use a tight lid", "4"),
-        ("BIG FILTER", "Plan it with the tank", "5"),
-        ("STRONG STAND", "A 6 ft tank is very heavy", "6"),
+        ("GLASS", "10mm minimum, 12mm if bigger", "5"),
+        ("FILTER", "Undersump: best for 4 ft and up", "6"),
+        ("HEAVY!", "6x2x2 ft = about 680 liters = 680 kg", "7"),
+        ("STAND", "2 x 2 tubular, at least 2 layers", "8"),
         ("PLAN AHEAD", "Baby now, up to about 3 ft later", "+"),
     ], room_front=room_front)
