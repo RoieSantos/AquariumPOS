@@ -22,6 +22,7 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-22 | AIO tanks up close: back or side filter? | scheduled (both Pages, ReelQueue #17; TikTok same) |
 | 2026-12-23 | Isipin mo, ito ang uuwian mo (Tagalog peace Reel) | scheduled (both Pages, ReelQueue #18; TikTok queued automatically); took the overfeed Reel's slot |
 | 2026-12-24 | Why every stand needs 2 layers (and the right frame) | scheduled (both Pages, ReelQueue #19; TikTok queued automatically); re-rendered with both layers labelled |
+| 2026-12-25 (6 PM) | Merry Christmas from RSPetStop! (fish in a Santa hat, Vic's greeting) | scheduled (both Pages, ReelQueue #45, approved by Roie 2026-12-25; TikTok queued automatically) |
 | 2026-12-25 | How an aquarium can help you relax | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2026-12-27 | Black, white or blue background? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
