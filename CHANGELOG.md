@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-25
+
+- **Christmas greeting Reel (waiting for approval).** New stickman Reel (`studio/reels/christmas`, `render_christmas.py`): fish in a Santa hat hook, Vic's greeting, closed days (Dec 25, Dec 31 - Jan 1). Saved in `review/2026-12-25-christmas` for 6 PM tonight on both Pages.
+
 ## 2026-12-23
 
 - **25 Reels scheduled, Dec 25 - Jan 18.** Roie approved the whole review queue; all posted to the outbox in 3 batches and scheduled on both Pages (50 Facebook videos, TikTok queued automatically). Overfeed moved to Jan 18; schedule.md and topics.md updated.

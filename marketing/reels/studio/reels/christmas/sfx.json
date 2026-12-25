@@ -1,0 +1,9 @@
+[
+ {"kind": "pop", "tag": "q1", "off": 0.0, "vol": 0.3, "args": [1200]},
+ {"kind": "chime", "tag": "why", "off": 0.1, "vol": 0.18, "args": [[784, 988, 1175], 0.1]},
+ {"kind": "chime", "tag": "merry", "off": 0.0, "vol": 0.25, "args": [[523, 659, 784, 1046], 0.12]},
+ {"kind": "pop", "tag": "c1", "off": 0.2, "vol": 0.3, "args": [900]},
+ {"kind": "chime", "tag": "msg", "off": 0.3, "vol": 0.15, "args": [[1046, 1318], 0.1]},
+ {"kind": "whoosh", "tag": "outro", "off": -0.8, "vol": 0.35, "args": [0.5]},
+ {"kind": "chime", "tag": "outro", "off": -0.5, "vol": 0.25, "args": [[523, 659, 784, 1046], 0.14]}
+]
