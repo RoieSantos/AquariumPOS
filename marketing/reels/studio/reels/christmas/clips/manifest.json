@@ -1,0 +1,50 @@
+{
+ "01": {
+  "hash": "9c5a3117046b6301",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[gasps] Wait... why is your fish wearing a Santa hat?!"
+ },
+ "02": {
+  "hash": "2d51af3528c35f4f",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] Because it's Christmas! Even our fish are celebrating."
+ },
+ "03": {
+  "hash": "049e8ba6cce7f7bb",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[laughs] Okay... that's adorable."
+ },
+ "04": {
+  "hash": "61249e217ea991a1",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Merry Christmas from the R S Pet Stop family!"
+ },
+ "05": {
+  "hash": "e1465fd4a30bde33",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Thank you for trusting us with your tanks and your fish this year."
+ },
+ "06": {
+  "hash": "c8c4b0cfa17fce57",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Both branches are closed today, and on December thirty-one and January one."
+ },
+ "07": {
+  "hash": "f60eb2a51f5ac207",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "You can still message us anytime. Orders go out on the next open day."
+ },
+ "08": {
+  "hash": "fb3b1eaae7b1748e",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] I'm Vic. Merry Christmas, everyone, and happy fishkeeping! Follow us for more!"
+ }
+}
