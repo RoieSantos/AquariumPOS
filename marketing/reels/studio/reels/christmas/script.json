@@ -1,0 +1,15 @@
+{
+  "title": "Merry Christmas from RSPetStop!",
+  "owner_voice": "am_onyx",
+  "customer_voice": "af_heart",
+  "lines": [
+    {"who": "cust", "tag": "q1", "text": "Wait... why is your fish wearing a Santa hat?!", "at": 0.3, "el": "[gasps] Wait... why is your fish wearing a Santa hat?!"},
+    {"who": "own", "tag": "why", "text": "Because it's Christmas! Even our fish are celebrating.", "gap": 0.3, "el": "[cheerfully] Because it's Christmas! Even our fish are celebrating."},
+    {"who": "cust", "tag": "aww", "text": "Okay... that's adorable.", "gap": 0.3, "el": "[laughs] Okay... that's adorable."},
+    {"who": "own", "tag": "merry", "text": "Merry Christmas from the RSPetStop family!", "gap": 0.4, "el": "[warmly] Merry Christmas from the R S Pet Stop family!", "say": "Merry Christmas from the R S Pet Stop family!"},
+    {"who": "own", "tag": "ty", "text": "Thank you for trusting us with your tanks and your fish this year.", "gap": 0.3, "el": "Thank you for trusting us with your tanks and your fish this year."},
+    {"who": "own", "tag": "c1", "text": "Both branches are closed today, and on December 31 and January 1.", "gap": 0.4, "el": "Both branches are closed today, and on December thirty-one and January one.", "say": "Both branches are closed today, and on December thirty-one and January one."},
+    {"who": "own", "tag": "msg", "text": "You can still message us anytime. Orders go out on the next open day.", "gap": 0.3},
+    {"who": "own", "tag": "outro", "text": "I'm Vic. Merry Christmas, everyone, and happy fishkeeping! Follow us for more!", "gap": 0.5, "el": "[warmly] I'm Vic. Merry Christmas, everyone, and happy fishkeeping! Follow us for more!"}
+  ]
+}
