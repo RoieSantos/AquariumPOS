@@ -2,6 +2,10 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-29
+
+- **Holiday closures: Dec 30 (Rizal Day) added (run on live).** Vic covers all day and no deliveries are offered or booked; with the New Year closure, the next open day is Jan 2 ([supabase_store_closures_add_dec30.sql](sql/supabase_store_closures_add_dec30.sql)).
+
 ## 2026-12-25
 
 - **Christmas greeting Reel (waiting for approval).** New stickman Reel (`studio/reels/christmas`, `render_christmas.py`): fish in a Santa hat hook, Vic's greeting, closed days (Dec 25, Dec 31 - Jan 1). Roie approved it: scheduled for 6 PM Dec 25 on both Pages (ReelQueue #45), TikTok queued automatically; schedule.md updated.
