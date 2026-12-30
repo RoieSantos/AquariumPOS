@@ -1,60 +1,60 @@
 # Reel stats
 
-Updated 2026-12-29 23:06 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
+Updated 2026-12-30 08:15 (Manila) by the nightly reel-stats Action. Newest Reel first, one row per Reel per Page.
 Totals are lifetime numbers as of the "Read" date. "New plays" = plays since the previous day's read.
 "Watching" = share of viewers still watching at 3 s, 10 s and the end (from Facebook's retention graph).
 "-" = Facebook did not return that number for this Reel.
 
 | Live (Manila) | Reel | Page | Length | Plays | New plays | Reach | Avg watch | Watching 3s | 10s | End | Reactions | Comments | Shares | Follows | Read |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-29 | Can you put tap water straight in the tank? (`2026-12-29-dechlor`) | GMA | 51.7s | - | - | 3 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-29 | Can you put tap water straight in the tank? (`2026-12-29-dechlor`) | RS Pet Stop | 51.7s | - | - | 17 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-28 | How much water should you change? (`2026-12-28-waterchange`) | GMA | 54.3s | - | - | 152 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-28 | How much water should you change? (`2026-12-28-waterchange`) | RS Pet Stop | 54.3s | - | - | 51 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-27 | Black, white or blue background? (`2026-12-27-bgcolor`) | GMA | 50.8s | - | - | 226 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-27 | Black, white or blue background? (`2026-12-27-bgcolor`) | RS Pet Stop | 50.8s | 94 | +26 | 85 | 8.7s | 100% | 56% | 6% | 0 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass (`2026-12-26-glass`) | GMA | 75.9s | - | - | 254 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass (`2026-12-26-glass`) | RS Pet Stop | 75.9s | - | - | 165 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-25 | How an aquarium can help you relax (`2026-12-25-relax`) | GMA | 52.5s | - | - | 280 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-25 | How an aquarium can help you relax (`2026-12-25-relax`) | RS Pet Stop | 52.5s | 149 | +17 | 135 | 3.0s | 96% | 29% | 0% | 1 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-25 | Merry Christmas from RSPetStop! (`2026-12-25-christmas`) | GMA | 36.6s | - | - | 192 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-25 | Merry Christmas from RSPetStop! (`2026-12-25-christmas`) | RS Pet Stop | 36.6s | - | - | 146 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-24 | Why every stand needs 2 layers (`2026-12-24-stand`) | GMA | 66.8s | - | - | 276 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-24 | Why every stand needs 2 layers (`2026-12-24-stand`) | RS Pet Stop | 66.8s | 209 | +15 | 182 | 10.6s | 94% | 65% | 7% | 2 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-23 | Isipin mo, ito ang uuwian mo (`2026-12-23-peace-tl`) | GMA | 88.1s | - | - | 272 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-23 | Isipin mo, ito ang uuwian mo (`2026-12-23-peace-tl`) | RS Pet Stop | 88.1s | - | - | 175 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-22 | AIO tanks up close: back or side filter? (`2026-12-22-aio`) | GMA | 64.5s | - | - | 306 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-22 | AIO tanks up close: back or side filter? (`2026-12-22-aio`) | RS Pet Stop | 64.5s | 257 | +12 | 229 | 9.9s | 95% | 59% | 2% | 3 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-21 | Going away for the holidays? Who feeds your fish? (`2026-12-21-vacation`) | GMA | 59.3s | - | - | 112 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-21 | Going away for the holidays? Who feeds your fish? (`2026-12-21-vacation`) | RS Pet Stop | 59.3s | 183 | +6 | 164 | 6.7s | 100% | 55% | 5% | 0 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-21 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-21-filters2`) | GMA | 71.1s | - | - | 383 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-21 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-21-filters2`) | RS Pet Stop | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-29 |
-| 2026-12-20 | Aquarium filters, Part 1: AIO, top, canister, trickle (`2026-12-20-filters1`) | GMA | 83.6s | - | - | 374 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-20 | Turtle tanks and reptile enclosures (`2026-12-20-turtle`) | GMA | 56.5s | - | - | 307 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-20 | Turtle tanks and reptile enclosures (`2026-12-20-turtle`) | RS Pet Stop | 56.5s | 225 | +5 | 205 | 6.6s | 100% | 55% | 2% | 0 | 0 | - | 1 | 2026-12-29 |
-| 2026-12-20 | Aquarium filters, Part 1: AIO, top, canister, trickle (`2026-12-20-filters1`) | RS Pet Stop | 83.6s | 304 | +5 | 281 | 11.2s | 98% | 42% | 6% | 1 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-19 | Why does a custom tank take days? (`2026-12-19-cure`) | GMA | 57.8s | - | - | 333 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-19 | Why does a custom tank take days? (`2026-12-19-cure`) | RS Pet Stop | 57.8s | 193 | +3 | 177 | 5.3s | 100% | 51% | 6% | 2 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-18 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-18-filters2-rspetstop`) | RS Pet Stop | 71.1s | - | - | 246 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-16 | Overhead vs undersump: which filter do you need? (`2026-12-16-sump`) | GMA | 89.2s | - | - | 380 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-16 | Overhead vs undersump: which filter do you need? (`2026-12-16-sump`) | RS Pet Stop | 89.2s | 6350 | +17 | 6189 | 32.1s | 100% | 81% | 6% | 76 | 0 | 3 | 26 | 2026-12-29 |
-| 2026-12-15 | Gallons explained: how big is 15 vs 20 vs 75? (`2026-12-15-gallons`) | GMA | 88.9s | - | - | 360 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-15 | Gallons explained: how big is 15 vs 20 vs 75? (`2026-12-15-gallons`) | RS Pet Stop | 88.9s | 419 | +5 | 389 | 13.5s | 99% | 65% | 6% | 3 | 0 | - | 1 | 2026-12-29 |
-| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | GMA | 39.1s | - | - | 323 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | RS Pet Stop | 39.1s | 367 | +3 | 331 | 4.7s | 100% | 32% | 6% | 6 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | GMA | 58.2s | - | - | 192 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | RS Pet Stop | 58.2s | 321 | +2 | 290 | 6.1s | 100% | 55% | 6% | 3 | 0 | - | 1 | 2026-12-29 |
-| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | GMA | 86.7s | - | - | 187 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | RS Pet Stop | 86.7s | 398 | +3 | 371 | 12.4s | 99% | 60% | 6% | 2 | 0 | - | 2 | 2026-12-29 |
-| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | GMA | 88.2s | - | - | 366 | - | - | - | - | - | 2 | - | - | 2026-12-29 |
-| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | RS Pet Stop | 88.2s | 61638 | +11 | 26176 | 11.6s | 97% | 53% | 4% | 380 | 4 | 13 | 39 | 2026-12-29 |
-| 2026-12-12 | test-reel-2026-12-08 (`test-reel-2026-12-08`) | GMA | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-29 |
-| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | GMA | 82.9s | - | - | 354 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | RS Pet Stop | 82.9s | 226 | +2 | 190 | 12.0s | 94% | 54% | 15% | 1 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | GMA | 76.5s | - | - | 395 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | RS Pet Stop | 76.5s | 320 | +2 | 293 | 10.4s | 80% | 56% | 11% | 4 | 0 | - | 0 | 2026-12-29 |
-| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | GMA | 87.5s | - | - | 329 | - | - | - | - | - | 0 | - | - | 2026-12-29 |
-| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | RS Pet Stop | 87.5s | 370 | +3 | 305 | 11.2s | 97% | 53% | 13% | 5 | 1 | 1 | 0 | 2026-12-29 |
+| 2026-12-29 | Can you put tap water straight in the tank? (`2026-12-29-dechlor`) | GMA | 51.7s | - | - | 6 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-29 | Can you put tap water straight in the tank? (`2026-12-29-dechlor`) | RS Pet Stop | 51.7s | - | - | 30 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-28 | How much water should you change? (`2026-12-28-waterchange`) | GMA | 54.3s | - | - | 154 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-28 | How much water should you change? (`2026-12-28-waterchange`) | RS Pet Stop | 54.3s | - | - | 56 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-27 | Black, white or blue background? (`2026-12-27-bgcolor`) | GMA | 50.8s | - | - | 227 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-27 | Black, white or blue background? (`2026-12-27-bgcolor`) | RS Pet Stop | 50.8s | 97 | +3 | 88 | 8.3s | 100% | 56% | 6% | 0 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass (`2026-12-26-glass`) | GMA | 75.9s | - | - | 256 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-26 | When a customer wants a 75-gallon tank with 3mm glass (`2026-12-26-glass`) | RS Pet Stop | 75.9s | - | - | 167 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-25 | How an aquarium can help you relax (`2026-12-25-relax`) | GMA | 52.5s | - | - | 281 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-25 | How an aquarium can help you relax (`2026-12-25-relax`) | RS Pet Stop | 52.5s | 150 | +1 | 136 | 3.0s | 96% | 29% | 0% | 1 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-25 | Merry Christmas from RSPetStop! (`2026-12-25-christmas`) | GMA | 36.6s | - | - | 193 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-25 | Merry Christmas from RSPetStop! (`2026-12-25-christmas`) | RS Pet Stop | 36.6s | - | - | 147 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-24 | Why every stand needs 2 layers (`2026-12-24-stand`) | GMA | 66.8s | - | - | 277 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-24 | Why every stand needs 2 layers (`2026-12-24-stand`) | RS Pet Stop | 66.8s | 212 | +3 | 183 | 10.5s | 94% | 65% | 7% | 2 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-23 | Isipin mo, ito ang uuwian mo (`2026-12-23-peace-tl`) | GMA | 88.1s | - | - | 273 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-23 | Isipin mo, ito ang uuwian mo (`2026-12-23-peace-tl`) | RS Pet Stop | 88.1s | - | - | 178 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-22 | AIO tanks up close: back or side filter? (`2026-12-22-aio`) | GMA | 64.5s | - | - | 308 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-22 | AIO tanks up close: back or side filter? (`2026-12-22-aio`) | RS Pet Stop | 64.5s | 258 | +1 | 230 | 9.8s | 95% | 59% | 2% | 3 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-21 | Going away for the holidays? Who feeds your fish? (`2026-12-21-vacation`) | GMA | 59.3s | - | - | 114 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-21 | Going away for the holidays? Who feeds your fish? (`2026-12-21-vacation`) | RS Pet Stop | 59.3s | 184 | +1 | 165 | 6.7s | 100% | 55% | 5% | 0 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-21 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-21-filters2`) | GMA | 71.1s | - | - | 384 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-21 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-21-filters2`) | RS Pet Stop | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-30 |
+| 2026-12-20 | Aquarium filters, Part 1: AIO, top, canister, trickle (`2026-12-20-filters1`) | GMA | 83.6s | - | - | 377 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-20 | Turtle tanks and reptile enclosures (`2026-12-20-turtle`) | GMA | 56.5s | - | - | 308 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-20 | Aquarium filters, Part 1: AIO, top, canister, trickle (`2026-12-20-filters1`) | RS Pet Stop | 83.6s | 306 | +2 | 284 | 11.2s | 98% | 41% | 6% | 1 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-20 | Turtle tanks and reptile enclosures (`2026-12-20-turtle`) | RS Pet Stop | 56.5s | 227 | +2 | 206 | 6.6s | 100% | 55% | 2% | 0 | 0 | - | 1 | 2026-12-30 |
+| 2026-12-19 | Why does a custom tank take days? (`2026-12-19-cure`) | GMA | 57.8s | - | - | 336 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-19 | Why does a custom tank take days? (`2026-12-19-cure`) | RS Pet Stop | 57.8s | 194 | +1 | 178 | 5.3s | 100% | 51% | 6% | 2 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-18 | Aquarium filters, Part 2: sponge, HOB, internal, undergravel (`2026-12-18-filters2-rspetstop`) | RS Pet Stop | 71.1s | - | - | 247 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-16 | Overhead vs undersump: which filter do you need? (`2026-12-16-sump`) | GMA | 89.2s | - | - | 381 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-16 | Overhead vs undersump: which filter do you need? (`2026-12-16-sump`) | RS Pet Stop | 89.2s | 6353 | +3 | 6189 | 32.1s | 100% | 81% | 6% | 76 | 0 | 3 | 26 | 2026-12-30 |
+| 2026-12-15 | Gallons explained: how big is 15 vs 20 vs 75? (`2026-12-15-gallons`) | GMA | 88.9s | - | - | 361 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-15 | Gallons explained: how big is 15 vs 20 vs 75? (`2026-12-15-gallons`) | RS Pet Stop | 88.9s | 420 | +1 | 390 | 13.5s | 99% | 65% | 6% | 3 | 0 | - | 1 | 2026-12-30 |
+| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | GMA | 39.1s | - | - | 324 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-15 | Our holiday schedule (`2026-12-15-holiday`) | RS Pet Stop | 39.1s | 369 | +2 | 333 | 4.7s | 100% | 32% | 6% | 6 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | GMA | 58.2s | - | - | 193 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-14 | When a customer wants 30 fish in a tiny bowl (`2026-12-14-overstock`) | RS Pet Stop | 58.2s | 322 | +1 | 291 | 6.1s | 100% | 55% | 6% | 3 | 0 | - | 1 | 2026-12-30 |
+| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | GMA | 86.7s | - | - | 188 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-13 | Black or clear sealant? Rimless or braced? (`2026-12-13-sealant`) | RS Pet Stop | 86.7s | 399 | +1 | 372 | 12.4s | 99% | 60% | 6% | 2 | 0 | - | 2 | 2026-12-30 |
+| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | GMA | 88.2s | - | - | 367 | - | - | - | - | - | 2 | - | - | 2026-12-30 |
+| 2026-12-12 | When a customer asks which fish won't die (`2026-12-12-fishwontdie`) | RS Pet Stop | 88.2s | 61640 | +2 | 26176 | 11.6s | 97% | 53% | 4% | 380 | 4 | 13 | 39 | 2026-12-30 |
+| 2026-12-12 | test-reel-2026-12-08 (`test-reel-2026-12-08`) | GMA | - | - | - | - | - | - | - | - | - | - | - | - | 2026-12-30 |
+| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | GMA | 82.9s | - | - | 356 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-11 | Beginner Fishkeeping, Part 3: Adding fish (`2026-12-11-beginner-part3`) | RS Pet Stop | 82.9s | 227 | +1 | 191 | 11.9s | 94% | 54% | 15% | 1 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | GMA | 76.5s | - | - | 397 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-10 | Beginner Fishkeeping, Part 2: Cycling your tank (`2026-12-10-beginner-part2`) | RS Pet Stop | 76.5s | 321 | +1 | 294 | 10.4s | 80% | 56% | 11% | 4 | 0 | - | 0 | 2026-12-30 |
+| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | GMA | 87.5s | - | - | 331 | - | - | - | - | - | 0 | - | - | 2026-12-30 |
+| 2026-12-09 | Beginner Fishkeeping, Part 1: Setting up (`2026-12-09-beginner-part1`) | RS Pet Stop | 87.5s | 371 | +1 | 306 | 11.1s | 97% | 53% | 13% | 5 | 1 | 1 | 0 | 2026-12-30 |
 
 Not available from Facebook on the latest reads:
 - `fb_reels_total_plays`: (#100) Tried accessing nonexisting field (video_insights) (code 100)
