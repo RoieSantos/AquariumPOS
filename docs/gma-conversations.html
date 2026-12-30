@@ -4037,6 +4037,8 @@
             </div>
             <select id="conversationTagFilter" class="inbox-tag-filter hidden" aria-label="Filter by tag"></select>
             <select id="conversationMoodFilter" class="inbox-tag-filter" aria-label="Filter by customer mood"></select>
+            <!-- Super User / Sales User only: announcement to everyone who messaged in the last 24h (js/gmaConversations.js openBlastModal). -->
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="openBlastBtn" title="Send one announcement to every customer who messaged in the last 24 hours">📣 Blast announcement</button>
             <label class="inbox-auto-resume hidden" id="autoResumeWrap" title="After a staff reply (here or in the Meta app) the AI pauses. If no staff reply follows within this time, the AI turns back on and answers any customer left waiting.">
               <span>AI back on after staff is quiet for</span>
               <select id="autoResumeMinutesSelect">
@@ -4360,6 +4362,27 @@
 
   <!-- Share an Aquarium Set (Price list menu > Aquarium sets…) - openSetPicker in gmaConversations.js.
        Click a set to put its details in the reply box, or "All sets" for the list with prices. -->
+  <!-- Announcement blast (js/gmaConversations.js openBlastModal / sendBlast, chatbot-staff-reply's blast mode). -->
+  <div class="modal-backdrop hidden" id="blastModal">
+    <div class="modal-panel variant-picker-panel">
+      <div class="toolbar">
+        <h2>📣 Blast announcement</h2>
+        <button class="btn btn-secondary btn-sm" id="closeBlastBtn" type="button" style="margin-left:auto;">Close</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px;">Goes to every customer who messaged in the last 24 hours (Facebook blocks the rest). For announcements only, like closures or new arrivals. The AI stays on and answers anyone who replies.</p>
+      <textarea id="blastMessageInput" rows="5" style="width:100%;box-sizing:border-box;" placeholder="Type the announcement..."></textarea>
+      <div style="display:flex;align-items:center;gap:8px;margin:8px 0;">
+        <strong id="blastCountEl">Loading recipients...</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="blastToggleAllBtn" style="margin-left:auto;">Untick all</button>
+      </div>
+      <div class="variant-picker-list" id="blastRecipientList" style="max-height:40vh;overflow:auto;"></div>
+      <div id="blastStatusEl" class="muted" style="margin:8px 0;white-space:pre-line;"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="sendBlastBtn" disabled>Send blast</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="setPickerModal">
     <div class="modal-panel variant-picker-panel">
       <div class="toolbar">
@@ -4589,7 +4612,7 @@ Message: ..."></textarea>
   <script src="js/pullToRefresh.js?v=inner1"></script>
   <script src="js/calcEmbedLines.js?v=keepunit1"></script>
   <script src="js/sizePricePicker.js?v=size1"></script>
-  <script src="js/gmaConversations.js?v=tiktokcomments1"></script>
+  <script src="js/gmaConversations.js?v=blast1"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

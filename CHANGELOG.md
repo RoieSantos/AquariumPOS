@@ -2,6 +2,11 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-30
+
+- **GMA Conversations: Blast announcement.** New **📣 Blast announcement** button (Super User / Sales User) sends one message to every Messenger customer who messaged in the last 24 hours (Facebook refuses the rest), with a tick list to leave people out ([gma-conversations.html](docs/gma-conversations.html), [gmaConversations.js](docs/js/gmaConversations.js) cache `blast1`, new `blast` mode in [chatbot-staff-reply](supabase/functions/chatbot-staff-reply/index.ts)). Saved as staff messages flagged `IsBlast`, which the auto-pause trigger skips, so Alice stays on and answers replies ([supabase_gma_blast.sql](sql/supabase_gma_blast.sql); same skip added to [supabase_gma_bot_auto_resume.sql](sql/supabase_gma_bot_auto_resume.sql)). No HUMAN_AGENT fallback, because Meta doesn't allow that tag for announcements.
+- **Blast announcement live.** Deployed `chatbot-staff-reply` and pushed the 📣 button to the portal.
+
 ## 2026-12-29
 
 - **Holiday closures: Dec 30 (Rizal Day) added (run on live).** Vic covers all day and no deliveries are offered or booked; with the New Year closure, the next open day is Jan 2 ([supabase_store_closures_add_dec30.sql](sql/supabase_store_closures_add_dec30.sql)).

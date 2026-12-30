@@ -454,6 +454,102 @@ async function handlePostInfo(
   return jsonResponse({ ok: true, ...info });
 }
 
+// GMA Conversations' "Blast" (sql/supabase_gma_blast.sql): one announcement to every Messenger
+// customer who messaged in the last 24 hours - body `blast: { preview: true }` returns the list,
+// `blast: { message, psids }` sends to those psids that are STILL in the window (re-checked here).
+//   * Plain 'RESPONSE' sends only - no HUMAN_AGENT fallback: Meta allows that tag only for answering a
+//     customer's own question, never for announcements.
+//   * Saved as 'staff' rows with IsBlast = true, so the auto-pause trigger skips them: Alice stays on
+//     and answers anyone who replies. Conversation timestamps are left alone, so the inbox order
+//     doesn't jump.
+//   * A few sends at a time (BLAST_CONCURRENCY) to stay well inside the Edge Function time limit.
+const BLAST_CONCURRENCY = 4;
+const BLAST_MAX_RECIPIENTS = 1000;
+
+async function handleBlast(
+  supabase: ReturnType<typeof createClient>,
+  adminUsername: string,
+  adminPassword: string,
+  blast: Record<string, unknown>,
+  graphVersion: string
+): Promise<Response> {
+  const { data: recipients, error } = await supabase.rpc('admin_chatbot_blast_recipients', {
+    p_admin_username: adminUsername,
+    p_admin_password: adminPassword
+  });
+  if (error) return jsonResponse({ error: error.message }, 403);
+  const list = (recipients ?? []) as { psid: string; page_id: string; customer_name: string | null; last_customer_message_at_utc: string }[];
+
+  if (blast.preview === true) return jsonResponse({ ok: true, recipients: list });
+
+  const message = String(blast.message ?? '').trim();
+  if (!message) return jsonResponse({ error: 'Message is required.' }, 400);
+  const wanted = new Set(Array.isArray(blast.psids) ? (blast.psids as unknown[]).map(String) : []);
+  const targets = list.filter((r) => wanted.has(r.psid));
+  const skipped = wanted.size - targets.length; // left the 24h window since the preview
+  if (targets.length === 0) return jsonResponse({ error: 'None of the selected customers are still within the 24-hour window.' }, 400);
+  if (targets.length > BLAST_MAX_RECIPIENTS) return jsonResponse({ error: `Too many recipients (max ${BLAST_MAX_RECIPIENTS}).` }, 400);
+
+  const parts = splitMessage(message);
+  const failed: { psid: string; name: string | null; error: string }[] = [];
+  let sent = 0;
+
+  const sendOne = async (r: (typeof targets)[number]) => {
+    const pageAccessToken = getPageAccessToken(r.page_id);
+    if (!pageAccessToken) {
+      failed.push({ psid: r.psid, name: r.customer_name, error: `No Facebook token for Page ${r.page_id}.` });
+      return;
+    }
+    for (const part of parts) {
+      const { data: row, error: insertError } = await supabase
+        .from('ChatbotMessages')
+        .insert({ Psid: r.psid, Role: 'staff', Content: part, SentByUsername: adminUsername, IsBlast: true })
+        .select('Id')
+        .single();
+      if (insertError) {
+        failed.push({ psid: r.psid, name: r.customer_name, error: insertError.message });
+        return;
+      }
+      let result: Awaited<ReturnType<typeof callSendApi>>;
+      try {
+        result = await callSendApi(r.psid, { text: part }, pageAccessToken, graphVersion, { messaging_type: 'RESPONSE' });
+      } catch (err) {
+        result = { ok: false, bodyText: err instanceof Error ? err.message : 'Could not reach Facebook.', bodyJson: null };
+      }
+      await supabase.from('ChatbotMessages').update({
+        DeliveryStatus: result.ok ? 'Sent' : 'Failed',
+        ...(result.ok && result.bodyJson?.message_id ? { FacebookMessageId: result.bodyJson.message_id } : {})
+      }).eq('Id', row.Id);
+      if (!result.ok) {
+        failed.push({ psid: r.psid, name: r.customer_name, error: result.bodyJson?.error?.message || result.bodyText });
+        return; // don't send the rest of a split message to someone who missed the first part
+      }
+    }
+    sent++;
+  };
+
+  const queue = [...targets];
+  await Promise.all(Array.from({ length: Math.min(BLAST_CONCURRENCY, queue.length) }, async () => {
+    for (let r = queue.shift(); r; r = queue.shift()) await sendOne(r);
+  }));
+
+  // One REST call tells every open GMA tab which conversations got a new message.
+  try {
+    const url = Deno.env.get('SUPABASE_URL');
+    const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    await fetch(`${url}/realtime/v1/api/broadcast`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key!, Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ messages: targets.map((r) => ({ topic: 'gma-inbox', event: 'new_message', payload: { psid: r.psid }, private: false })) })
+    });
+  } catch (err) {
+    console.error('Blast broadcast failed:', err instanceof Error ? err.message : err);
+  }
+
+  console.log('Blast', JSON.stringify({ by: adminUsername, targets: targets.length, sent, failed: failed.length, skipped }));
+  return jsonResponse({ ok: true, sent, failed, skipped });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
@@ -482,6 +578,15 @@ Deno.serve(async (req) => {
       String(body.admin_username ?? ''),
       String(body.admin_password ?? ''),
       String(body.post_info.comment_id ?? ''),
+      graphVersion
+    );
+  }
+  if (body?.blast && typeof body.blast === 'object') {
+    return await handleBlast(
+      createClient(supabaseUrl, serviceRoleKey),
+      String(body.admin_username ?? ''),
+      String(body.admin_password ?? ''),
+      body.blast,
       graphVersion
     );
   }

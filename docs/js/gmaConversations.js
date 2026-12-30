@@ -4602,6 +4602,108 @@ async function testHumanAgent() {
   }
 }
 
+// Announcement blast (Super User / Sales User): one message to every customer who messaged in the
+// last 24 hours - chatbot-staff-reply's `blast` mode, sql/supabase_gma_blast.sql. Facebook refuses a
+// normal message past 24h, so only those customers are listed. Each can be unticked (e.g. your own
+// test conversations). The blast doesn't pause the AI, so Alice answers anyone who replies.
+let blastRecipients = [];
+
+async function callBlast(blast) {
+  const response = await fetch(`${window.APP_CONFIG.SUPABASE_URL}/functions/v1/chatbot-staff-reply`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${window.APP_CONFIG.SUPABASE_ANON_KEY}`,
+      'apikey': window.APP_CONFIG.SUPABASE_ANON_KEY
+    },
+    body: JSON.stringify({ admin_username: currentSession.username, admin_password: currentSession.password, blast })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || `Error ${response.status}`);
+  return result;
+}
+
+function blastCheckedPsids() {
+  return [...document.querySelectorAll('#blastRecipientList input[type=checkbox]:checked')].map((cb) => cb.value);
+}
+
+function updateBlastCount() {
+  const n = blastCheckedPsids().length;
+  document.getElementById('blastCountEl').textContent = `${n} of ${blastRecipients.length} customers ticked`;
+  document.getElementById('blastToggleAllBtn').textContent = n ? 'Untick all' : 'Tick all';
+  document.getElementById('sendBlastBtn').disabled = !n || !document.getElementById('blastMessageInput').value.trim();
+}
+
+async function openBlastModal() {
+  const listEl = document.getElementById('blastRecipientList');
+  document.getElementById('blastStatusEl').textContent = '';
+  document.getElementById('blastCountEl').textContent = 'Loading recipients...';
+  document.getElementById('sendBlastBtn').disabled = true;
+  listEl.innerHTML = '';
+  document.getElementById('blastModal').classList.remove('hidden');
+  try {
+    blastRecipients = (await callBlast({ preview: true })).recipients || [];
+  } catch (err) {
+    blastRecipients = [];
+    listEl.innerHTML = `<div class="inbox-empty-state error-text">${escapeHtml(err.message)}</div>`;
+    document.getElementById('blastCountEl').textContent = '';
+    return;
+  }
+  listEl.innerHTML = blastRecipients.length
+    ? blastRecipients.map((r) => {
+        const ago = Math.max(1, Math.round((Date.now() - new Date(r.last_customer_message_at_utc).getTime()) / 3600000));
+        return `<label style="display:flex;gap:8px;align-items:center;padding:4px 2px;">
+          <input type="checkbox" value="${escapeHtml(r.psid)}" checked />
+          <span>${escapeHtml(r.customer_name || 'Unknown customer')}</span>
+          <span class="muted" style="margin-left:auto;font-size:12px;">${ago}h ago</span>
+        </label>`;
+      }).join('')
+    : '<div class="inbox-empty-state">No one has messaged in the last 24 hours.</div>';
+  updateBlastCount();
+}
+
+async function sendBlast() {
+  const message = document.getElementById('blastMessageInput').value.trim();
+  const psids = blastCheckedPsids();
+  if (!message || !psids.length) return;
+  if (!confirm(`Send this announcement to ${psids.length} customer${psids.length === 1 ? '' : 's'}?\n\n"${message}"`)) return;
+  const btn = document.getElementById('sendBlastBtn');
+  const statusEl = document.getElementById('blastStatusEl');
+  btn.disabled = true;
+  statusEl.textContent = `Sending to ${psids.length}... keep this open, it can take a minute.`;
+  try {
+    const result = await callBlast({ message, psids });
+    const lines = [`Sent to ${result.sent}.`];
+    if (result.skipped) lines.push(`${result.skipped} skipped (their 24 hours ran out).`);
+    if (result.failed?.length) {
+      lines.push(`${result.failed.length} failed:`);
+      result.failed.forEach((f) => lines.push(`- ${f.name || f.psid}: ${f.error}`));
+    }
+    statusEl.textContent = lines.join('\n');
+    if (!result.failed?.length) document.getElementById('blastMessageInput').value = '';
+    if (selectedPsid && psids.includes(selectedPsid)) await loadMessages(selectedPsid);
+  } catch (err) {
+    statusEl.textContent = `Blast failed: ${err.message}`;
+  } finally {
+    updateBlastCount();
+  }
+}
+
+function initBlast() {
+  const openBtn = document.getElementById('openBlastBtn');
+  openBtn.classList.remove('hidden');
+  openBtn.addEventListener('click', openBlastModal);
+  document.getElementById('closeBlastBtn').addEventListener('click', () => document.getElementById('blastModal').classList.add('hidden'));
+  document.getElementById('blastRecipientList').addEventListener('change', updateBlastCount);
+  document.getElementById('blastMessageInput').addEventListener('input', updateBlastCount);
+  document.getElementById('sendBlastBtn').addEventListener('click', sendBlast);
+  document.getElementById('blastToggleAllBtn').addEventListener('click', () => {
+    const tick = blastCheckedPsids().length === 0;
+    document.querySelectorAll('#blastRecipientList input[type=checkbox]').forEach((cb) => { cb.checked = tick; });
+    updateBlastCount();
+  });
+}
+
 // "Advise reply": asks AI (supabase/functions/chatbot-suggest-reply) for the best next reply based
 // on the conversation and puts it in the reply box - nothing is sent until staff press Enter.
 // Whatever staff already typed is sent along as guidance ("decline the discount politely") and is
@@ -8452,6 +8554,7 @@ function initDeliveryCalendar() {
     const testHumanAgentBtn = document.getElementById('testHumanAgentBtn');
     testHumanAgentBtn.classList.remove('hidden');
     testHumanAgentBtn.addEventListener('click', testHumanAgent);
+    initBlast(); // Announcement blast: same Super User + Sales User gate
   }
   if (session.isSuperUser) {
     adviseBtn.addEventListener('click', adviseReply);

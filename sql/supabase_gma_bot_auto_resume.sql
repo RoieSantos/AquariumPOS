@@ -24,6 +24,8 @@ alter table public."ChatbotConversations" add column if not exists "AutoResumeAt
 alter table public."ChatbotConversations" add column if not exists "PausedManually" boolean not null default false;
 alter table public."ChatbotConversations" add column if not exists "LastStaffMessageAtUtc" timestamptz;
 alter table public."ChatbotAiSettings" add column if not exists "StaffAutoResumeMinutes" int not null default 30;
+-- Announcement blasts (supabase_gma_blast.sql) are staff rows that must NOT pause the AI.
+alter table public."ChatbotMessages" add column if not exists "IsBlast" boolean not null default false;
 
 -- ---------------------------------------------------------------------------
 -- Staff message -> pause + (re)start the auto-resume timer.
@@ -38,7 +40,8 @@ declare
   v_minutes int;
 begin
   -- Only live staff messages - not old history pulled in by an import/backfill.
-  if new."Role" <> 'staff' or coalesce(new."CreatedAtUtc", now()) < now() - interval '10 minutes' then
+  -- Announcement blasts (IsBlast) leave the AI on, so it can answer anyone who replies.
+  if new."Role" <> 'staff' or new."IsBlast" or coalesce(new."CreatedAtUtc", now()) < now() - interval '10 minutes' then
     return new;
   end if;
 
