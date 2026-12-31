@@ -30,6 +30,7 @@ the next 8 PM slot that has no reel yet. Add a row when a reel is pushed to the 
 | 2026-12-29 | Can you put tap water straight in the tank? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2026-12-30 | Brownout! What happens to your fish? | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2026-12-31 | Why you should never tap the glass | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
+| 2026-12-31 | New Year's Eve: keep your fish calm (6 PM) | scheduled (both Pages, approved by Roie 2026-12-31; TikTok queued automatically) |
 | 2027-01-01 | New year, clean tank: vacuum your gravel | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2027-01-02 | How to add new fish the right way | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
 | 2027-01-03 | Don't wash your filter under the tap! | scheduled (both Pages, approved in batch 2026-12-23; TikTok queued automatically) |
