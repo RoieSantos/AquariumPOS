@@ -1,0 +1,86 @@
+{
+ "01": {
+  "hash": "bf52a332b15b8f57",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[panicking] Whoa! The fireworks started... and my fish are freaking out!"
+ },
+ "02": {
+  "hash": "b5c66edc26595745",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[calmly] That's normal tonight. Loud bangs and bright flashes really stress fish out."
+ },
+ "03": {
+  "hash": "fbb53422b2e5e6ba",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[worried] So what do I do?!"
+ },
+ "04": {
+  "hash": "cc53368d6df777eb",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[reassuring] Don't worry. Here are five easy ways to keep them calm tonight."
+ },
+ "05": {
+  "hash": "b104a2f05a123769",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "One. Turn off the tank light, or cover the tank with a dark cloth."
+ },
+ "06": {
+  "hash": "85bb0f97fe21d501",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Two. Close your windows, so smoke and ash from the fireworks stay out of the water."
+ },
+ "07": {
+  "hash": "e8690f0b57dc6032",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Three. No tapping the glass, and don't move the tank. [laughs] They're scared enough!"
+ },
+ "08": {
+  "hash": "cc7578f158906ea4",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Four. Feed them like normal. [playfully] No extra party food, even on New Year!"
+ },
+ "09": {
+  "hash": "9d002e075fe458cc",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Five. Keep the air pump running. If there's a brownout, have a battery pump ready."
+ },
+ "10": {
+  "hash": "00f7f112cdeff536",
+  "model": "eleven_v4",
+  "voice": "w9xM4Spfmuw28ZXAirWK",
+  "text": "[relieved] Look... they've calmed down already!"
+ },
+ "11": {
+  "hash": "d834dc9062a7dcbd",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[excited] Happy New Year from the R S Pet Stop family!"
+ },
+ "12": {
+  "hash": "57e6decc1f0745c3",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[warmly] Thank you for trusting us with your tanks and your fish this year."
+ },
+ "13": {
+  "hash": "17919982bf6b1168",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "Both branches are closed today and on January one. You can still message us anytime."
+ },
+ "14": {
+  "hash": "93ce2638362d65d2",
+  "model": "eleven_v4",
+  "voice": "LkUb1pElAyWL4DSkysVo",
+  "text": "[cheerfully] I'm Vic. Happy New Year, everyone, and happy fishkeeping! Follow us for more!"
+ }
+}
