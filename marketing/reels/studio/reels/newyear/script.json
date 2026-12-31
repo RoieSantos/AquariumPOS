@@ -1,0 +1,21 @@
+{
+  "title": "New Year's Eve: keep your fish calm",
+  "owner_voice": "am_onyx",
+  "customer_voice": "af_heart",
+  "lines": [
+    {"who": "cust", "tag": "q1", "text": "Whoa! The fireworks started... and my fish are freaking out!", "at": 0.9, "el": "[panicking] Whoa! The fireworks started... and my fish are freaking out!"},
+    {"who": "own", "tag": "why", "text": "That's normal tonight. Loud bangs and bright flashes really stress fish out.", "gap": 0.3, "el": "[calmly] That's normal tonight. Loud bangs and bright flashes really stress fish out."},
+    {"who": "cust", "tag": "what", "text": "So what do I do?!", "gap": 0.3, "el": "[worried] So what do I do?!"},
+    {"who": "own", "tag": "five", "text": "Don't worry. Here are five easy ways to keep them calm tonight.", "gap": 0.3, "el": "[reassuring] Don't worry. Here are five easy ways to keep them calm tonight."},
+    {"who": "own", "tag": "t1", "text": "One. Turn off the tank light, or cover the tank with a dark cloth.", "gap": 0.4},
+    {"who": "own", "tag": "t2", "text": "Two. Close your windows, so smoke and ash from the fireworks stay out of the water.", "gap": 0.4},
+    {"who": "own", "tag": "t3", "text": "Three. No tapping the glass, and don't move the tank. They're scared enough!", "gap": 0.4, "el": "Three. No tapping the glass, and don't move the tank. [laughs] They're scared enough!"},
+    {"who": "own", "tag": "t4", "text": "Four. Feed them like normal. No extra party food, even on New Year!", "gap": 0.4, "el": "Four. Feed them like normal. [playfully] No extra party food, even on New Year!"},
+    {"who": "own", "tag": "t5", "text": "Five. Keep the air pump running. If there's a brownout, have a battery pump ready.", "gap": 0.4},
+    {"who": "cust", "tag": "calm", "text": "Look... they've calmed down already!", "gap": 0.4, "el": "[relieved] Look... they've calmed down already!"},
+    {"who": "own", "tag": "hny", "text": "Happy New Year from the RSPetStop family!", "gap": 0.4, "el": "[excited] Happy New Year from the R S Pet Stop family!", "say": "Happy New Year from the R S Pet Stop family!"},
+    {"who": "own", "tag": "ty", "text": "Thank you for trusting us with your tanks and your fish this year.", "gap": 0.3, "el": "[warmly] Thank you for trusting us with your tanks and your fish this year."},
+    {"who": "own", "tag": "c1", "text": "Both branches are closed today and on January 1. You can still message us anytime.", "gap": 0.4, "el": "Both branches are closed today and on January one. You can still message us anytime.", "say": "Both branches are closed today and on January one. You can still message us anytime."},
+    {"who": "own", "tag": "outro", "text": "I'm Vic. Happy New Year, everyone, and happy fishkeeping! Follow us for more!", "gap": 0.5, "el": "[cheerfully] I'm Vic. Happy New Year, everyone, and happy fishkeeping! Follow us for more!"}
+  ]
+}

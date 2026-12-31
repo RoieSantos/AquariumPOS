@@ -1,0 +1,21 @@
+[
+ {"kind": "thump", "tag": "q1", "off": -0.8, "vol": 0.45, "args": []},
+ {"kind": "pop", "tag": "q1", "off": -0.55, "vol": 0.35, "args": [1500]},
+ {"kind": "pop", "tag": "q1", "off": -0.4, "vol": 0.3, "args": [1800]},
+ {"kind": "thump", "tag": "q1", "off": 1.6, "vol": 0.4, "args": []},
+ {"kind": "pop", "tag": "q1", "off": 1.8, "vol": 0.3, "args": [1300]},
+ {"kind": "thump", "tag": "why", "off": 1.5, "vol": 0.35, "args": []},
+ {"kind": "pop", "tag": "what", "off": 0.0, "vol": 0.3, "args": [1600]},
+ {"kind": "chime", "tag": "five", "off": 0.2, "vol": 0.18, "args": [[784, 988, 1175], 0.1]},
+ {"kind": "pop", "tag": "t1", "off": 0.0, "vol": 0.3, "args": [900]},
+ {"kind": "pop", "tag": "t2", "off": 0.0, "vol": 0.3, "args": [900]},
+ {"kind": "pop", "tag": "t3", "off": 0.0, "vol": 0.3, "args": [900]},
+ {"kind": "pop", "tag": "t4", "off": 0.0, "vol": 0.3, "args": [900]},
+ {"kind": "pop", "tag": "t5", "off": 0.0, "vol": 0.3, "args": [900]},
+ {"kind": "chime", "tag": "calm", "off": 0.1, "vol": 0.18, "args": [[659, 784, 988], 0.1]},
+ {"kind": "thump", "tag": "hny", "off": -0.3, "vol": 0.4, "args": []},
+ {"kind": "chime", "tag": "hny", "off": 0.0, "vol": 0.25, "args": [[523, 659, 784, 1046], 0.12]},
+ {"kind": "pop", "tag": "c1", "off": 0.2, "vol": 0.3, "args": [900]},
+ {"kind": "whoosh", "tag": "outro", "off": -0.8, "vol": 0.35, "args": [0.5]},
+ {"kind": "chime", "tag": "outro", "off": -0.5, "vol": 0.25, "args": [[523, 659, 784, 1046], 0.14]}
+]
