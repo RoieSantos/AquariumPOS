@@ -3,6 +3,7 @@
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
 ## 2026-12-31
+- New Year's Eve Reel: now opens outside on a night street (fireworks, parol lanterns, string lights, Happy New Year banner), tilts down to the RSPetStop shop front and zooms in through the window; new street cover.
 - New Year's Eve stickman Reel (`render_newyear.py`, `reels/newyear/`): fireworks, 5 tips to keep fish calm, Happy New Year greeting and closed days; saved in `marketing/reels/review/2026-12-31-newyear/` for Roie's approval (9 PM both Pages).
 
 ## 2026-12-30

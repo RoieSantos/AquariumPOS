@@ -38,7 +38,7 @@ TIP_COLS = [(0.12, 0.55, 0.35), (0.15, 0.45, 0.85), RED, (0.85, 0.5, 0.1), (0.45
 def _bursts():
     rnd = random.Random(7); out = []
     cols = [(1, 0.35, 0.35), (1, 0.85, 0.25), (0.4, 0.85, 1), (0.6, 1, 0.5), (1, 0.5, 0.95), (1, 1, 1)]
-    big = [S("q1") - 0.8, S("q1") - 0.5, S("q1") - 0.35, S("q1") + 1.6, S("q1") + 1.8, S("why") + 1.5, S("what")]
+    big = [S("q1") - 0.8, S("q1") - 0.5, S("q1") - 0.35, S("q1") + 1.6, S("q1") + 1.8, S("q1") + 2.3, S("why") + 1.5, S("what")]
     for tb in big:
         out.append(dict(t=tb, x=150 + rnd.random() * 780, y=560 + rnd.random() * 180, col=rnd.choice(cols), n=36, r=210 + rnd.random() * 90))
     tb = S("five")
@@ -51,26 +51,31 @@ def _bursts():
 
 BURSTS = None
 
+def draw_burst(c, t, b):
+    a = t - b["t"]
+    if a < -0.35 or a > 1.7:
+        return
+    if a < 0:                                  # rising trail
+        k = 1 + a / 0.35
+        c.move_to(b["x"], b["y"] + 500 * (1 - k)); c.line_to(b["x"], b["y"] + 500 * (1 - k) + 60)
+        c.set_source_rgba(1, 0.9, 0.6, 0.8); c.set_line_width(5); c.stroke(); return
+    k = 1 - math.exp(-a * 3.2); fade = max(0, 1 - a / 1.7)
+    if a < 0.15:
+        c.new_path(); c.arc(b["x"], b["y"], 18 + 140 * a, 0, 6.28)
+        c.set_source_rgba(*b["col"], 0.9 * (1 - a / 0.15)); c.fill()
+    for i in range(b["n"]):
+        ang = i * 6.283 / b["n"]
+        px = b["x"] + math.cos(ang) * b["r"] * k
+        py = b["y"] + math.sin(ang) * b["r"] * k + 90 * a * a
+        c.move_to(px, py)
+        c.line_to(px - math.cos(ang) * 26 * fade, py - math.sin(ang) * 26 * fade - 6)
+        c.set_source_rgba(*b["col"], fade); c.set_line_width(9); c.stroke()
+        c.arc(px, py, 7 * fade + 1, 0, 6.28); c.set_source_rgba(1, 1, 1, fade); c.fill()
+
 def fireworks(c, t):
     for b in BURSTS:
-        a = t - b["t"]
-        if a < -0.35 or a > 1.7:
-            continue
-        if a < 0:                                  # rising trail
-            k = 1 + a / 0.35
-            c.move_to(b["x"], b["y"] + 500 * (1 - k)); c.line_to(b["x"], b["y"] + 500 * (1 - k) + 60)
-            c.set_source_rgba(1, 0.9, 0.6, 0.8); c.set_line_width(5); c.stroke(); continue
-        k = 1 - math.exp(-a * 3.2); fade = max(0, 1 - a / 1.7)
-        c.arc(b["x"], b["y"], 40 + 60 * (1 - fade), 0, 6.28)
-        c.set_source_rgba(*b["col"], 0.35 * max(0, 1 - a * 3)); c.fill()
-        for i in range(b["n"]):
-            ang = i * 6.283 / b["n"]
-            px = b["x"] + math.cos(ang) * b["r"] * k
-            py = b["y"] + math.sin(ang) * b["r"] * k + 90 * a * a
-            c.move_to(px, py)
-            c.line_to(px - math.cos(ang) * 26 * fade, py - math.sin(ang) * 26 * fade - 6)
-            c.set_source_rgba(*b["col"], fade); c.set_line_width(9); c.stroke()
-            c.arc(px, py, 7 * fade + 1, 0, 6.28); c.set_source_rgba(1, 1, 1, fade); c.fill()
+        if b["t"] > T_IN() - 0.4 or b["n"] <= 30:   # big bangs before the cut are shown outside
+            draw_burst(c, t, b)
 
 def flash(t):
     v = 0
@@ -79,6 +84,135 @@ def flash(t):
         if 0 <= a < 0.4 and b["n"] > 30:
             v = max(v, 0.22 * (1 - a / 0.4))
     return v
+
+
+# ------------------------------------------------------------------ opening: night street outside the shop
+HO = 2700                      # tall world, the camera tilts down from the fireworks to the shop front
+def T_IN(): return S("q1") + 1.9   # cut inside through the shop window
+
+def star_path(c, x, y, r, r2, rot=-math.pi / 2):
+    for i in range(10):
+        a = rot + i * math.pi / 5; rr = r if i % 2 == 0 else r2
+        (c.move_to if i == 0 else c.line_to)(x + rr * math.cos(a), y + rr * math.sin(a))
+    c.close_path()
+
+def outdoor_bg():
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, HO); c = cairo.Context(surf)
+    g = cairo.LinearGradient(0, 0, 0, 1800)
+    g.add_color_stop_rgb(0, 0.02, 0.02, 0.1); g.add_color_stop_rgb(0.6, 0.08, 0.06, 0.25); g.add_color_stop_rgb(1, 0.25, 0.12, 0.35)
+    c.set_source(g); c.rectangle(0, 0, W, HO); c.fill()
+    rnd = random.Random(11)
+    for _ in range(140):
+        c.arc(rnd.random() * W, rnd.random() * 1400, 1 + rnd.random() * 2.2, 0, 6.28); c.set_source_rgba(1, 1, 1, 0.3 + rnd.random() * 0.6); c.fill()
+    c.arc(860, 230, 70, 0, 6.28); c.set_source_rgb(1, 0.97, 0.85); c.fill()
+    c.arc(890, 210, 64, 0, 6.28); c.set_source_rgb(0.03, 0.03, 0.12); c.fill()      # crescent moon
+    # far skyline
+    x = 0
+    while x < W:
+        bw = 50 + rnd.random() * 90; bh = 120 + rnd.random() * 260
+        c.rectangle(x, 1650 - bh, bw, bh + 200); c.set_source_rgb(0.1, 0.08, 0.2); c.fill()
+        for wy in range(int(1650 - bh + 15), 1640, 34):
+            for wx in range(int(x + 10), int(x + bw - 12), 24):
+                if rnd.random() < 0.35:
+                    c.rectangle(wx, wy, 10, 14); c.set_source_rgba(1, 0.85, 0.45, 0.7); c.fill()
+        x += bw + 6
+    # houses on both sides
+    for hx, hw, col, roof in ((-60, 330, (0.85, 0.55, 0.35), (0.55, 0.2, 0.2)), (850, 320, (0.35, 0.6, 0.75), (0.2, 0.3, 0.5))):
+        top = 1780
+        c.rectangle(hx, top, hw, 2260 - top); c.set_source_rgb(*[v * 0.55 for v in col]); c.fill()
+        c.move_to(hx - 30, top); c.line_to(hx + hw / 2, top - 170); c.line_to(hx + hw + 30, top); c.close_path()
+        c.set_source_rgb(*[v * 0.6 for v in roof]); c.fill()
+        for wx, wy in ((hx + 60, top + 80), (hx + hw - 140, top + 80)):
+            rrect(c, wx, wy, 90, 110, 6); c.set_source_rgb(1, 0.82, 0.4); c.fill()
+            c.rectangle(wx + 42, wy, 6, 110); c.rectangle(wx, wy + 52, 90, 6); c.set_source_rgb(0.3, 0.2, 0.15); c.fill()
+        rrect(c, hx + hw / 2 - 45, 2090, 90, 170, 6); c.set_source_rgb(0.3, 0.18, 0.12); c.fill()
+    # the shop front
+    sx0, sx1, st = 250, 830, 1720
+    c.rectangle(sx0, st, sx1 - sx0, 2260 - st); c.set_source_rgb(0.18, 0.2, 0.24); c.fill()
+    c.move_to(sx0 - 40, st); c.line_to(sx1 + 40, st); c.line_to(sx1 + 20, st - 40); c.line_to(sx0 - 20, st - 40); c.close_path()
+    c.set_source_rgb(0.1, 0.1, 0.12); c.fill()
+    rrect(c, sx0 + 40, st + 30, sx1 - sx0 - 80, 120, 14); c.set_source_rgb(0.06, 0.08, 0.1); c.fill_preserve()
+    c.set_source_rgb(1, 0.82, 0.2); c.set_line_width(6); c.stroke()
+    c.select_font_face("Anton"); c.set_font_size(92); te = c.text_extents("RSPetStop")
+    c.move_to(540 - te.width / 2 - te.x_bearing, st + 90 - te.height / 2 - te.y_bearing)
+    c.text_path("RSPetStop"); c.set_source_rgb(0, 0, 0); c.set_line_width(10); c.stroke_preserve(); c.set_source_rgb(1, 0.85, 0.2); c.fill()
+    # striped awning
+    for i in range(10):
+        c.move_to(sx0 + i * 58, st + 175); c.line_to(sx0 + (i + 1) * 58, st + 175); c.line_to(sx0 + (i + 1) * 58, st + 235)
+        c.curve_to(sx0 + (i + 0.7) * 58, st + 260, sx0 + (i + 0.3) * 58, st + 260, sx0 + i * 58, st + 235); c.close_path()
+        c.set_source_rgb(*((0.12, 0.55, 0.35) if i % 2 else (0.95, 0.95, 0.92))); c.fill()
+    # big window with glowing tanks (where we go in)
+    rrect(c, 300, 1990, 330, 250, 8); c.set_source_rgb(0.12, 0.4, 0.55); c.fill()
+    for i, (tx, ty, tw, th) in enumerate(((315, 2010, 140, 100), (470, 2010, 145, 100), (315, 2125, 300, 100))):
+        c.rectangle(tx, ty, tw, th); c.set_source_rgb(0.3, 0.75, 0.95); c.fill()
+        c.rectangle(tx, ty + th - 18, tw, 18); c.set_source_rgb(0.75, 0.65, 0.45); c.fill()
+    rrect(c, 300, 1990, 330, 250, 8); c.set_source_rgb(0.08, 0.08, 0.1); c.set_line_width(10); c.stroke()
+    rrect(c, 670, 2010, 120, 250, 8); c.set_source_rgb(0.08, 0.3, 0.2); c.fill()          # door
+    c.arc(770, 2140, 7, 0, 6.28); c.set_source_rgb(1, 0.85, 0.3); c.fill()
+    # street
+    c.rectangle(0, 2260, W, HO - 2260); c.set_source_rgb(0.16, 0.16, 0.2); c.fill()
+    c.rectangle(0, 2260, W, 30); c.set_source_rgb(0.4, 0.4, 0.45); c.fill()
+    for i in range(6):
+        c.rectangle(40 + i * 190, 2500, 110, 16); c.set_source_rgb(0.85, 0.8, 0.4); c.fill()
+    return surf
+
+OUT_FISH = [(0, 2050, 1, 0.0), (1, 2170, -1, 1.7), (2, 2060, -1, 3.1)]
+
+def outdoor(c, t, bg):
+    # camera: tilt down from the sky (fireworks) to the shop, then push in through the window
+    k = ease((t - 0.2) / max(0.5, T_IN() - 1.2))
+    top = lerp(0, HO - H, k)
+    zin = ease((t - (T_IN() - 0.8)) / 0.8)
+    sc = lerp(1, 3.2, zin)
+    c.save()
+    c.translate(W / 2, H / 2); c.scale(sc, sc); c.translate(-lerp(540, 465, zin), -lerp(top + H / 2, 2110, zin))
+    c.set_source_surface(bg, 0, 0); c.paint()
+    for b in OUT_BURSTS:
+        draw_burst(c, t, b)
+    # string lights from the shop roof out to the houses
+    for (x0, y0, x1, y1) in ((250, 1690, -20, 1560), (830, 1690, 1100, 1560), (-20, 1400, 1100, 1400)):
+        for i in range(19):
+            u = i / 18; x = lerp(x0, x1, u); y = lerp(y0, y1, u) + 90 * math.sin(math.pi * u)
+            on = 0.5 + 0.5 * math.sin(t * 5 + i * 1.7)
+            col = [(1, 0.3, 0.3), (0.3, 1, 0.4), (1, 0.85, 0.2), (0.3, 0.6, 1)][i % 4]
+            c.arc(x, y, 9, 0, 6.28); c.set_source_rgba(*col, 0.45 + 0.55 * on); c.fill()
+    # banner across the street
+    c.move_to(-20, 1400); c.curve_to(300, 1480, 780, 1480, 1100, 1400); c.set_source_rgb(0.2, 0.2, 0.2); c.set_line_width(4); c.stroke()
+    rrect(c, 230, 1440, 620, 120, 16); c.set_source_rgb(0.75, 0.12, 0.18); c.fill_preserve()
+    c.set_source_rgb(1, 0.82, 0.2); c.set_line_width(6); c.stroke()
+    c.select_font_face("Anton"); c.set_font_size(76); te = c.text_extents("HAPPY NEW YEAR!")
+    c.move_to(540 - te.width / 2 - te.x_bearing, 1500 - te.height / 2 - te.y_bearing); c.set_source_rgb(1, 1, 1); c.show_text("HAPPY NEW YEAR!")
+    # parol lanterns on the houses and the shop
+    for i, (px, py, col) in enumerate(((110, 1700, (1, 0.3, 0.3)), (980, 1700, (1, 0.85, 0.2)), (540, 1660, (0.3, 0.8, 1)))):
+        gl = 0.6 + 0.4 * math.sin(t * 3 + i)
+        c.arc(px, py, 75, 0, 6.28); c.set_source_rgba(*col, 0.18 * gl); c.fill()
+        star_path(c, px, py, 52, 22); c.set_source_rgb(*col); c.fill_preserve()
+        c.set_source_rgba(1, 1, 1, 0.8); c.set_line_width(3); c.stroke()
+        for j in (-1, 1):
+            c.move_to(px + 14 * j, py + 40); c.line_to(px + 22 * j, py + 110); c.set_source_rgb(*col); c.set_line_width(5); c.stroke()
+    # little fish darting in the window tanks (panicking at each bang)
+    jolt = math.exp(-since_bang(t) * 5)
+    for i, y, d, ph in OUT_FISH:
+        x0, x1 = ((330, 440), (485, 600), (330, 600))[i]
+        fx = (x0 + x1) / 2 + (x1 - x0) / 2.4 * math.sin(t * 4 + ph) + 10 * jolt * math.sin(t * 30)
+        dd = 1 if math.cos(t * 4 + ph) > 0 else -1
+        c.save(); c.translate(fx, y - 8 * jolt); c.scale(dd * 0.55, 0.55)
+        c.move_to(-20, 0); c.line_to(-40, -14); c.line_to(-40, 14); c.close_path(); c.set_source_rgb(1, 0.5, 0.12); c.fill()
+        c.save(); c.scale(1.4, 1); c.arc(0, 0, 18, 0, 6.28); c.restore(); c.fill()
+        c.restore()
+    c.restore()
+    # white flash on the cut inside
+    if T_IN() - 0.25 < t:
+        c.rectangle(0, 0, W, H); c.set_source_rgba(1, 1, 1, ease((t - (T_IN() - 0.25)) / 0.25)); c.fill()
+
+def _out_bursts():
+    rnd = random.Random(21); out = []
+    cols = [(1, 0.35, 0.35), (1, 0.85, 0.25), (0.4, 0.85, 1), (0.6, 1, 0.5), (1, 0.5, 0.95), (1, 1, 1)]
+    q = S("q1")
+    for tb in (q - 2.1, q - 1.95, q - 1.5, q - 1.3, q - 0.8, q - 0.55, q - 0.35, q + 0.4, q + 0.9, q + 1.3):
+        out.append(dict(t=tb, x=120 + rnd.random() * 840, y=250 + rnd.random() * 1000, col=rnd.choice(cols), n=40, r=230 + rnd.random() * 130))
+    return out
+OUT_BURSTS = None
 
 # ------------------------------------------------------------------ fish state
 def panic(t):
@@ -276,8 +410,9 @@ def greeting(c, t):
     c.restore()
 
 def main():
-    global BURSTS
-    BURSTS = _bursts()
+    global BURSTS, OUT_BURSTS
+    BURSTS = _bursts(); OUT_BURSTS = _out_bursts()
+    obg = outdoor_bg()
     R.load_logo(ASSETS + "/logo.png")
     bg = V.bg_from_photo(ASSETS + "/shop_cartoon.png")
     proc = None
@@ -291,7 +426,10 @@ def main():
     for f in frames:
         t = f / FPS
         c = cairo.Context(surf); c.set_source_rgb(0, 0, 0); c.paint()
-        scene(c, t, bg)
+        if t < T_IN():
+            outdoor(c, t, obg)
+        else:
+            scene(c, t, bg)
         fl = flash(t)
         if fl > 0:
             c.rectangle(0, 0, W, H); c.set_source_rgba(1, 0.95, 0.85, fl); c.fill()
