@@ -2,6 +2,9 @@
 
 Dated log of code changes made to this project (see CLAUDE.md's "Changelog" instruction). Newest entries at the top.
 
+## 2026-12-31
+- New Year's Eve stickman Reel (`render_newyear.py`, `reels/newyear/`): fireworks, 5 tips to keep fish calm, Happy New Year greeting and closed days; saved in `marketing/reels/review/2026-12-31-newyear/` for Roie's approval (9 PM both Pages).
+
 ## 2026-12-30
 
 - **GMA Conversations: Blast announcement.** New **📣 Blast announcement** button (Super User / Sales User) sends one message to every Messenger customer who messaged in the last 24 hours (Facebook refuses the rest), with a tick list to leave people out ([gma-conversations.html](docs/gma-conversations.html), [gmaConversations.js](docs/js/gmaConversations.js) cache `blast1`, new `blast` mode in [chatbot-staff-reply](supabase/functions/chatbot-staff-reply/index.ts)). Saved as staff messages flagged `IsBlast`, which the auto-pause trigger skips, so Alice stays on and answers replies ([supabase_gma_blast.sql](sql/supabase_gma_blast.sql); same skip added to [supabase_gma_bot_auto_resume.sql](sql/supabase_gma_bot_auto_resume.sql)). No HUMAN_AGENT fallback, because Meta doesn't allow that tag for announcements.
